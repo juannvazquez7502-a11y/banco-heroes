@@ -1,0 +1,131 @@
+// Escrituras, tableros, billetes y cartas de expansión. Lo usan el servidor y los celulares.
+// Montos en la escala de 1,500 de dinero inicial; catalogo() los pasa a la moneda de cada caja.
+// Tipos: c = calle, d = calle sin casas (se dobla con el grupo), f = transporte, s = servicio, e = esquina en venta, x = casilla en venta, n = sube de nivel con cada visita, m = la renta la dice la torre de la caja.
+import { TABLEROS } from './tableros.mjs';
+import { reglaDe, celdaDe } from './cajas.mjs';
+const CALLES = [ // color, precio, rentas (sola, 1 a 4 casas, hotel), casa
+  [0, 60, [2, 10, 30, 90, 160, 250], 50], [0, 60, [4, 20, 60, 180, 320, 450], 50],
+  [1, 100, [6, 30, 90, 270, 400, 550], 50], [1, 100, [6, 30, 90, 270, 400, 550], 50], [1, 120, [8, 40, 100, 300, 450, 600], 50],
+  [2, 140, [10, 50, 150, 450, 625, 750], 100], [2, 140, [10, 50, 150, 450, 625, 750], 100], [2, 160, [12, 60, 180, 500, 700, 900], 100],
+  [3, 180, [14, 70, 200, 550, 750, 950], 100], [3, 180, [14, 70, 200, 550, 750, 950], 100], [3, 200, [16, 80, 220, 600, 800, 1000], 100],
+  [4, 220, [18, 90, 250, 700, 875, 1050], 150], [4, 220, [18, 90, 250, 700, 875, 1050], 150], [4, 240, [20, 100, 300, 750, 925, 1100], 150],
+  [5, 260, [22, 110, 330, 800, 975, 1150], 150], [5, 260, [22, 110, 330, 800, 975, 1150], 150], [5, 280, [24, 120, 360, 850, 1025, 1200], 150],
+  [6, 300, [26, 130, 390, 900, 1100, 1275], 200], [6, 300, [26, 130, 390, 900, 1100, 1275], 200], [6, 320, [28, 150, 450, 1000, 1200, 1400], 200],
+  [7, 350, [35, 175, 500, 1100, 1300, 1500], 200], [7, 400, [50, 200, 600, 1400, 1700, 2000], 200],
+];
+const arma = (calles, trans, serv) => [
+  ...calles.map((n, i) => ({ n, col: CALLES[i][0], price: CALLES[i][1], rs: CALLES[i][2], hc: CALLES[i][3], k: 'c' })),
+  ...trans.map((n) => ({ n, col: 8, price: 200, rs: [25, 50, 100, 200], hc: 0, k: 'f' })),
+  ...serv.map((n) => ({ n, col: 9, price: 150, rs: [4, 10], hc: 0, k: 's' })),
+];
+const CLASICO = arma(['Avenida Mediterráneo', 'Avenida Báltica', 'Avenida Oriental', 'Avenida Vermont', 'Avenida Connecticut', 'Plaza San Carlos', 'Avenida Estados', 'Avenida Virginia', 'Plaza Santiago', 'Avenida Tennessee', 'Avenida Nueva York', 'Avenida Kentucky', 'Avenida Indiana', 'Avenida Illinois', 'Avenida Atlántico', 'Avenida Ventnor', 'Jardines Marvin', 'Avenida Pacífico', 'Avenida Carolina del Norte', 'Avenida Pensilvania', 'Plaza Park', 'El Muelle'],
+  ['Ferrocarril Reading', 'Ferrocarril Pensilvania', 'Ferrocarril B. & O.', 'Ferrocarril Vía Rápida'], ['Compañía de Electricidad', 'Compañía de Agua']);
+// Súper Banco: 16 calles en 8 pares. La renta sola es la mitad del precio y se dobla con el par.
+const PAR = [0, 1, 2, 3, 5, 6, 8, 9, 11, 12, 14, 15, 17, 18, 20, 21];
+const SUPER = PAR.map((i) => ({ n: CLASICO[i].n, col: CLASICO[i].col, price: CLASICO[i].price, rs: [CLASICO[i].price / 2], hc: 0, k: 'd' }));
+const COLS = ['Café', 'Celeste', 'Rosa', 'Naranja', 'Roja', 'Amarilla', 'Verde', 'Azul'];
+const vistos = {};
+const BASE = arma(CALLES.map((c) => `${COLS[c[0]]} ${(vistos[c[0]] = (vistos[c[0]] || 0) + 1)}`), [1, 2, 3, 4].map((i) => 'Transporte ' + i), ['Servicio 1', 'Servicio 2']);
+
+// Caja de Fotorama de $1,500: mismos países que la de $150,000, con montos cien veces menores. Es un ejemplo.
+const PAISES = TABLEROS['t-fm150'].l.map(([n, col, k, price, hc, rs]) => ({ n, col, k, price: price / 100, rs: k === 's' ? [5, 10] : rs.map((r) => r / 100), hc: hc / 100 }));
+
+// Cajas con una sola mejora y 4 lugares. Solo se conocen una o dos tarjetas de cada una: lo demás se calcula con la misma proporción y es de ejemplo.
+const UNA = (lugares, rl, a, g, m, h) => [...CALLES.map(([col, price], i) => ({ n: BASE[i].n, col, k: 'c', price, rs: [Math.max(10, Math.round((price * a) / 10) * 10), Math.round((price * m) / 10) * 10], g: Math.max(20, Math.round((price * g) / 10) * 10), hc: Math.round((price * h) / 10) * 10, hm: 1, x: 1, xp: 1 })), ...lugares.map((n) => ({ n, col: 9, k: 'f', price: 200, rs: rl, hc: 0 }))];
+const DBZ = UNA(['Namekusei', 'Torneo de las Artes Marciales', 'Lugar 3', 'Lugar 4'], [50, 100, 150, 200], 60 / 370, 110 / 370, 530 / 370, 260 / 370);
+const LOL = UNA(['Cinema', 'Viajes', 'Comida rápida', 'Regalos'], [20, 50, 100, 200], 80 / 180, 160 / 180, 2, 1);
+// Tramposos: 22 calles. Los hoteles y las tres rentas van en la mesa, así que la renta la escribe el dueño.
+const TRAMPA = CLASICO.slice(0, 22).map((q) => ({ n: q.n, col: q.col, k: 'd', price: q.price, rs: [q.rs[0]], hc: 0, x: 1 }));
+
+// Casillas: número = escritura, S salida, A arca, F fortuna, I impuesto, L lujo, C cárcel, P parada libre, G ve a la cárcel, V vuelo, X intercambio
+const CAS40 = ['S', 0, 'A', 1, 'I', 22, 2, 'F', 3, 4, 'C', 5, 26, 6, 7, 23, 8, 'A', 9, 10, 'P', 11, 'F', 12, 13, 24, 14, 15, 27, 16, 'G', 17, 18, 'A', 19, 25, 'F', 20, 'L', 21];
+const CAS32 = ['S', 0, 'F', 1, 'V', 2, 'X', 3, 'C', 4, 'F', 5, 'V', 6, 'X', 7, 'P', 8, 'F', 9, 'V', 10, 'X', 11, 'G', 12, 'F', 13, 'V', 14, 'X', 15];
+export const CASILLA = { S: 'Salida', A: 'Arca Comunal', F: 'Fortuna', I: 'Impuesto', L: 'Impuesto de lujo', C: 'Cárcel, de visita', P: 'Parada Libre', G: 'Ve a la cárcel', V: 'Vuelo', X: 'Intercambio forzado', N: 'Casilla especial' };
+// Nombre de una casilla en este tablero, y lo que cuesta salir de su cárcel.
+export const nomCas = (t, c, i) => (typeof c === 'number' ? t.cat[c].n : t.esp?.[i]?.[0] || CASILLA[c]);
+export const fianza = (t, p, exp) => (p.cel ? escala(t.ini, 300) : exp ? escala(t.ini, 100) : celdaDe(t, p).p ?? (t.car || escala(t.ini, 50)));
+export const pagoCasilla = (t, i) => t.esp?.[i]?.[2] || escala(t.ini, t.cas[i] === 'L' ? 100 : 200);
+
+// est: 0 = precios comprobados, 1 = parte comprobada, 2 = nombres y precios de ejemplo
+const DE = { 'm-super': [SUPER, CAS32, 1], 'm-clasico': [CLASICO, CAS40, 0], 'm-tramposos': [TRAMPA, null, 1], 't-dbz': [DBZ, null, 2], 't-lol': [LOL, null, 2], 't-suerte': [[], null, 0], 'm-banco15': [CLASICO, CAS40, 1], 't-fm': [PAISES, null, 2] };
+// Ediciones donde hay que esconder o mentir: la app es solo banco. No tira dados, no cobra rentas sola ni anuncia dónde caíste.
+export const EN_MESA = ['m-tramposos'];
+export const escala = (ini, x) => { const f = ini / 1500, v = x * f; return Number.isInteger(Math.log10(f)) ? v : Number(v.toPrecision(2)); };
+export const catalogo = (ed, ini) => {
+  const TB = Object.hasOwn(TABLEROS, ed) && TABLEROS[ed], r = reglaDe({ ed }), dudosa = ed === 'm-mundo' || ed === 'm-hoy15'; if (TB) return { cas: TB.cas || null, esp: TB.esp || {}, est: TB.est, car: TB.car, mesa: 0, cat: TB.l.map(([n, col, k, price, hc, rs, x]) => ({ n, col, k, price, rs: [...rs], hc, ...(r.plano ? { g: rs[0] } : {}), ...(dudosa && k === 'c' && n !== 'París' ? { x: 1 } : {}), ...x })) };
+  const [l, cas, est] = (Object.hasOwn(DE, ed) && DE[ed]) || [BASE, null, 2], z = (q, x) => (q.abs ? x : escala(ini, x));
+  return { cas, est, mesa: EN_MESA.includes(ed) ? 1 : 0, cat: l.map((q) => ({ n: q.n, col: q.col, k: q.k, price: z(q, q.price), rs: q.k === 's' ? q.rs : q.rs.map((r) => z(q, r)), hc: z(q, q.hc), ...(q.g ? { g: z(q, q.g) } : {}), ...(q.hm ? { hm: q.hm } : {}), ...(q.x || (ed === 'm-banco15' && q.k === 'c') ? { x: 1 } : {}), ...(q.xp ? { xp: 1 } : {}) })) };
+};
+// Todo a la Venta: precios y rentas de las escrituras impresas. Fortuna y Arca no cobran renta: el dueño le deja la peor de dos cartas a quien cae.
+const VENTA = { e0: [125, 200, 400, 600, 1000], e1: [125, 40, 78, 120, 300], e2: [125, 90, 156, 240, 600], e3: [125, 120, 225, 380, 850], x0: [200, 25], x1: [200, 100], x2: [50, 0], x3: [50, 0] };
+export const EXTRA = [['e0', 'Salida', 'e', 'S'], ['e1', 'De visita', 'e', 'C'], ['e2', 'Parada Libre', 'e', 'P'], ['e3', 'Ve a la cárcel', 'e', 'G'], ['x0', 'Impuesto', 'x', 'I'], ['x1', 'Impuesto de lujo', 'x', 'L'], ['x2', 'Fortuna', 'x', 'F'], ['x3', 'Arca Comunal', 'x', 'A']];
+export const extra = (t, i) => { const e = EXTRA.find((x) => x[0] === i); return e && { n: e[1], col: 9, k: e[2], price: escala(t.ini, VENTA[i][0]), rs: VENTA[i].slice(1).map((r) => escala(t.ini, r)), hc: 0 }; };
+export const escritura = (t, i) => (typeof i === 'number' ? t.cat[i] : extra(t, i));
+
+const DEN = { 't-fmele': [5e4, 1e4, 5e3, 2e3, 1e3, 500], 't-mex': [5e4, 1e4, 5e3, 2e3, 1e3, 500], 't-novelty': [5e4, 1e4, 5e3, 2e3, 1e3, 100], 't-marvel': [500, 200, 100, 50, 20, 10], 't-marvel3': [500, 200, 100, 50, 20, 10], 't-lol': [500, 200, 100, 50, 20, 10], 't-dbz': [500, 200, 100, 50, 20, 10], 't-monte': [500, 100, 50, 20, 10, 5], 'm-mex85': [5e4, 1e4, 5e3, 2e3, 1e3, 500, 100], 'm-spider': [5, 1], 'm-wakanda': [5, 1], 'm-mario': [5, 1], 'm-millonario': [1e5, 5e4, 2e4, 1e4, 5e3, 1e3], 'm-empire': [5e5, 1e5, 5e4], 'm-junior': [1], 'm-juniorb': [1], 'm-hoy': [500, 100, 20], 'm-mundo': [5e6, 2e6, 1e6, 5e5, 1e5, 5e4, 1e4], 'm-hoy15': [5e6, 2e6, 1e6, 5e5, 2e5, 1e5, 5e4, 1e4], 't-fm': [500, 100, 50, 20, 10, 5], 't-fm150': [5e4, 1e4, 5e3, 2e3, 1e3, 500], 'm-tramposos': [500, 100, 50, 20, 10] };
+// Reparte una cantidad en billetes: [[valor, cuántos], ...] y lo que no alcanza a formar un billete.
+export const billetes = (t, x) => {
+  let r = Math.max(0, Math.round(x));
+  const f = 10 ** Math.max(0, Math.round(Math.log10(t.ini / 1500))), l = [];
+  // Siempre deja cambio de los billetes chicos: con 1,500 da el mismo reparto que el Monopoly clásico.
+  const ds = DEN[t.ed] || [500, 100, 50, 20, 10, 5, 1].map((n) => n * f);
+  for (const [i, d] of ds.entries()) { const n = Math.max(0, Math.floor((r - (ds[i + 1] || 0) * 2) / d)); if (n) { l.push([d, n]); r -= n * d; } }
+  return { l, r };
+};
+
+// Expansiones de Hasbro. Títulos y efectos salen de las cartas impresas, traducidos y resumidos por nosotros.
+// Lo adaptado para el celular: las ruletas de cárcel y tienda, los porcentajes y las cartas que se activan solas.
+export const EXPANSIONES = [
+  ['parada', 'Parada Libre: El Gran Premio', 'Impuestos, multas, fianzas y cartas llenan el pozo. Hay ruleta, cartas de premio y un auto que no paga renta.'],
+  ['carcel', 'Ve a la Cárcel', 'Ruletas de escape y de robo, cartas de corrupción y Súper Cárcel. Quien termine preso no gana.'],
+  ['venta', 'Todo a la Venta', 'Se compran Salida, impuestos y esquinas. La ruleta de la tienda te vende cartas sin preguntar.'],
+];
+// Peso de cada rareza. Entre más buena la carta, menos sale.
+export const RAREZA = { 8: 'Común', 4: 'Rara', 2: 'Épica', 1: 'Legendaria' };
+const RO = '#d6131c', VE = '#17803d', AZ = '#0a4fa3', AM = '#ffdf2b', NA = '#f28c1e', NE = '#3a3f4b', MO = '#7b3fa0';
+// [texto, efecto, monto en escala de 1,500, color, porcentaje inicial, 1 = premio que baja a la mitad, a un tercio... cada vez que sale]
+export const RUEDAS = {
+  parada: { n: 'Ruleta de Parada Libre', s: [['Paga 50', 'p', 50, RO, 22], ['Casa gratis', 'h', 0, VE, 14, 1], ['Paga 100', 'p', 100, RO, 18], ['Compra la que quieras', 'l', 0, AZ, 12, 1], ['Paga 150', 'p', 150, RO, 13], ['El auto', 'a', 0, AM, 8, 1], ['Paga 200', 'p', 200, RO, 9], ['Todo el pozo', 'j', 0, NA, 4, 1]] },
+  escape: { n: 'Ruleta de escape', s: [['Policía', 'x', 0, NE, 42], ['1 corrupta', 'k', 1, NA, 32], ['2 corruptas', 'k', 2, VE, 16, 1], ['3 corruptas', 'k', 3, AZ, 7, 1], ['Súper corrupta', 'z', 1, AM, 3, 1]] },
+  robo: { n: 'Ruleta de robo', s: [['Policía', 'x', 0, NE, 36], ['Robas 50', 'm', 50, NA, 30], ['Robas 100', 'm', 100, VE, 20], ['Robas 200', 'm', 200, AZ, 10, 1], ['Robas 500', 'm', 500, AM, 4, 1]] },
+  venta: { n: 'Ruleta de la tienda', s: [['Compra común', 'o', 8, VE, 34], ['Tienda cerrada', 'n', 0, NE, 18], ['Compra rara', 'o', 4, AZ, 17, 1], ['Pierdes una', 'q', 0, RO, 15], ['Quitas una', 't', 0, NA, 8, 1], ['Compra épica', 'o', 2, MO, 6, 1], ['Legendaria', 'o', 1, AM, 2, 1]] },
+  // Aquí los montos van en moneda internacional.
+  loteria: { n: 'Lotería Mexicana', s: [['La Muerte: nada', 'n', 0, NE, 38], ['El Gallo: 100', 'm', 100, VE, 20], ['El Borracho: pones 100', 'b', 100, RO, 16], ['La Luna: casa gratis', 'h', 0, AZ, 11, 1], ['El Catrín: 500', 'm', 500, NA, 7, 1], ['La Sirena: propiedad gratis', 'g', 0, '#0f8f8a', 4, 1], ['El Mundo: 1000', 'm', 1000, MO, 3, 1], ['La Corona: el bote', 'c', 0, AM, 1]] },
+};
+// Cartas: [id, título, texto, qué pide, rareza, efecto, monto]. Pide: rival, mia, suya, libre (sin dueño), casilla, renta, auto (se activa sola).
+export const BONO = [
+  ['g01', '¡Otra vez!', 'Vuelves a girar la ruleta.', '', 8, 'gira'], ['g02', '¡Casa gratis!', 'Una casa gratis en cualquier propiedad tuya, aunque no tengas el color.', '', 4, 'obra', 1], ['g03', '¡Propiedad gratis!', 'Te quedas gratis una propiedad sin dueño.', 'libre', 2, 'toma'],
+  ['g04', '¡A lo verde!', 'Se activa sola: si te sale el pozo y está vacío, te llevas el auto.', 'auto', 8, ''], ['g05', '¡Luz verde!', 'Se activa sola: si la ruleta te manda pagar, te toca el premio de junto.', 'auto', 4, ''], ['g06', '¡Frena!', 'Se activa sola: anula la carta ¡Bote! o ¡Mejora! de un rival.', 'auto', 8, ''],
+  ['g07', '¡Bote!', 'Cobras todo el pozo.', '', 1, 'pozo'], ['g08', '¡Reversa!', 'Tu próximo tiro vale 1 menos.', '', 8, 'mas', -1], ['g09', '¡Gírala!', 'Giras sin gastar ficha.', '', 8, 'gira'],
+  ['g10', '¡Atajo!', 'Vas a la propiedad que quieras. Si pasas por Salida, cobras.', 'casilla', 4, 'atajo'], ['g11', '¡Llévate dos!', 'Puedes comprar otra propiedad sin dueño, la que quieras.', '', 4, 'compra'], ['g12', '¡Canje!', 'Cambias una propiedad tuya por una sin dueño.', 'mialibre', 4, 'canje'],
+  ['g13', '¡Mejora!', 'Te llevas el auto.', '', 2, 'auto'], ['g14', '¡Bruum!', 'Tu próximo tiro vale 1 más.', '', 8, 'mas', 1],
+];
+export const CORRUPCION = [
+  ['k01', 'Gato por liebre', 'Cambias una propiedad tuya por una de un rival que no complete color.', 'trueque', 4, 'trueque'], ['k02', 'Fraude bancario', 'Compras a mitad de precio una propiedad de un rival que no complete color.', 'suya', 2, 'mitad'],
+  ['k03', 'Soborno', 'Cada rival te paga 10 por cada propiedad que tengas.', '', 8, 'soborno', 10], ['k04', 'Arresto ciudadano', 'Se activa sola: si un rival juega corrupción contra ti, la anulas y se va a la Súper Cárcel.', 'auto', 2, ''],
+  ['k05', 'Urbanismo creativo', 'Dos casas gratis, aunque no tengas el color.', '', 4, 'obra', 2], ['k06', 'Desaloja eso', 'Cuando te cobren renta: no pagas y el dueño va a la Súper Cárcel.', 'renta', 2, 'desaloja'],
+  ['k07', 'Incriminado', 'Se activa sola: si te mandan a la cárcel, va un rival al azar en tu lugar.', 'auto', 4, ''], ['k08', 'Información privilegiada', 'Cambias 2 propiedades tuyas por 2 de un rival que no completen color.', 'dos', 4, 'dos'],
+  ['k09', 'Usurero', 'Se activa sola: cuando un rival paga por salir de la cárcel, además te paga 150.', 'auto', 8, ''], ['k10', 'Lavado de dinero', 'Compras por 50 una propiedad sin dueño.', 'libre', 4, 'lavado', 50],
+  ['k11', 'Prófugo', 'Vas a cualquier casilla. Si pasas por Salida, cobras.', 'casilla', 4, 'atajo'], ['k12', 'Hurto menor', 'Le robas a un rival la última propiedad que compró, antes de que alguien vuelva a tirar.', '', 1, 'hurto'],
+  ['k13', 'Carterista', 'Le sacas un billete al azar a cada rival.', '', 8, 'billete'], ['k14', 'Alza de renta', 'La próxima renta que cobres vale el doble.', '', 8, 'alza'], ['k15', 'Soplón', 'Mandas a un rival a la Súper Cárcel.', 'rival', 4, 'super'],
+  ['k16', 'Atraco', 'Cuando te cobren renta: el dueño te la paga a ti.', 'renta', 4, 'paga'], ['k17', 'Estafa', 'Cambias una propiedad tuya por una sin dueño.', 'mialibre', 8, 'canje'],
+  ['k18', 'Asalto al tren', 'Vas al siguiente transporte. Sin dueño, es tuyo gratis. Con dueño, él te paga la renta.', '', 2, 'tren'], ['k19', 'Allanamiento', 'Vas a la siguiente propiedad sin dueño y puedes comprarla.', '', 8, 'allana'],
+];
+export const SUPERC = [
+  ['s01', 'Subasta falsa', 'Te quedas una propiedad sin dueño y el banco te paga su precio.', 'libre', 2, 'falsa'], ['s02', 'Chantaje', 'Un rival te paga 150, o cada rival te paga 50.', 'rivalo', 8, 'chantaje'], ['s03', 'Golpe', 'Cada rival te paga 100. Quien no pueda va a la Súper Cárcel.', '', 8, 'golpe', 100],
+  ['s04', 'Maquillar cuentas', 'Le das 1 al banco y te regresa 500.', '', 4, 'banco', 499], ['s05', 'Falsificación', 'Le robas una propiedad a un rival.', 'suya', 2, 'roba'], ['s06', 'Estafa a la antigua', 'Compras por 1 una propiedad de un rival que no complete color.', 'suya', 2, 'uno', 1],
+  ['s07', 'Untar la mano', 'Compras por 500 un color completo de un rival.', 'suya', 1, 'color', 500], ['s08', 'Robo de identidad', 'Cambias todo tu dinero por el de un rival.', 'rival', 1, 'identidad'], ['s09', 'Gran estafa', 'Un hotel gratis en una propiedad tuya, aunque no tengas el color.', 'mia', 2, 'hotel'],
+  ['s10', 'Obstrucción a la injusticia', 'Se activa sola: anula una carta que un rival juegue contra ti.', 'auto', 8, ''], ['s11', 'Robo', 'Le quitas una propiedad al azar a cada rival que esté en la cárcel.', '', 4, 'presos'], ['s12', 'Robo en tienda', 'Le quitas una carta de corrupción al azar a cada rival.', '', 8, 'limpia'],
+];
+// Tienda: [id, título, texto, qué pide, rareza, efecto, precio, tipo]. Tipo: h habilidad, u un uso, v victoria.
+export const OFERTAS = [
+  ['f01', 'Todos los edificios', 'Construyes gratis y los rivales te pagan a ti cuando construyen.', '', 2, '', 100, 'h'], ['f02', 'Todas las escrituras', 'Compras gratis y los rivales te pagan a ti sus compras.', '', 1, '', 375, 'h'], ['f03', 'El banco', 'Todo lo que pagues lo pone el banco, menos inversiones, casas y liberar hipotecas.', '', 1, '', 500, 'h'],
+  ['f04', 'El dado de compra', 'En la tienda nunca te toca cerrada ni pierdes carta.', '', 4, '', 275, 'h'], ['f05', 'Casco de oro', 'Construyes aunque no tengas el color completo.', '', 4, '', 250, 'h'], ['f06', 'El número 7', 'Cuando los dados sumen 7 sin contar signos, mandas a ese jugador a la casilla que quieras.', '', 2, '', 300, 'h'], ['f07', 'La bóveda', 'Las cartas de tienda te salen gratis y los rivales te pagan a ti las suyas.', '', 2, '', 500, 'h'],
+  ['f08', 'Todos los de 50', 'Le quitas a cada rival sus billetes de 50.', '', 8, 'cincuentas', 300, 'u'], ['f09', 'Arrebata escrituras', 'Le robas a cada rival su propiedad más barata.', '', 2, 'arrebata', 200, 'u'], ['f10', 'Inmueble gratis', 'Una casa gratis, aunque no tengas el color.', '', 8, 'obra', 25, 'u', 1], ['f11', 'Subasta inmediata', 'Vas a la siguiente propiedad sin dueño y se subasta.', '', 8, 'subasta', 25, 'u'], ['f12', 'Monopolio inmediato', 'Compras un color completo. A cada dueño le pagas su precio.', 'grupo', 2, 'monopolio', 50, 'u'], ['f13', 'Mochila propulsora', 'Vas a la casilla que quieras. Si pasas por Salida, cobras.', 'casilla', 8, 'atajo', 150, 'u'],
+  ['f14', 'Barrida total', 'Ganas si tienes 8 escrituras.', '', 2, '', 350, 'v'], ['f15', 'Dobles', 'Ganas si alguien saca dobles 3 veces seguidas.', '', 4, '', 50, 'v'], ['f16', 'Salida a ganar', 'Ganas si caes justo en Salida.', '', 4, '', 200, 'v'], ['f17', 'Bicampeón', 'Ganas si tienes 2 colores completos.', '', 2, '', 300, 'v'], ['f18', 'Búsqueda del éxito', 'Ganas si tienes un transporte, una esquina, un servicio y un impuesto.', '', 4, '', 250, 'v'], ['f19', 'Triunfo ferroviario', 'Ganas si tienes 4 transportes.', '', 2, '', 225, 'v'], ['f20', 'Vuelta de la victoria', 'Ganas si pones hotel en la calle más cara de un tablero.', '', 2, '', 325, 'v'],
+];
+// Una carta de victoria solo sirve cuando su dueño ya cobró Salida estas veces.
+export const VUELTAS = 3;
+
+// Franjas de color de las escrituras: [fondo, texto]
+export const FRANJA = [['#7b4a2d', '#fff'], ['#a6dcf5', '#111'], ['#d63a8e', '#fff'], ['#f28c1e', '#111'], ['#d6131c', '#fff'], ['#ffdf2b', '#111'], ['#17803d', '#fff'], ['#0a4fa3', '#fff'], ['#111', '#fff'], ['#e6e6e0', '#111'], ['#9bd84f', '#111'], ['#6b3fa0', '#fff']];

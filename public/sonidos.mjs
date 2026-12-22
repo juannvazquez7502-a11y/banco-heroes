@@ -1,0 +1,48 @@
+// Sonidos hechos al momento con el celular: no hay archivos que bajar.
+// Los celulares no dejan sonar nada hasta que la persona toca la pantalla una vez.
+let ctx = null, sale = null, mudo = false;
+export const silencio = (x) => { mudo = !!x; if (mudo && ctx) ctx.suspend(); else ctx?.resume(); };
+export const despierta = () => {
+  if (mudo) return; const A = globalThis.AudioContext || globalThis.webkitAudioContext; if (!A) return;
+  if (!ctx) { ctx = new A(); sale = ctx.createDynamicsCompressor(); const g = ctx.createGain(); g.gain.value = 0.5; g.connect(sale).connect(ctx.destination); sale = g; }
+  if (ctx.state !== 'running') ctx.resume().catch(() => {});
+};
+// Una nota: frecuencia, cuándo empieza, cuánto dura, forma de onda, volumen y a qué frecuencia se desliza.
+const nota = (f, t = 0, d = 0.18, o = 'sine', v = 0.5, a = 0) => {
+  const T = ctx.currentTime + t + 0.01, w = ctx.createOscillator(), g = ctx.createGain(); w.type = o; w.frequency.setValueAtTime(f, T); if (a) w.frequency.exponentialRampToValueAtTime(a, T + d);
+  g.gain.setValueAtTime(0.0001, T); g.gain.exponentialRampToValueAtTime(v, T + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, T + d); w.connect(g).connect(sale); w.start(T); w.stop(T + d + 0.02);
+};
+// Un golpe seco: ruido corto filtrado (dados, cartas, clic de la ruleta).
+const golpe = (t = 0, d = 0.05, f = 1800, v = 0.5) => {
+  const n = Math.ceil(ctx.sampleRate * d), b = ctx.createBuffer(1, n, ctx.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
+  const s = ctx.createBufferSource(), q = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; q.type = 'bandpass'; q.frequency.value = f; g.gain.value = v; s.connect(q).connect(g).connect(sale); s.start(ctx.currentTime + t + 0.01);
+};
+const S = {
+  entra() { nota(1047, 0, 0.16, 'sine', 0.5); nota(1568, 0.1, 0.4, 'sine', 0.5); nota(3136, 0.1, 0.25, 'sine', 0.1); }, // cayó lana
+  sale() { nota(880, 0, 0.14, 'sine', 0.45); nota(587, 0.11, 0.3, 'sine', 0.45); }, // salió una transferencia
+  paga() { nota(392, 0, 0.24, 'triangle', 0.5); nota(330, 0.2, 0.26, 'triangle', 0.5); nota(262, 0.42, 0.6, 'triangle', 0.5, 233); }, // toca pagar
+  compra() { golpe(0, 0.04, 3200, 0.5); golpe(0.07, 0.05, 2400, 0.5); [1319, 1760, 2637].forEach((f, i) => nota(f, 0.12 + i * 0.07, 0.34, 'sine', 0.34)); }, // caja registradora
+  bueno() { [784, 988, 1175, 1568].forEach((f, i) => nota(f, i * 0.09, 0.26, 'triangle', 0.45)); nota(2349, 0.4, 0.5, 'sine', 0.2); },
+  malo() { [466, 440, 415].forEach((f, i) => nota(f, i * 0.23, 0.22, 'sawtooth', 0.17)); nota(392, 0.69, 0.75, 'sawtooth', 0.17, 330); },
+  bote() { [523, 659, 784, 1047, 1319, 1568, 2093].forEach((f, i) => nota(f, i * 0.085, 0.4, 'triangle', 0.4)); for (let i = 0; i < 14; i++) nota(2093 + (i % 5) * 262, 0.65 + i * 0.065, 0.16, 'sine', 0.16); },
+  carta() { golpe(0, 0.13, 2600, 0.4); golpe(0.13, 0.05, 900, 0.5); },
+  dados() { [0, 0.1, 0.19, 0.33, 0.46, 0.64, 0.86, 1.12, 1.3].forEach((t, i) => golpe(t, 0.05, 1300 + (i % 3) * 500, 0.8 - i * 0.05)); },
+  // Los clics se van separando igual que la ruleta va frenando.
+  ruleta(ms = 4200) { const n = 38; for (let i = 0; i < n; i++) { const t = (ms / 1000) * (1 - (1 - i / n) ** (1 / 3)); golpe(t, 0.025, 3000, 0.42); nota(1500, t, 0.03, 'square', 0.05); } },
+  turno() { nota(988, 0, 0.12, 'sine', 0.35); nota(1319, 0.1, 0.22, 'sine', 0.35); },
+  cobran() { nota(740, 0, 0.14, 'sine', 0.45); nota(740, 0.18, 0.14, 'sine', 0.45); nota(587, 0.36, 0.3, 'sine', 0.45); },
+  subasta() { golpe(0, 0.09, 500, 1); golpe(0.24, 0.09, 500, 1); },
+  carcel() { golpe(0, 0.2, 700, 1); nota(110, 0, 0.7, 'sawtooth', 0.24, 65); golpe(0.24, 0.12, 1900, 0.5); },
+};
+export const SONIDOS = Object.keys(S);
+export const suena = (k, x) => { if (mudo || !S[k]) return false; despierta(); if (!ctx || ctx.state === 'suspended') return false; try { S[k](x); return true; } catch { return false; } };
+
+// Qué suena para mí al ver el resultado. dif: cuánto cambió mi saldo. triste: me cobraron o me descontaron.
+export const cualSuena = (ev, yo, dif, triste) => {
+  const l = ev.lin || [], k = l.map((x) => x.k); if (ev.rueda?.k === 'loteria' && ev.rueda.i === 7) return 'bote';
+  if (l.some((x) => / va a la (Súper )?[Cc]árcel/.test(x.m))) return 'carcel';
+  if (k.includes('crisis') && dif <= 0) return 'malo'; if (k.includes('auge') && dif >= 0) return 'bueno';
+  if (k.includes('compra') && (dif <= 0 || ev.de === yo)) return 'compra';
+  if (dif > 0) return 'entra'; if (dif < 0) return triste ? 'paga' : 'sale';
+  return k.includes('subasta') ? 'subasta' : k.length ? 'turno' : '';
+};

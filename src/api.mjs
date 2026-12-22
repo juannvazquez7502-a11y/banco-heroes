@@ -1,0 +1,42 @@
+// Atiende las peticiones de los celulares. "almacen" guarda mesas: leer(code) -> {M, marca} | null, y guardar(code, M, marca) -> bool.
+import { randomInt } from 'node:crypto';
+import { crear, unir, operar, ver, foto, Falla } from './juego.mjs';
+
+const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+const codigo = () => Array.from({ length: 5 }, () => LETRAS[randomInt(LETRAS.length)]).join('');
+
+export const atender = async (almacen, d) => {
+  try {
+    if (d?.a === 'crear') {
+      for (let i = 0; i < 5; i++) {
+        const code = codigo(), M = crear(code, d.tableros, d.exp), r = unir(M, d);
+        if (await almacen.guardar(code, M, null)) return [200, { ...r, code }];
+      }
+      return [503, { error: 'No se pudo crear la mesa. Intenta otra vez' }];
+    }
+    const code = String(d?.code || '').toUpperCase();
+    if (!/^[A-Z]{5}$/.test(code)) throw new Falla('El código lleva 5 letras');
+    for (let i = 0; i < 8; i++) {
+      const g = await almacen.leer(code);
+      if (!g) return [404, { error: 'No existe una mesa con ese código' }];
+      const M = g.M;
+      if (d.a === 'mesa') return [200, { ocupados: M.pl.map((p) => [p.h, p.n]), tableros: M.tab.map((t) => t.n), fin: M.fin }];
+      if (d.a === 'ver') return [200, M.v === d.v ? { igual: 1 } : ver(M, d.tok)];
+      if (d.a === 'foto') {
+        const clave = `${code}-${d.id}`; foto(M, d.tok, String(d.id), d.img); if (d.img === undefined) return [200, { img: await almacen.leeFoto(clave) }];
+        M.v++; await almacen.ponFoto(clave, d.img); if (await almacen.guardar(code, M, g.marca)) return [200, { vista: ver(M, d.tok) }]; continue;
+      }
+      let r;
+      if (d.a === 'unir') r = unir(M, d);
+      else if (d.a === 'op') r = operar(M, d.tok, d.op, d.k);
+      else throw new Falla('Petición desconocida');
+      M.v++;
+      if (await almacen.guardar(code, M, g.marca)) return r.error ? [400, r] : [200, d.a === 'op' ? { ...r, vista: ver(M, d.tok) } : { ...r, code }];
+    }
+    return [503, { error: 'La mesa está ocupada. Intenta otra vez' }];
+  } catch (e) {
+    if (e instanceof Falla) return [400, { error: e.message }];
+    console.error(e);
+    return [500, { error: 'Algo falló en el banco' }];
+  }
+};
