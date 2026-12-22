@@ -451,7 +451,7 @@ const paso = () => {
   if (!V.tiro && !V.sorteo) {
     const l = V.pl.filter((p) => !p.out), quien = l.map((p) => esc(p.n)).join(', ');
     if (!V.creador) return ['Ya estás en la mesa', `${nom(V.pl[0].id)} va a sortear quién empieza.`, 'Cada quien tira dos dados. Quien saque más va primero.', null, 1];
-    if (l.length < 2) return ['Faltan los demás', `Pásales el código <b>${V.code}</b> para que entren desde su celular.`, 'Todos deben abrir la misma dirección y estar en el mismo wifi.', null];
+    if (l.length < 2) return ['Faltan los demás', `Pásales el código <b>${V.code}</b> para que entren desde su celular.`, 'Pueden entrar con wifi o con datos, desde cualquier lugar.', null];
     return ['¿Quién empieza?', `Ya entraron ${quien}. Cuando estén todos, haz el sorteo.`, 'La app tira dos dados por persona. Quien saque más va primero y los demás siguen en ese orden.', ['sorteo', '', 'Sortear quién empieza']];
   }
   if (V.toca === y.id) return [mio && V.tiro.d ? '¡Sacaste dobles!' : 'Te toca a ti', `${mio && V.tiro.d ? 'Tiras otra vez.' : t.mesa ? 'Tira los dados de la caja y mueve tu ficha.' : 'Tira los dados y mueve tu ficha en la mesa.'}`, 'El dado blanco avanza y el rojo retrocede. La app hace la suma.', t.mesa ? null : tiraB, 0, 0, 1];
