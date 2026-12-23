@@ -101,7 +101,8 @@ const alerta = (k, m) => { cola.push([k, m]); if (!sonando) sigue(); };
 // --- Pantalla completa de la mesa. Mientras dura una jugada nadie puede tocar otra cosa.
 let corta = null, porAbrir = 0, vacaVista = 0, vacaDe = '';
 let activo = false, visto = 0, nuevas = [], abierta = false, pendientes = [];
-const tapa = () => { const e = $('#ev'); abierta = true; if (e.open) e.close(); e.showModal(); }, destapa = () => { abierta = false; if ($('#ev').open) $('#ev').close(); };
+let cerro = -1e9;
+const tapa = () => { const e = $('#ev'); e.classList.toggle('sigue', e.open || performance.now() - cerro < 80); abierta = true; if (e.open) e.close(); e.showModal(); }, destapa = () => { abierta = false; if ($('#ev').open) { cerro = performance.now(); $('#ev').close(); } };
 $('#ev').addEventListener('cancel', (e) => e.preventDefault());
 $('#ev').addEventListener('close', () => { if (abierta && !$('#ev').open) $('#ev').showModal(); });
 // Los textos de las cartas de expansión vienen en la escala de 1,500: aquí salen en tu moneda.
@@ -211,7 +212,7 @@ const TABLERO = (() => {
   return `<svg viewBox="0 0 110 110"><g fill="#f4fbf3" stroke="#14202c" stroke-width=".55"><rect x=".5" y=".5" width="109" height="109" rx="2" fill="#bfe3cc"/>${L.map(lado).join('')}</g></svg>`;
 })();
 const PIEZAS = 'globo hotel casa tren mascota guante dados'.split(' ');
-const entrada = () => `<header class="ent"><div class="ent-e" aria-hidden="true"><div class="ent-t">${TABLERO}</div>${PIEZAS.map((k) => `<span class="p-${k}">${dib(k)}</span>`).join('')}</div><h1>Banco de héroes</h1><p>Tus Turista y Monopoly en una sola partida</p></header>`;
+const entrada = () => `<header class="ent"><div class="ent-e" aria-hidden="true">${[1, 2, 3, 4, 5].map((i) => `<u class="trozo z${i}"></u>`).join('')}<div class="ent-t">${TABLERO}</div>${PIEZAS.map((k) => `<span class="p-${k}">${dib(k)}</span>`).join('')}</div><h1>Banco de héroes</h1><p>Turista y Monopoly en un solo mundo</p></header>`;
 const casCod = (v) => { const x = String(v || '').toUpperCase(); return [0, 1, 2, 3, 4].map((i) => `<i${i === Math.min(x.length, 4) ? ' class="ya"' : ''}>${esc(x[i] || '')}</i>`).join(''); };
 document.addEventListener('input', (e) => { if (e.target.id === 'codigo') $('#casCod').innerHTML = casCod(e.target.value); });
 const portada = () => `<header class="ent fina">${dib('mascota')}<h1>Banco de héroes</h1></header>`;
@@ -353,7 +354,7 @@ const DEQ = [[/^Renta|^Cobro/, 'billetes'], [/^Compra de .*%/, 'trato'], [/^Comp
 const fila = (x) => { const s = x.a === V.yo.id, cam = s && x.b === x.a, ic = DEQ.find(([r]) => r.test(x.por))?.[1] || (s ? 'enviar' : 'cobrar'); return `<button class="li" data-a="recibo" data-v="${x.f}">${dib(ic)}<div>${esc(x.por)}<br><span class="mut">${cam ? `De ${esc(TD(x.ta).n)} a ${esc(TD(x.tb).n)}` : s ? 'A ' + nom(x.b) : 'De ' + nom(x.a)}, ${new Date(x.t).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}</span></div><strong class="${cam ? '' : s ? 'neg' : 'pos'}">${cam ? dinero(TD(x.tb), x.c) : (s ? '−' : '+') + plata(x.c)}</strong></button>`; };
 const tarjeta = () => {
   if (pest !== 'banco' && !V.fin) return ''; const y = V.yo, t = aqui(), casa = 1, c = t.cas?.[y.pos], donde = y.jail ? 'la cárcel' : c === undefined ? t.n : nomCas(t, c, y.pos);
-  return `<div class="tarj${casa ? '' : ' chica'}"><div class="fila"><div><div class="big sal" style="--n:${oculto ? 6 : plata(y.bal).length}">${oculto ? '••••••' : plata(y.bal)}</div><span>${oculto ? 'Saldo oculto' : 'Saldo disponible'}</span>${oculto ? '' : `<small>Con todo lo tuyo: ${plata(y.bal + V.enProps + V.enInv)}</small>`}</div><button class="ojo" data-a="ojo" aria-label="${oculto ? 'Mostrar' : 'Ocultar'} saldo" aria-pressed="${oculto}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 12q10-13 20 0-10 13-20 0z"/><circle cx="12" cy="12" r="3"/>${oculto ? '<path d="M4 20 20 4"/>' : ''}</svg></button>${oculto || plata(y.bal).length < 15 ? dib('billetes') : ''}</div>${y.bal < 0 ? '<b class="deuda">En deuda: vende, hipoteca o cobra.</b>' : ''}${casa ? `<button class="donde" data-a="pest" data-v="tablero"><span>Estás en: <b>${esc(donde)}</b></span>${t.cas && !t.mesa ? cinta(t) : ''}${donde === t.n ? '' : `<small>${esc(t.n)}</small>`}</button>${V.fin || y.out ? '' : '<div class="row"><button class="f vidrio" data-a="pagar">Transferir</button><button class="f verde" data-a="cobrar">Cobrar</button></div>'}` : ''}</div>`;
+  return `<div class="tarj${casa ? '' : ' chica'}"><div class="fila"><div><div class="big sal" style="--n:${oculto ? 6 : plata(y.bal).length}">${oculto ? '••••••' : plata(y.bal)}</div><span>${oculto ? 'Saldo oculto' : 'Saldo disponible'}</span>${oculto ? '' : `<small>Con todo lo tuyo: ${plata(y.bal + V.enProps + V.enInv)}</small>`}</div><button class="ojo" data-a="ojo" aria-label="${oculto ? 'Mostrar' : 'Ocultar'} saldo" aria-pressed="${oculto}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 12q10-13 20 0-10 13-20 0z"/><circle cx="12" cy="12" r="3"/>${oculto ? '<path d="M4 20 20 4"/>' : ''}</svg></button>${oculto || plata(y.bal).length < 15 ? dib('billetes') : ''}</div>${y.bal < 0 ? '<b class="deuda">En deuda: vende, hipoteca o cobra.</b>' : ''}${casa ? `<button class="donde" data-a="pest" data-v="tablero"><span>Estás en: <b>${esc(donde)}</b></span>${t.cas && !t.mesa ? cinta(t) : ''}${donde === t.n ? '' : `<small>Mundo: ${esc(t.n)}</small>`}</button>${V.fin || y.out ? '' : '<div class="row"><button class="f vidrio" data-a="pagar">Transferir</button><button class="f verde" data-a="cobrar">Cobrar</button></div>'}` : ''}</div>`;
 };
 const foto = (t, i, grande) => {
   const id = `${t.id}_${i}`, f = typeof i === 'number' && fotoDe(t.ed, t.cat[i].n); if (V?.fotos?.[id]) return `<img class="foto" data-foto="${id}" alt="Tarjeta de ${esc(t.cat[i].n)}"${propias.get(id + V.fotos[id]) ? ` src="${propias.get(id + V.fotos[id])}"` : ''}>`;
@@ -454,7 +455,7 @@ const PLANO = {
   alcancia: pl('M11.500 6c-1 0-2 .1-2.900.4C7.700 5.400 6.400 4.800 5 4.800l.6 3.300c-1 .8-1.800 1.700-2.200 2.900H2v4.500h1.900c.6 1.100 1.500 2 2.600 2.700V21h3.200v-1.600c.6.100 1.200.1 1.800.1s1.200 0 1.800-.1V21h3.200v-2.800c2.100-1.300 3.500-3.300 3.500-5.700 0-.3 0-.7-.1-1 .9-.2 1.600-1 1.600-2h-1.500c0 .3-.2.5-.5.6C18.300 7.700 15.200 6 11.500 6zM7.300 10.300a1.100 1.100 0 1 1 0 2.200 1.100 1.100 0 0 1 0-2.200zM10 7.900c1.700-.4 3.400-.3 5 .4l-.6 1.300c-1.300-.5-2.600-.6-4-.300zM12 1.300a2.200 2.200 0 1 1 0 4.400 2.200 2.200 0 0 1 0-4.400z'),
   mesa: pl('M8.500 11.500a3.700 3.700 0 1 0 0-7.400 3.700 3.700 0 0 0 0 7.400zm7.600.3a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM1.500 19.500c0-3.600 2.800-6.200 7-6.200s7 2.600 7 6.200v.5h-14zm15.500.5h5.500v-.8c0-3-2.500-5.200-6.200-5.200-.5 0-1 0-1.400.1 1.300 1.300 2.100 3.100 2.100 5.300z'),
 };
-const botonDado = () => { const [k, n, , , m] = dado(); return `<button class="dado ${k}" data-a="dado" aria-label="${esc(k === 'no' ? 'Dados cerrados. ' + m : n)}">${dib('dados')}${k === 'no' ? `<i class="cand">${D.candado}</i>` : ''}<span>${esc(n)}</span></button>`; };
+const botonDado = () => { const [k, n, , , m] = dado(); return `<button class="dado ${k}" data-a="dado" aria-label="${esc(k === 'no' ? 'Dados cerrados. ' + m : n)}">${dib('dados')}<i class="bov" aria-hidden="true"><b></b><b></b></i>${k === 'no' ? `<i class="cand">${D.candado}</i>` : ''}<span>${esc(n)}</span></button>`; };
 // De quién es el turno, siempre arriba.
 const letrero = () => { const y = V.yo, [k] = dado(); if (V.fin || y.out) return `<small>${V.fin ? 'La partida terminó' : 'Fuera de la partida'}</small>`; const de = V.espera && V.espera !== y.id ? V.espera : V.toca; return k === 'no' ? `<small>${sinSorteo() ? 'Falta el sorteo' : `Turno de ${nom(de)}`}${y.jail ? '. Estás en la cárcel' : ''}</small>` : `<small class="mio">${dado()[1] === 'Invitar' ? 'Faltan los demás' : k === 'alto' ? 'Tienes algo pendiente' : dado()[1] === 'Sortear' ? 'Sorteen quién empieza' : 'Te toca a ti'}</small>`; };
 // Sin la guía, un solo botón para lo que dejaste pendiente.
@@ -567,16 +568,36 @@ const convierte = () => {
   d.innerHTML = `<div class="big">${a >= 0 ? dinero(z, c) : 'Escribe una cantidad'}</div><p class="mut">${dinero(t, u)} = ${dinero(z, u)}. Tienes ${oculto ? '••••' : dinero(t, V.yo.div[form.ce] || 0)}.</p><details${form.mas ? ' open' : ''} id="mas"><summary>Cuánto es en las demás</summary>${monedas().filter(([k]) => k !== form.ce && k !== form.cf).map(([k, m]) => `<div class="li"><div>${esc(m)}</div><strong>${dinero(TD(k), c)}</strong></div>`).join('') || '<p class="mut">No hay más monedas en esta mesa.</p>'}</details>`;
 };
 
-let cartaVista = null;
+let cartaVista = null, antes = null, cuadroSal = 0, limpia = 0;
+const hito = {}, DURA = { abre: 900, cierra: 700, mundo: 1300, anda: 750, atras: 750, sube: 1100, baja: 1100, pasa: 320 };
+const cambios = () => {
+  const y = V.yo, h = { m: V.code, c: !V.fin && !y.out && dado()[0] === 'no', tab: y.tab, pos: y.pos, bal: y.bal, pest }, a = antes?.m === h.m ? antes : null, t = performance.now(), L = aqui().cas?.length || 1;
+  if (!activo) {
+    if (a) {
+      if (a.c !== h.c) { delete hito.abre; delete hito.cierra; hito[h.c ? 'cierra' : 'abre'] = t; }
+      if (a.tab !== h.tab) hito.mundo = t; else if (a.pos !== h.pos) { delete hito.anda; delete hito.atras; hito[(h.pos - a.pos + L) % L > L / 2 ? 'atras' : 'anda'] = t; }
+      if (a.bal !== h.bal) { delete hito.sube; delete hito.baja; hito[h.bal > a.bal ? 'sube' : 'baja'] = t; hito.de = a.bal; }
+      if (a.pest !== h.pest) hito.pasa = t;
+    }
+    antes = h;
+  }
+  const vivos = Object.keys(DURA).filter((k) => t - (hito[k] ?? -1e9) < DURA[k]), e = document.documentElement?.style; if (e) { vivos.forEach((k) => e.setProperty('--t-' + k, Math.round(hito[k] - t) + 'ms')); e.setProperty('--z', -Math.round(t % 60000) + 'ms'); }
+  $('#app').className = $('#nav').className = vivos.join(' '); clearTimeout(limpia); if (vivos.length) limpia = setTimeout(() => { $('#app').className = $('#nav').className = ''; }, Math.max(...vivos.map((k) => hito[k] + DURA[k] - t)) + 40);
+};
+// El saldo cuenta hasta su nueva cantidad.
+const cuentaSaldo = () => {
+  const k = hito.sube ? 'sube' : hito.baja ? 'baja' : '', e = $('.tarj .sal'); if (!globalThis.requestAnimationFrame) return; cancelAnimationFrame(cuadroSal); if (!V || !e || oculto || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const x = k ? Math.min(1, (performance.now() - hito[k]) / 800) : 1, v = antes || V.yo, b = v.bal; e.textContent = plata(x < 1 ? Math.round((hito.de + (b - hito.de) * (1 - (1 - x) ** 3)) / 100) * 100 : b, T(v.tab)); if (x < 1) cuadroSal = requestAnimationFrame(cuentaSaldo);
+};
 const pinta = () => {
-  if (!V) { $('#nav').innerHTML = ''; $('#app').innerHTML = ses ? `${portada()}<main><p>Abriendo tu banco...</p></main>` : INI[modo](); return; }
-  const y = V.yo;
+  if (!V) { antes = null; $('#app').className = $('#nav').className = ''; $('#nav').innerHTML = ''; $('#app').innerHTML = ses ? `${portada()}<main><p>Abriendo tu banco...</p></main>` : INI[modo](); return; }
+  const y = V.yo; cambios();
   const foco = document.activeElement?.id, pos = foco === 'cx' ? $('#cx').selectionStart : 0, puesto = V.yo.carta === cartaVista ? [...document.querySelectorAll('#app select[id],#app input[id]')].filter((e) => !['cx', 'ce', 'cf', 'mon'].includes(e.id)).map((e) => [e.id, e.value]) : []; cartaVista = V.yo.carta;
   form.ce = V && TD(form.ce) ? form.ce : y.tab; form.cf = TD(form.cf) && form.cf !== form.ce ? form.cf : form.ce === 'int' ? y.tab : 'int'; const rodo = $('.carr')?.scrollLeft;
   $('#app').innerHTML = `<header class="top app"><div class="marca"><span class="placa">Banco de<b>HÉROES</b></span><button data-a="invitar">Mesa ${V.code}</button>${dib('mascota')}</div></header><main>${pest === 'banco' ? `<div class="who">${icono(y.h)}<span><b>¡Hola, ${esc(y.n)}!</b>${letrero()}</span>${dib('coche')}</div>` : `<div class="who fino"><span><b>${esc(y.n)}</b>${letrero()}</span></div>`}${tarjeta()}${V.fin ? `<section class="panel"><h2>Fortunas finales</h2>${V.gana ? '<p>En este juego gana quien juntó más dinero. Las propiedades no cuentan.</p>' : ''}${V.ranking.map((r, i) => `<div class="li">${icono(J(r.id).h)}<div><b>${i ? '' : 'Ganó '}${nom(r.id)}</b><br><span class="mut">${r.preso ? 'Terminó en la cárcel. ' : ''}${r.id === V.gano ? 'Ganó con su oferta. ' : ''}Dinero ${plata(r.bal)}, propiedades ${plata(r.props)}${r.inv ? `, inversiones ${plata(r.inv)}` : ''}</span></div><strong>${plata(r.bal + (V.gana ? 0 : r.props) + r.inv)}</strong></div>`).join('')}</section><button data-a="salir" style="width:100%">Salir de la mesa</button>` : y.out ? `<h2>Caíste en bancarrota</h2><p>Espera a que termine la partida para ver las fortunas.</p>${V.creador ? `<p>Sigues siendo el administrador.</p><div class="stack"><button class="go" data-a="salta">Saltar un turno</button><button data-a="acomoda">Corregir la ficha de un jugador</button>${V.manual.length ? '<button data-a="manual">Corregir propiedades escritas a mano</button>' : ''}<button data-a="repartir">Repartir dinero a todos</button><button data-a="mastab">Agregar otro tablero</button><button data-a="fin">Terminar partida</button></div>` : ''}` : (pest === 'banco' ? guia() || paso2() : '') + arriba() + (guiado() || V.yo.sal || V.yo.rul.length || pest !== 'banco' ? '' : estreno()) + PEST[pest]()}</main>`;
   $('#nav').innerHTML = V.fin || y.out ? '' : [['banco', 'inicio', 'Inicio'], ['props', 'portafolio', 'Propiedades'], ['dado'], ['dinero', 'alcancia', 'Dinero'], ['mesa', 'mesa', 'Mesa']].map(([k, i, t]) => (k === 'dado' ? botonDado() : `<button data-a="pest" data-v="${k}"${k === pest || (k === 'banco' && ['tablero', 'cartas'].includes(pest)) ? ' aria-current="page"' : ''}>${PLANO[i]}${t}</button>`)).join(''); if (rodo && $('.carr')) $('.carr').scrollLeft = rodo;
   for (const [id, v] of puesto) { const e = document.getElementById(id); if (e && (e.tagName !== 'SELECT' || [...e.options].some((o) => o.value === v))) e.value = v; }
-  pintaFajos(); const ru = $('#ruta'), yo = ru?.querySelector('.yo'); if (yo) ru.scrollLeft = yo.offsetLeft - ru.clientWidth / 2 + yo.clientWidth / 2;
+  cuentaSaldo(); pintaFajos(); const ru = $('#ruta'), yo = ru?.querySelector('.yo'); if (yo) ru.scrollLeft = yo.offsetLeft - ru.clientWidth / 2 + yo.clientWidth / 2;
   convierte(); if (foco === 'cx' && $('#cx')) { $('#cx').focus(); $('#cx').setSelectionRange(pos, pos); }
 };
 
@@ -607,7 +628,7 @@ const A = {
   irTab() { cerrar(); A.dado(); }, irCartas() { A.pest('cartas'); }, irCasilla() { abrir(`${enCas(aqui())}<div class="err" role="alert"></div>`); },
   // El botón de los dados hace lo que toca en ese momento.
   dado() {
-    if (ocupado || activo) return; const [k, , a, v, m] = dado(); if (k === 'no') { toast(m); return pest === 'banco' ? undefined : A.pest('banco'); }
+    if (ocupado || activo) return; const [k, , a, v, m] = dado(); if (k === 'no') { toast(m); if (pest !== 'banco') A.pest('banco'); const b = $('nav .dado'); b?.classList.remove('forza'); void b?.offsetWidth; b?.classList.add('forza'); return; }
     if (a === 'tirar') $('nav .dado')?.classList.add('rueda'); A[a](v);
   },
   yaTire() { abrir('<h2>Dados de la caja</h2><p>En este tablero tiras los dados de verdad. Avísale a la app cuando acabes, para que le toque a quien sigue.</p><div class="err" role="alert"></div><div class="stack"><button class="go" data-a="listo">Ya terminé mi turno</button><button data-a="listo" data-v="1">Saqué dobles: sigo yo</button><button data-a="irCompra">Caí en una propiedad</button></div>'); },
