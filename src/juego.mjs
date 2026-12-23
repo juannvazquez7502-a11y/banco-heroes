@@ -1,7 +1,7 @@
 // Reglas del banco. No sabe nada de red ni de archivos: recibe la mesa, la cambia y listo.
 import { createHash, randomInt, randomUUID } from 'node:crypto';
 import { ARRANQUE, REMONTA, calorDe, empareja, simbolo } from '../public/equilibrio.mjs';
-import { porReloj, porJugada } from '../public/eventos.mjs';
+import { porReloj, porJugada, tiraReto, enReto, dura } from '../public/eventos.mjs';
 import { EDICIONES, HEROES, CARTAS, INICIO, aComun, deComun, dinero } from '../public/catalogo.mjs';
 import { catalogo, escala, escritura, billetes, EXTRA, CASILLA, nomCas, fianza, pagoCasilla, RUEDAS, BONO, CORRUPCION, SUPERC, OFERTAS, VUELTAS } from '../public/escrituras.mjs';
 import { MAZOS, ARTEFACTOS, cartaDeCaja } from '../public/especiales.mjs';
@@ -976,6 +976,7 @@ const OPS = {
   },
   cerrar() {},
   // El botón de «¡El más rápido!»: cuenta el orden en que llegan al banco.
+  dado(M, p) { const e = tiraReto(M, p.id, [randomInt(6) + 1, randomInt(6) + 1], Date.now()); if (e) no(e); },
   toca(M, p) { const r = M.sorp?.r; if (r?.k !== 'rapido') no('Se acabó el tiempo'); if (!r.van.includes(p.id)) r.van.push(p.id); },
 
   // --- Expansiones
@@ -1066,6 +1067,7 @@ const cumple = (M, a, deben) => {
 const resolviendo = (M) => { const q = M.pl.find((x) => x.id === M.tiro?.p); return q && !M.tiro.libre && !q.out && (q.sal || q.rul.length || q.carta || debeImp(M, q) || M.req.some((r) => r.a === q.id && r.auto)) ? q.id : ''; };
 // Candado de los dados. Quien no tiene el turno no tira, no dice dónde cayó ni toma carta de preso. Las cartas de expansión sí se juegan cuando sea. El administrador puede saltar a quien se fue.
 const candado = (M, p, t, o) => {
+  if (t === 'tirar' && enReto(M)) no('Primero terminen el reto');
   const suyo = M.tiro?.p === p.id && !M.tiro.salto, tira = t === 'tirar' || (t === 'celda' && o.q === 'carta') || (t === 'poder' && p.h === 'hulk' && !suyo), mueve = ['caigo', 'aqui', 'cai'].includes(t); if (!tira && !mueve) return;
   const q = M.pl.find((x) => x.id === leToca(M)), e = M.pl.find((x) => x.id === resolviendo(M)); if (mueve && (suyo || p.ubica)) return;
   if (q && q !== p) no(`Le toca a ${q.n}. Espera tu turno`); if (e && e !== p) no(`Espera a que ${e.n} termine su jugada`);
@@ -1083,8 +1085,8 @@ const finCaja = (M) => {
 const ESPERA = 1300;
 const evento = (M, p) => {
   const e = M.tmp; delete M.tmp; delete e.mvs; delete e.lote; if (!e.lin.length && !e.cartas.length) return;
-  const d = Math.min(15000, (e.dados ? 3200 : e.rueda ? 5400 : 0) + e.cartas.length * 1800 + 900 + Math.min(e.lin.reduce((a, x) => a + (x.k === 'evento' ? 2.4 : 1), 0), 5) * 1500), t = Date.now() + ESPERA;
-  M.ev = { id: M.seq++, t, d, de: p.id, ...e }; M.hasta = t + d; if (M.sub) M.sub.fin += ESPERA + d; if (M.sorp?.r?.k === 'rapido') M.sorp.r.fin += ESPERA + d;
+  const d = Math.min(15000, (e.dados ? 3200 : e.rueda ? 5400 : 0) + e.cartas.length * 1800 + 900 + Math.min(e.lin.reduce((a, x) => a + dura(x), 0), 5) * 1500), t = Date.now() + ESPERA;
+  M.ev = { id: M.seq++, t, d, de: p.id, ...e }; M.hasta = t + d; if (M.sub) M.sub.fin += ESPERA + d; if (M.sorp?.r?.van || M.sorp?.r?.dd) M.sorp.r.fin += ESPERA + d;
 };
 
 
@@ -1133,7 +1135,7 @@ export const operar = (M, tok, op, key) => {
   const tiros = M.tiro?.n || 0, previo = M.tiro && { ...M.tiro }, deben = Object.fromEntries(M.pl.map((q) => [q.id, q.pierde || 0])); candado(M, p, op.t, op); const ub = p.ubica, ult = p.ult, r = OPS[op.t](M, p, op) || {}; if (op.t === 'celda' && op.q === 'carta') M.tiro = { p: p.id, n: (M.tiro?.n || 0) + 1, d: 0 };
   if (['tirar', 'cai'].includes(op.t) || (['caigo', 'aqui'].includes(op.t) && p.ult !== ult) || (op.t === 'listo' && (M.tiro?.n || 0) !== tiros)) trasTiro(M, p);
   anotaTiro(M, p, op.t, ['caigo', 'aqui', 'cai'].includes(op.t) && (op.t === 'cai' || p.ult !== ult), ub); if ((M.tiro?.n || 0) !== tiros) cumple(M, previo, deben); if (op.t === 'comprar' || (op.t === 'subasta' && !op.prop)) p.ubica = 0; M.pl.forEach((q) => cuadra(M, q)); victoria(M); finCaja(M);
-  { const t = Date.now(); porJugada(M, paraEventos(M, t), p, op, tiros, t); } evento(M, p);
+  { const t = Date.now(); porJugada(M, paraEventos(M, t), p, op, t); } evento(M, p);
   p.llave = String(key).slice(0, 60); M.keys.push([p.llave, r]); if (M.keys.length > 200) M.keys.shift();
   return r;
 };

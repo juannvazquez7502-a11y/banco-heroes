@@ -1,6 +1,6 @@
 // La pantalla que se abre en todos los celulares a la vez: dados y ruletas en 3D, cartas y avisos en 2D.
 // Cada paso se calcula con el reloj del servidor, así que quien llega tarde entra a la mitad y todos terminan juntos.
-import { RUEDAS } from './escrituras.mjs';
+import { RUEDAS } from './escrituras.mjs'; import { dura } from './eventos.mjs';
 import { D } from './iconos.mjs';
 import { LAMINAS, CARTAS_LOT } from './laminas.mjs';
 
@@ -12,12 +12,12 @@ export const signo = (n) => (n < 0 ? '−' : n ? '+' : '') + Math.abs(n);
 // --- Dado 3D. Rojo = retrocede, blanco = avanza.
 const CARA = { 1: 'rotateY(0deg)', 2: 'rotateY(90deg)', 3: 'rotateX(90deg)', 4: 'rotateX(-90deg)', 5: 'rotateY(-90deg)', 6: 'rotateY(180deg)' };
 const VISTA = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [0, 180] };
-const dado3 = (n) => {
+export const dado3 = (n) => {
   const a = Math.abs(n), [x, y] = VISTA[a];
   return `<div class="d3${n < 0 ? ' neg' : ''}" role="img" aria-label="${n < 0 ? 'Retrocede' : 'Avanza'} ${a}"><div class="d3v"><div class="d3c" style="transform:rotateX(${x}deg) rotateY(${y}deg)">${[1, 2, 3, 4, 5, 6].map((c) => `<div class="d3f" style="transform:${CARA[c]} translateZ(calc(var(--s)/2))">${Array.from({ length: 9 }, (_, i) => `<i${PUNTOS[c].includes(i + 1) ? ' class="p"' : ''}></i>`).join('')}</div>`).join('')}</div></div><i class="d3s"></i><b class="d3n">${signo(n)}</b></div>`;
 };
 const corre = (el, cuadros, ms, ya, ease) => { if (!el || quieto() || ya >= ms) return; const a = el.animate(cuadros, { duration: ms, easing: ease, fill: 'backwards' }); a.currentTime = Math.max(0, ya); };
-const lanza = (caja, dados, ya) => caja.querySelectorAll('.d3').forEach((d, i) => {
+export const lanza = (caja, dados, ya) => caja.querySelectorAll('.d3').forEach((d, i) => {
   const [x, y] = VISTA[Math.abs(dados[i])], ms = 1700 + i * 250, z = i ? -1 : 1;
   corre(d.querySelector('.d3c'), [{ transform: `rotateX(${x + 1080 * z}deg) rotateY(${y - 900 * z}deg)` }, { transform: `rotateX(${x}deg) rotateY(${y}deg)` }], ms, ya, 'cubic-bezier(.12,.6,.25,1)');
   corre(d.querySelector('.d3v'), [{ transform: `translate(${z * -60}vw,-46vh)` }, { transform: `translate(${z * -18}vw,0)`, offset: 0.38 }, { transform: `translate(${z * -8}vw,-15vh)`, offset: 0.58 }, { transform: 'translate(0,0)', offset: 0.8 }, { transform: 'translate(0,-3vh)', offset: 0.89 }, { transform: 'translate(0,0)' }], ms, ya, 'linear');
@@ -40,7 +40,7 @@ const gira = (caja, e, id, ya) => {
   corre(caja.querySelector('.r3t'), [{ transform: 'rotateX(24deg)' }, { transform: 'rotateX(58deg)', offset: 0.15 }, { transform: 'rotateX(52deg)', offset: 0.7 }, { transform: 'rotateX(24deg)' }], 4200, ya, 'ease-in-out');
 };
 
-const peso = (l) => l.reduce((a, x) => a + (x.k === 'evento' ? 2.4 : 1), 0); // los eventos se quedan más tiempo
+const peso = (l) => l.reduce((a, x) => a + dura(x), 0); // los eventos se quedan más tiempo
 const piezas = (c) => (c.h ? `<div class="obra">${c.m === 'Mejora' ? D.rayo : c.h > 4 ? D.hotel : D.casa.repeat(c.h)}</div>` : '');
 export const naipe2 = (c) => `<div class="naipe ev-n" style="--n:${c.c}"><div class="cab"${c.c === '#0a5aa8' ? ' style="color:#fff"' : ''}>${esc(c.m)}</div><div class="cue">${piezas(c)}<b>${esc(c.t)}</b><p>${esc(c.x)}</p></div></div>`;
 export const lista2 = (l) => `<ul class="ev-l">${l.map((x) => `<li class="${esc(x.k)}">${D[{ compra: 'escritura', cobro: 'bolsa', pago: 'billetes', carta: 'suerte', turno: 'dados', subasta: 'martillo', auge: 'auge', crisis: 'crisis' }[x.k]] || ''}<span>${esc(x.m)}</span></li>`).join('')}</ul>`;
