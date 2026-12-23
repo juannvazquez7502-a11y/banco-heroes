@@ -370,3 +370,8 @@ dialog#dlg:has(.reto4){width:100vw;max-width:none;height:100dvh;max-height:none;
 .curso .luz{background:radial-gradient(#fff 12%,#fff0b8 34%,#ffb43a66 60%,transparent)}.curso.malo .luz{background:radial-gradient(#f3fff0 10%,#7dff8f 32%,#12ff5a55 60%,transparent)}.curso.reto .luz{background:radial-gradient(#fff 8%,#ff8fa3 32%,#ff0f3c66 60%,transparent)}.curso.malo .ond{border-color:#a8ffb4}.curso.reto .ond{border-color:#ff8fa3}
 .curso.bueno span+span{color:#ffdf2b}.curso.malo span+span{color:#8dff6a}.curso.reto span+span{color:#ff8fa3}
 #ev:has(.curso.malo) .mundo{--cie:linear-gradient(#020a05,#06240f 40%,#0d4a1f 78%)}#ev:has(.curso.bueno) .mundo{--cie:linear-gradient(#0b0620,#2a1458 45%,#5a2a8f 78%)}#ev:has(.curso.reto) .mundo{--cie:linear-gradient(#14020a,#4a0718 42%,#8f1230 78%)}
+
+/* Pedir partes a los dueños */
+#pp h3{margin:14px 0 6px}.ppf{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.ppf>div{flex:1;min-width:0}.ppf b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ppf small{color:var(--mut);font-size:14px}.ppf strong{min-width:58px;text-align:center;font-variant-numeric:tabular-nums}.ppf button{width:48px;min-width:48px;min-height:48px;padding:0;font-size:24px}.ppm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.ppm button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+
+.ppm{grid-template-columns:repeat(4,1fr);gap:6px}.ppm button{min-width:0;min-height:56px;padding:4px 2px;font-size:14px;line-height:1.2}#pp h3{margin:10px 0 4px}

@@ -25,13 +25,13 @@ export const aerolinea = (ed, q) => q.k === 'f' && MUNDIAL.includes(ed) && /^(Ae
 const hay = (l, eds) => l.some((t) => eds.includes(t.ed)), vuela = (t) => (t.ed === 'm-super' || reglaDe(t).vuelo > 0) && !reglaDe(t).anda;
 // [clave, icono, nombre, qué hace, cuándo está activa según los tableros de la mesa]
 export const SINERGIAS = [
-  ['multiverso', 'rayo', 'Multiverso', `Si juegas con un héroe y también es tuya su tarjeta, o si tienes al mismo personaje en dos cajas de Marvel, su renta sube ${MULTIVERSO} %. No se acumula.`, (l) => hay(l, MARVEL)],
-  ['recarga', 'rayo', 'Doble recarga', 'Al ponerle Poder Recargado a un personaje también se recarga el poder de tu héroe. Una vez por vuelta.', (l) => hay(l, ['t-marvel', 't-marvel3'])],
-  ['gemas', 'cofre', 'Gemas de verdad', 'Si en el tablero te sale la gema del Espacio o la de la Realidad, también la guardas en la app: cuenta para el chasquido o la puedes vender. La del Espacio te saca de la cárcel de cualquier caja.', (l) => hay(l, ['t-marvel'])],
-  ['digno', 'trueno', 'Eres digno', `Si juegas con el héroe de un tesoro o tienes su tarjeta, arrebatártelo cuesta ${DIGNO} % más en lugar de 30 %. Thor cuida el martillo; Capitán América, el escudo; Spider-Man, el lanzatelarañas; Doctor Strange, el ojo, e Iron Man, el reactor.`, () => true],
-  ['aerolinea', 'globo', 'Vuelas con mi aerolínea', 'Cuando alguien paga un vuelo, el dinero le toca a quien tenga más aerolíneas de Turista. Si eres tú, vuelas gratis. Si hay empate, va al banco.', (l) => l.some(vuela) && hay(l, MUNDIAL)],
-  ['tajada', 'moneda', 'Tajada del país', `Quien tiene un país recibe ${TAJADA} % de las rentas que se cobran en sus ciudades. Sale de lo que cobró el dueño, no de quien cayó. Las calles del Monopoly clásico cuentan como Estados Unidos.`, (l) => hay(l, MUNDIAL) && hay(l, [...GRINGAS, 'm-mundo', 'm-hoy'])],
-  ['mundo', 'salida', 'Vuelta al mundo', 'El primero que cobre Salida en todos los tableros que la app mueve gana una propiedad libre, gratis. Solo hay un ganador por partida.', (l) => l.filter((t) => t.cas).length > 1],
+  ['multiverso', 'rayo', 'Multiverso', `Si juegas con un héroe y también tienes su tarjeta, esa tarjeta cobra ${MULTIVERSO} % más de renta. También pasa si tienes al mismo personaje en dos juegos de Marvel. Solo sube una vez.`, (l) => hay(l, MARVEL)],
+  ['recarga', 'rayo', 'Doble recarga', 'Cuando compras Poder Recargado para un personaje, tu poder también vuelve a estar listo. Solo una vez por vuelta.', (l) => hay(l, ['t-marvel', 't-marvel3'])],
+  ['gemas', 'cofre', 'Gemas de verdad', 'Si en el tablero te sale la gema del Espacio o la de la Realidad, también la tienes en la app. Sirve para juntar las seis o la puedes vender. La del Espacio te saca de la cárcel en cualquier juego.', (l) => hay(l, ['t-marvel'])],
+  ['digno', 'trueno', 'Eres digno', `Cada tesoro tiene su héroe. Si juegas con ese héroe o tienes su tarjeta, quitártelo cuesta más: ${DIGNO} % extra en lugar de 30 %. El martillo es de Thor. El escudo es de Capitán América. El lanzatelarañas es de Spider-Man. El ojo es de Doctor Strange. El reactor es de Iron Man.`, () => true],
+  ['aerolinea', 'globo', 'Vuelas con mi aerolínea', 'Cuando alguien paga un vuelo, el dinero es para quien tenga más aerolíneas de Turista. Si eres tú, vuelas gratis. Si hay empate, el dinero es para el banco.', (l) => l.some(vuela) && hay(l, MUNDIAL)],
+  ['tajada', 'moneda', 'Tajada del país', `Si tienes un país en Turista, te dan ${TAJADA} % de la renta de sus ciudades en Monopoly. Lo paga el dueño de la ciudad, no quien cayó. Las calles del Monopoly clásico cuentan como Estados Unidos.`, (l) => hay(l, MUNDIAL) && hay(l, [...GRINGAS, 'm-mundo', 'm-hoy'])],
+  ['mundo', 'salida', 'Vuelta al mundo', 'El primero que cobre Salida en todos los tableros gana gratis una propiedad sin dueño. Solo cuentan los tableros donde la app mueve tu ficha. Solo gana una persona por partida.', (l) => l.filter((t) => t.cas).length > 1],
 ];
 export const activas = (tabs) => SINERGIAS.filter((s) => s[4](tabs));
 export const activa = (tabs, k) => SINERGIAS.find((s) => s[0] === k)[4](tabs);

@@ -1,51 +1,51 @@
 // Eventos sorpresa: salen por reloj, no por turnos. Hay buenos, malos y retos: si pierdes un reto o no lo haces, te cuesta.
 // [clave, para quién, nombre, icono, qué pasa, premio, castigo]. Premio y castigo en % del dinero con el que empezó cada jugador.
 export const EVENTOS = [
-  ['lluvia', 'todos', 'Lluvia de billetes', 'billetes', 'A todos les cae dinero del banco.', 3, 0],
-  ['energia', 'todos', 'Energía para todos', 'rayo', 'Todos recargan su poder. Quien ya lo tenía listo recibe dinero.', 2, 0],
-  ['auge', 'todos', 'Fiebre en la bolsa', 'auge', 'Todas las gemas y los fondos suben de golpe.', 0, 0],
-  ['meta', 'todos', 'Todos juntos', 'dados', 'A cada quien le sale su dado en la pantalla. Lo aprietan y se va sumando. Si llegan a los puntos que pide la app, todos cobran. Si no, todos pagan.', 5, 3],
-  ['rapido', 'todos', '¡El más rápido!', 'reloj', 'Sale un botón en todos los celulares. El primero en tocarlo cobra. Quien no lo toque a tiempo paga.', 6, 3],
-  ['equipos', 'algunos', 'Duelo de equipos', 'trato', 'La app forma dos equipos y cada quien aprieta su dado en la pantalla. El equipo más alto cobra y el otro paga.', 6, 4],
-  ['mundo', 'algunos', 'Mundo premiado', 'globo', 'Sale un tablero al azar y cobran los que están ahí.', 4, 0],
-  ['apoyo', 'algunos', 'La banda al rescate', 'cofre', 'La mitad de la mesa, escogida al azar, recibe dinero.', 5, 0],
-  ['suerte', 'uno', 'La suerte te escoge', 'suerte', 'La app elige a una persona al azar y le paga.', 8, 0],
-  ['mayor', 'uno', 'El tiro más alto', 'corona', 'Cada quien aprieta su dado en la pantalla. El más alto cobra. El más bajo recibe un castigo.', 8, 5],
-  ['regalo', 'uno', 'Propiedad de regalo', 'casa', 'Una persona al azar escoge una propiedad libre y no la paga.', 0, 0],
-  ['mision', 'uno', 'Misión con reloj', 'martillo', 'A una persona le toca sacar 7 o más con su dado y todos lo ven. Si lo logra, cobra. Si no, recibe un castigo.', 8, 5],
-  ['rentas', 'todos', 'Día de rentas', 'casa', 'El banco te da 1 % por cada propiedad que tengas, hasta 8 %. Si no tienes, te da 1 %.', 1, 0],
-  ['amnistia', 'todos', 'Puertas abiertas', 'candado', 'Todos los presos salen libres. Los demás reciben dinero.', 2, 0],
-  ['gema', 'uno', 'Te cae una gema', 'guante', 'Una persona al azar recibe gratis una gema del infinito.', 0, 0],
-  ['sobre', 'todos', 'Sobre sorpresa', 'cobrar', 'A cada quien le toca un sobre con dinero, del 1 al 6 %, al azar.', 1, 0],
-  ['cumple', 'uno', '¡Feliz cumpleaños!', 'corona', 'Una persona al azar cumple años y todos los demás le dan dinero.', 2, 0],
-  ['pareja', 'algunos', 'Pareja con suerte', 'trato', 'Dos personas al azar cobran juntas.', 6, 0],
-  ['reparto', 'todos', 'Reparto de ganancias', 'grafica', 'Cada quien recibe 10 % de lo que tiene invertido. Mínimo 1 % y máximo 8 % del dinero inicial.', 1, 0],
-  ['alivio', 'todos', 'Borrón y cuenta nueva', 'hipoteca', 'A cada quien se le libera gratis una hipoteca. Quien no tenga recibe dinero.', 2, 0],
-  ['bajo', 'todos', 'El tiro más bajo', 'zapato', 'Cada quien aprieta su dado. El más bajo cobra y el más alto paga.', 7, 4],
-  ['dobles', 'todos', 'Caza dobles', 'dados', 'Cada quien aprieta su dado. Si te salen dos iguales, cobras mucho. Si no, pagas poquito.', 10, 1],
-  ['pares', 'todos', 'Par o non', 'dados', 'Cada quien aprieta su dado. Si suma par, cobras. Si suma non, pagas.', 4, 3],
-  ['cerca', 'todos', 'Tiro al blanco', 'ojo', 'Sale un número. Quien quede más cerca con sus dados cobra. Quien quede más lejos paga.', 7, 4],
-  ['moneda', 'todos', 'Águila o sol', 'moneda', 'Escoges y se echa el volado. Si le atinas, cobras. Si no, pagas.', 4, 3],
-  ['cofres', 'todos', 'Tres cofres', 'cofre', 'Escoges uno. Hay uno con premio, uno vacío y uno con trampa.', 7, 5],
-  ['unico', 'todos', 'Número único', 'regla', 'Escoges un número en secreto. Si nadie más lo escogió, cobras. Si se repite, pagas.', 5, 3],
-  ['robar', 'todos', '¿Compartes o robas?', 'bolsa', 'Escoges en secreto. Si todos comparten, todos cobran. Si roba una sola persona, cobra el doble y los demás pagan. Si roban dos o más, pagan todos.', 4, 3],
-  ['cable', 'todos', 'Corta el cable', 'rayo', 'Hay cuatro cables y uno explota. Si cortas uno bueno, cobras. Si te explota, pagas.', 3, 6],
-  ['ultimo', 'todos', 'El último paga', 'reloj', 'Sale un botón en todos los celulares. Todos los que lo toquen cobran, menos el último, que paga.', 3, 5],
-  ['predial', 'todos', 'Llegó el predial', 'escritura', 'Pagas 1 % por cada propiedad que tengas, hasta 8 %.', 0, 1],
-  ['arreglos', 'algunos', 'Se tapó la tubería', 'servicio', 'Pagas 1 % por cada casa y 3 % por cada hotel, hasta 8 %.', 0, 1],
-  ['recibo', 'todos', 'Recibo sorpresa', 'enviar', 'A cada quien le llega un recibo, del 1 al 6 %, al azar.', 0, 1],
-  ['redada', 'uno', 'Redada', 'cadena', 'Una persona al azar se va a la cárcel.', 0, 0],
-  ['dormido', 'uno', 'Se quedó dormido', 'reloj', 'Una persona al azar pierde su siguiente turno.', 0, 0],
-  ['apagon', 'todos', 'Apagón', 'rayo', 'Todos se quedan sin poder hasta que lo recarguen.', 0, 0],
-  ['invita', 'uno', 'Te toca invitar', 'mesa', 'Una persona al azar le paga a cada uno de los demás.', 0, 2],
-  ['rompe', 'uno', 'Se rompió una gema', 'alma', 'A una persona al azar que tenga gemas se le rompe una.', 0, 0],
-  ['mira', 'algunos', 'Dos en la mira', 'ojo', 'Dos personas al azar pagan.', 0, 5],
+  ['lluvia', 'todos', 'Lluvia de billetes', 'billetes', 'El banco le da dinero a todos.', 3, 0],
+  ['energia', 'todos', 'Energía para todos', 'rayo', 'El poder de todos vuelve a estar listo. Si el tuyo ya estaba listo, recibes dinero.', 2, 0],
+  ['auge', 'todos', 'Fiebre en la bolsa', 'auge', 'Todas las gemas y los fondos valen más de repente.', 0, 0],
+  ['meta', 'todos', 'Todos juntos', 'dados', 'Cada quien toca su dado y todo se suma. Si juntos llegan al número que pide la app, todos cobran. Si no llegan, todos pagan.', 5, 3],
+  ['rapido', 'todos', '¡El más rápido!', 'reloj', 'Sale un botón en todos los celulares. El primero que lo toca cobra. Quien no lo toca a tiempo paga.', 6, 3],
+  ['equipos', 'algunos', 'Duelo de equipos', 'trato', 'La app hace dos equipos. Cada quien toca su dado. El equipo que saca más cobra y el otro paga. Si un equipo tiene más personas, la app hace la cuenta para que sea parejo.', 6, 4],
+  ['mundo', 'algunos', 'Mundo premiado', 'globo', 'Sale un tablero al azar. Cobran los que están en ese tablero.', 4, 0],
+  ['apoyo', 'algunos', 'La banda al rescate', 'cofre', 'La mitad de los jugadores recibe dinero. Salen al azar.', 5, 0],
+  ['suerte', 'uno', 'La suerte te escoge', 'suerte', 'La app escoge a una persona al azar y le da dinero.', 8, 0],
+  ['mayor', 'uno', 'El tiro más alto', 'corona', 'Cada quien toca su dado. Quien saca más cobra. Quien saca menos recibe un castigo.', 8, 5],
+  ['regalo', 'uno', 'Propiedad de regalo', 'casa', 'La app escoge a una persona al azar. Esa persona se queda gratis una propiedad sin dueño, la que quiera.', 0, 0],
+  ['mision', 'uno', 'Misión con reloj', 'martillo', 'A una persona le toca sacar 7 o más con su dado. Todos lo ven. Si lo logra, cobra. Si no, recibe un castigo.', 8, 5],
+  ['rentas', 'todos', 'Día de rentas', 'casa', 'El banco te da dinero por tus propiedades: 1 % por cada una, hasta 8 %. Si no tienes, te da 1 %.', 1, 0],
+  ['amnistia', 'todos', 'Puertas abiertas', 'candado', 'Todos los que están en la cárcel salen gratis. Los demás reciben dinero.', 2, 0],
+  ['gema', 'uno', 'Te cae una gema', 'guante', 'Una persona recibe gratis una gema del infinito. Sale al azar.', 0, 0],
+  ['sobre', 'todos', 'Sobre sorpresa', 'cobrar', 'A cada quien le toca un sobre con dinero. Trae del 1 al 6 % y sale al azar.', 1, 0],
+  ['cumple', 'uno', '¡Feliz cumpleaños!', 'corona', 'Es el cumpleaños de una persona, al azar. Todos los demás le dan dinero.', 2, 0],
+  ['pareja', 'algunos', 'Pareja con suerte', 'trato', 'La app escoge a dos personas al azar y les da dinero.', 6, 0],
+  ['reparto', 'todos', 'Reparto de ganancias', 'grafica', 'Ganas 10 % de lo que tienes invertido. A todos les toca algo: por lo menos 1 % y nunca más de 8 % del dinero con el que empezaste.', 1, 0],
+  ['alivio', 'todos', 'Borrón y cuenta nueva', 'hipoteca', 'Si tienes hipotecas, una se borra gratis y esa propiedad vuelve a cobrar renta. Si no tienes, recibes dinero.', 2, 0],
+  ['bajo', 'todos', 'El tiro más bajo', 'zapato', 'Cada quien toca su dado. Quien saca menos cobra. Quien saca más paga.', 7, 4],
+  ['dobles', 'todos', 'Caza dobles', 'dados', 'Cada quien toca su dado. Si te salen dos números iguales, cobras mucho. Si no, pagas poquito.', 10, 1],
+  ['pares', 'todos', 'Par o non', 'dados', 'Cada quien toca su dado. Si la suma es par (2, 4, 6, 8, 10 o 12), cobras. Si no, pagas.', 4, 3],
+  ['cerca', 'todos', 'Tiro al blanco', 'ojo', 'La app dice un número y cada quien toca su dado. Quien queda más cerca cobra. Quien queda más lejos paga.', 7, 4],
+  ['moneda', 'todos', 'Águila o sol', 'moneda', 'Escoges águila o sol y se lanza la moneda. Si le atinas, cobras. Si no, pagas.', 4, 3],
+  ['cofres', 'todos', 'Tres cofres', 'cofre', 'Escoges un cofre. Uno tiene premio, uno está vacío y uno tiene una trampa que te cobra.', 7, 5],
+  ['unico', 'todos', 'Número único', 'regla', 'Escoges un número en secreto. Si nadie más lo escogió, cobras. Si alguien escogió el mismo, pagas.', 5, 3],
+  ['robar', 'todos', '¿Compartes o robas?', 'bolsa', 'Escoges en secreto: compartir o robar. Si todos comparten, todos cobran. Si solo una persona roba, cobra el doble y los demás pagan. Si roban dos o más, todos pagan.', 4, 3],
+  ['cable', 'todos', 'Corta el cable', 'rayo', 'Escoges uno de cuatro cables. Uno explota. Si el tuyo no explota, cobras. Si explota, pagas.', 3, 6],
+  ['ultimo', 'todos', 'El último paga', 'reloj', 'Sale un botón en todos los celulares. Tócalo rápido. Todos los que lo tocan cobran, menos el último, que paga. Si alguien no lo toca a tiempo, paga esa persona y los demás cobran.', 3, 5],
+  ['predial', 'todos', 'Llegó el predial', 'escritura', 'Pagas por tus propiedades: 1 % por cada una, hasta 8 %.', 0, 1],
+  ['arreglos', 'algunos', 'Se tapó la tubería', 'servicio', 'Pagas por lo que construiste: 1 % por cada casa y 3 % por cada hotel, hasta 8 %.', 0, 1],
+  ['recibo', 'todos', 'Recibo sorpresa', 'enviar', 'A cada quien le toca pagar algo. Es del 1 al 6 % y sale al azar.', 0, 1],
+  ['redada', 'uno', 'Redada', 'cadena', 'Una persona se va a la cárcel. Sale al azar.', 0, 0],
+  ['dormido', 'uno', 'Se quedó dormido', 'reloj', 'Una persona pierde su siguiente turno. Sale al azar.', 0, 0],
+  ['apagon', 'todos', 'Apagón', 'rayo', 'Nadie puede usar su poder. Vuelve a estar listo cuando cobras Salida.', 0, 0],
+  ['invita', 'uno', 'Te toca invitar', 'mesa', 'Una persona le da dinero a cada uno de los demás. Sale al azar.', 0, 2],
+  ['rompe', 'uno', 'Se rompió una gema', 'alma', 'A una persona que tiene gemas se le rompe una. Sale al azar.', 0, 0],
+  ['mira', 'algunos', 'Dos en la mira', 'ojo', 'La app escoge a dos personas al azar y las dos pagan.', 0, 5],
   ['pagos', 'todos', 'Día de pagos', 'impuesto', 'Todos le pagan al banco.', 0, 3],
-  ['desplome', 'todos', 'Truena la bolsa', 'crisis', 'Todas las gemas y los fondos caen de golpe.', 0, 0],
-  ['hacienda', 'algunos', 'Cayó Hacienda', 'banco', 'Paga la mitad de la mesa, escogida al azar.', 0, 5],
-  ['tormenta', 'algunos', 'Tormenta', 'globo', 'Sale un tablero al azar y pagan los que están ahí.', 0, 4],
-  ['ratero', 'uno', 'Cayó el ratero', 'carcel', 'A una persona al azar le roban dinero.', 0, 6],
-  ['embargo', 'uno', 'Embargo', 'martillo', 'A una persona al azar le subastan una propiedad o una parte de sus acciones. Lo que ofrezcan es para esa persona.', 0, 5],
+  ['desplome', 'todos', 'Truena la bolsa', 'crisis', 'Todas las gemas y los fondos valen menos de repente.', 0, 0],
+  ['hacienda', 'algunos', 'Cayó Hacienda', 'banco', 'Paga la mitad de los jugadores. Salen al azar.', 0, 5],
+  ['tormenta', 'algunos', 'Tormenta', 'globo', 'Sale un tablero al azar. Pagan los que están en ese tablero.', 0, 4],
+  ['ratero', 'uno', 'Cayó el ratero', 'carcel', 'A una persona le roban dinero. Sale al azar.', 0, 6],
+  ['embargo', 'uno', 'Embargo', 'martillo', 'A una persona le ponen en subasta una propiedad o una parte. Sale al azar. El dinero que ofrezcan es para esa persona.', 0, 5],
 ];
 const MALOS = ['pagos', 'desplome', 'hacienda', 'tormenta', 'ratero', 'embargo', 'predial', 'arreglos', 'recibo', 'redada', 'dormido', 'apagon', 'invita', 'rompe', 'mira'];
 // Cómo se juega cada reto: apretando el dado, escogiendo algo en secreto o tocando un botón.
@@ -55,8 +55,8 @@ export const PISTA = { mision: 'Saca 7 o más', mayor: 'El más alto gana', equi
 const RETOS = ['mision', ...DADO, ...BOTON, ...Object.keys(ELIGE)];
 export const tono = (k) => (RETOS.includes(k) ? 'reto' : MALOS.includes(k) ? 'malo' : 'bueno');
 export const TONOS = { bueno: 'Evento bueno', malo: 'Evento malo', reto: 'Reto' };
-export const CASTIGO = 'El castigo sale al azar: pagas dinero, se subasta una de tus propiedades o se subasta una parte de las acciones que tienes en una. Lo que ofrezcan en la subasta es para ti. Si nadie ofrece, te la quedas y pagas dinero. Un evento nunca te deja en deuda.';
-export const MISIONES = { gema: 'Compra una gema', fondo: 'Métele lana a un fondo', tiro: 'Saca 7 o más con tu dado' };
+export const CASTIGO = 'Sale al azar y puede ser una de tres cosas: pagas dinero, se pone en subasta una propiedad tuya, o se pone en subasta solo una parte. En la subasta, el dinero que ofrezcan es para ti. Si nadie ofrece, te la quedas y pagas dinero. Un evento nunca te deja debiendo.';
+export const MISIONES = { gema: 'Compra una gema', fondo: 'Pon dinero en un fondo', tiro: 'Saca 7 o más con tu dado' };
 export const PRIMERO = 150, DESDE = 180, HASTA = 360; // segundos: el primero, y entre uno y otro
 export const AIRE = 60; // segundos libres entre que acaba una subasta y sale otro evento: nunca van pegados
 const ELIJA = 30, TIRA = 30, VE = 3200; // segundos para apretar el dado, y lo que se queda a la vista la suma completa
@@ -74,7 +74,7 @@ const paga = (M, x, l, k) => { const c = cuanto(M, k, 5); for (const p of l) x.p
 const pierden = (M, x, l, k, m, mas) => { const c = cuanto(M, k, 6), hay = l.map((p) => x.cobra(p, c)), iguales = hay.every((z) => z === hay[0]); di(M, k, 'pierde', m, iguales ? hay[0] ?? c : c, l, { modo: 'lana', ...(iguales ? {} : { cs: Object.fromEntries(l.map((p, i) => [p.id, -hay[i]])) }), ...mas }); }; // si a alguien no le alcanza, se enseña lo que sí pagó
 const castigo = (M, x, p, k, forzoso) => {
   const r = x.castiga(p, cuanto(M, k, 6), forzoso);
-  di(M, k, 'pierde', r.modo === 'lana' ? `${p.n} pierde y paga {$}` : r.modo === 'prop' ? `${p.n}: sale a subasta ${r.n}` : `${p.n}: salen a subasta sus acciones, ${r.n}`, r.modo === 'lana' ? r.c : 0, [p], r);
+  di(M, k, 'pierde', r.modo === 'lana' ? `${p.n} pierde y paga {$}` : r.modo === 'prop' ? `${p.n}: sale a subasta ${r.n}` : `${p.n}: sale a subasta su parte de ${r.n}`, r.modo === 'lana' ? r.c : 0, [p], r);
 };
 const siguiente = (M, x, t) => { M.sorp.r = null; M.sorp.ap = 0; M.sorp.t = t + (DESDE + x.azar(HASTA - DESDE)) * 1000; };
 
@@ -148,7 +148,7 @@ const lanza = (M, x, t) => {
   if (k === 'sobre') return varios(M, x, k, v.map((p) => [p, 1 + x.azar(6)]), 'Sobre sorpresa: a cada quien le tocó un monto distinto');
   if (k === 'recibo') return varios(M, x, k, v.map((p) => [p, -1 - x.azar(6)]), 'Recibo sorpresa: a cada quien le llegó uno distinto');
   if (k === 'amnistia') { const l = v.filter((p) => x.preso(p)), o = v.filter((p) => !l.includes(p)); l.forEach((p) => x.suelta(p)); return varios(M, x, k, [...l.map((p) => [p, 0]), ...o.map((p) => [p, 2])], `Puertas abiertas: ${nom(l)} ${s2(l, 'sale libre', 'salen libres')}`); }
-  if (k === 'alivio') { const l = v.filter((p) => x.hipotecas(p) > 0), o = v.filter((p) => !l.includes(p)); l.forEach((p) => x.alivia(p)); return varios(M, x, k, [...l.map((p) => [p, 0]), ...o.map((p) => [p, 2])], `Borrón y cuenta nueva: a ${nom(l)} se le liberó una hipoteca`); }
+  if (k === 'alivio') { const l = v.filter((p) => x.hipotecas(p) > 0), o = v.filter((p) => !l.includes(p)); l.forEach((p) => x.alivia(p)); return varios(M, x, k, [...l.map((p) => [p, 0]), ...o.map((p) => [p, 2])], `Borrón y cuenta nueva: a ${nom(l)} se le borró una hipoteca`); }
   if (k === 'cumple' || k === 'invita') { const p = uno(), cs = {}; let s = 0; for (const q of v) if (q !== p) { const z = k === 'cumple' ? x.pasa(q, p, pc(M, menos)) : x.pasa(p, q, pc(M, menos)); s += z; cs[q.id] = k === 'cumple' ? -z : z; } cs[p.id] = k === 'cumple' ? s : -s; return di(M, k, 'ya', k === 'cumple' ? `¡Es cumpleaños de ${p.n}! Entre todos le dan {$}` : `${p.n} invita a todos y paga {$}`, s, [p], { cs }); }
   if (k === 'pareja') { const l = x.mezcla(v).slice(0, 2); return di(M, k, 'ya', `Pareja con suerte: ${nom(l)} cobran {$}`, paga(M, x, l, k), l); }
   if (k === 'mira') { const l = x.mezcla(v).slice(0, 2); return pierden(M, x, l, k, `Dos en la mira: ${nom(l)} pagan {$}`); }
@@ -171,7 +171,7 @@ const lanza = (M, x, t) => {
   if (k === 'ratero') { const p = uno(); return pierden(M, x, [p], k, `Le robaron {$} a ${p.n}`); }
   if (k === 'embargo') { const l = v.filter((p) => x.tiene(p)); return castigo(M, x, l[x.azar(l.length)], k, 1); }
   if (k === 'suerte') { const p = uno(); return di(M, k, 'ya', `La suerte escogió a ${p.n}: recibe {$}`, paga(M, x, [p], k), [p]); }
-  if (k === 'regalo') { const p = uno(); p.gratis++; return di(M, k, 'ya', `${p.n} se lleva una propiedad libre, la que quiera`, 0, [p]); }
+  if (k === 'regalo') { const p = uno(); p.gratis++; return di(M, k, 'ya', `${p.n} se lleva gratis una propiedad sin dueño, la que quiera`, 0, [p]); }
   if (k === 'rapido') { reto(26, { van: [] }); return di(M, k, 'reto', 'Prepárense: el primero en tocar el botón gana {$}', c, v, { pena, ya: 1 }); }
   if (k === 'mision') { const p = uno(), m = 'tiro'; reto(TIRA, { a: p.id, m, faltan: [p.id], dd: {} }); return di(M, k, 'reto', `Misión para ${p.n}: ${MISIONES[m].toLowerCase()}. Premio: {$}`, c, [p], { m, pena, ya: 1 }); }
   if (k === 'meta') { const meta = n * 7 - 1; reto(TIRA, { meta, dd: {} }); return di(M, k, 'reto', `Reto para todos: sumen ${meta} con sus dados. Premio: {$} para cada quien`, c, v, { meta, pena, ya: 1 }); }

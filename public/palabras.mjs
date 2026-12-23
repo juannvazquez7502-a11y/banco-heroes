@@ -1,0 +1,22 @@
+// Las palabras del juego, explicadas para quien nunca ha jugado. Salen en las reglas y en el manual.
+export const PALABRAS = [
+  ['Propiedad', 'Un lugar del tablero que puedes comprar.'],
+  ['Renta', 'El dinero que te pagan cuando caen en tu propiedad.'],
+  ['Color completo', 'Tener todas las propiedades del mismo color.'],
+  ['Vaquita', 'Comprar una propiedad entre varios. Cada quien es dueño de una parte.'],
+  ['Subasta', 'Todos ofrecen dinero. Gana quien ofrece más.'],
+  ['Hipoteca', 'El banco te presta dinero por tu propiedad. Mientras lo debes, no cobras renta ahí.'],
+  ['Salida', 'Donde empieza el tablero. Cada vez que pasas, el banco te paga.'],
+  ['Vuelta', 'Darle la vuelta al tablero hasta pasar por Salida.'],
+  ['Dobles', 'Los dos dados salen con el mismo número.'],
+  ['Rival', 'Cualquier otro jugador.'],
+  ['Al azar', 'Nadie escoge. Lo decide la suerte.'],
+  ['Por ciento (%)', 'Partes de 100. El 100 % es todo y el 50 % es la mitad.'],
+  ['◆', 'El dinero que sirve en todos los tableros.'],
+  ['Invertir', 'Poner dinero en algo que después puede valer más o puede valer menos.'],
+  ['Vale', 'Un descuento guardado. Se usa solo cuando te toca pagar.'],
+  ['Pozo', 'Dinero que se va juntando y alguien se gana completo.'],
+  ['Deuda', 'Debes más dinero del que tienes.'],
+  ['Bancarrota', 'Ya no puedes pagar y sales del juego.'],
+  ['Administrador', 'Quien creó la mesa. Es el único que corrige errores.'],
+];

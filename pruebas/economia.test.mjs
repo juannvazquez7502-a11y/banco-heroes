@@ -18,7 +18,7 @@ test('divisas: convertir no crea dinero, se paga desde la moneda elegida y lo qu
 test('inversiones: privadas, con tope, comisión al retirar y no alimentan el pozo', () => {
   const S = mesa(2, { parada: 1 }), b = S.p(0).bal; S.op(0, { t: 'invertir', f: 'casas', x: 500 }); S.op(0, { t: 'invertir', f: 'ahorro', x: 100 }); assert.equal(S.M.pozo, 0); assert.equal(S.p(0).bal, b - 60000); assert.ok(Math.abs(S.ver(0).enInv - 60083) < 60, String(S.ver(0).enInv));
   assert.ok(!JSON.stringify(S.ver(1)).includes('"ahorro"')); S.no(0, { t: 'invertir', f: 'hoteles', x: 1e5 }, /Te faltan/); S.no(0, { t: 'invertir', f: 'ahorro', x: S.M.inicio / 100 }, /cochinito|faltan/); S.no(1, { t: 'retirar', f: 'casas', k: 1 }, /No tienes/); S.no(0, { t: 'retirar', f: 'casas', k: 3 }, /Elige/);
-  S.op(0, { t: 'salida', tab: 't0' }); assert.equal(S.p(0).inv.ahorro.v, 10300); const c = S.p(0).bal; S.M.inv.casas.p = 200; S.op(0, { t: 'retirar', f: 'casas', k: 0.5 }); assert.ok(S.p(0).bal > c + 48300 && S.p(0).bal < c + 49300, String(S.p(0).bal - c)); const c2 = S.p(0).bal; assert.ok(S.M.inv.casas.p < 200, 'vender baja el precio'); S.M.inv.casas.p = 200; S.op(0, { t: 'retirar', f: 'casas', k: 1 }); assert.ok(S.p(0).bal > c2 + 48300 && S.p(0).bal < c2 + 49300); assert.ok(!S.p(0).inv.casas);
+  S.op(0, { t: 'salida', tab: 't0' }); assert.equal(S.p(0).inv.ahorro.v, 10800); const c = S.p(0).bal; S.M.inv.casas.p = 200; S.op(0, { t: 'retirar', f: 'casas', k: 0.5 }); assert.ok(S.p(0).bal > c + 48300 && S.p(0).bal < c + 49300, String(S.p(0).bal - c)); const c2 = S.p(0).bal; assert.ok(S.M.inv.casas.p < 200, 'vender baja el precio'); S.M.inv.casas.p = 200; S.op(0, { t: 'retirar', f: 'casas', k: 1 }); assert.ok(S.p(0).bal > c2 + 48300 && S.p(0).bal < c2 + 49300); assert.ok(!S.p(0).inv.casas);
   S.p(0).ofe.push('f03'); const d = S.p(0).bal; S.op(0, { t: 'invertir', f: 'ahorro', x: 100 }); assert.equal(S.p(0).bal, d - 10000, 'El banco no paga tus inversiones');
 });
 
@@ -67,7 +67,7 @@ test('vaquita: ocho celulares compran el mismo 60 % al mismo instante y solo gan
 
 test('objetos: uno solo de cada uno, se arrebata pagando 30 % más y paga en cada Salida', () => {
   const S = mesa(2), b = S.p(0).bal; S.op(0, { t: 'joya', k: 'escudo' }); assert.equal(S.p(0).bal, b - 20000); S.no(0, { t: 'joya', k: 'escudo' }, /Ya es tuyo/); S.no(1, { t: 'joya', k: 'escudo' }, /siguiente tiro/); S.M.tiros++; const c = S.p(1).bal; S.op(1, { t: 'joya', k: 'escudo' }); assert.equal(S.p(0).bal, b + 6000); assert.equal(S.p(1).bal, c - 26000);
-  S.op(1, { t: 'salida', tab: 't0' }); assert.ok(S.M.tx.some((x) => x.c === 2000 && /te paga/.test(x.por))); S.no(0, { t: 'joya', k: 'escudo', vende: 1 }, /no es tuyo/); const d = S.p(1).bal; S.op(1, { t: 'joya', k: 'escudo', vende: 1 }); assert.equal(S.p(1).bal, d + 12000); assert.ok(!S.M.joya.escudo);
+  S.op(1, { t: 'salida', tab: 't0' }); assert.ok(S.M.tx.some((x) => x.c === 5000 && /te paga/.test(x.por))); S.no(0, { t: 'joya', k: 'escudo', vende: 1 }, /no es tuyo/); const d = S.p(1).bal; S.op(1, { t: 'joya', k: 'escudo', vende: 1 }); assert.equal(S.p(1).bal, d + 12000); assert.ok(!S.M.joya.escudo);
 });
 
 test('fallas de la revisión: renta doble, deuda, casas gratis, preso y administrador en bancarrota', () => {

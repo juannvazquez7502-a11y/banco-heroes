@@ -1,13 +1,13 @@
 // Divisas, inversiones y Lotería: lo que comparten el banco y la pantalla.
 // La moneda internacional vale igual en toda la mesa: 1,500 es el dinero inicial de cualquier caja.
-export const INTER = { id: 'int', n: 'Moneda internacional', sim: '◆', ini: 1500, ed: '' };
+export const INTER = { id: 'int', n: 'Dinero para todos los tableros', sim: '◆', ini: 1500, ed: '' };
 
 // Fondos: [clave, nombre, qué lo mueve, riesgo, qué tan brava es, de 0 a 22, color]
 export const FONDOS = [
-  ['ahorro', 'El cochinito', 'Aquí tu lana está segura. Crece 3 % cada vez que cobras Salida.', 'Sin bronca', 0, '#0a5aa8'],
-  ['casas', 'Fondo Casitas', 'Son acciones de constructoras. Suben cuando alguien pone casas y bajan cuando las remata. Si quien construye tiene de este fondo, no sube.', 'Tranqui', 3, '#17803d'],
-  ['trenes', 'Fondo Transportes', 'Son acciones de trenes y aerolíneas. Suben cuando alguien paga renta en un transporte.', 'Se mueve', 6, '#5b6675'],
-  ['hoteles', 'Fondo Hoteles', 'Son acciones de cadenas de hoteles. Pegan el brinco cuando aparece un hotel. Si quien lo pone tiene de este fondo, no sube.', 'Agárrate', 10, '#d6131c'],
+  ['ahorro', 'El cochinito', 'Aquí tu dinero está seguro. Crece 8 % cada vez que cobras Salida.', 'Seguro', 0, '#0a5aa8'],
+  ['casas', 'Fondo Casitas', 'Vale más cuando alguien pone casas. Vale menos cuando alguien las vende. Si quien pone la casa tiene de este fondo, no sube.', 'Tranquilo', 3, '#17803d'],
+  ['trenes', 'Fondo Transportes', 'Vale más cuando alguien paga renta en un tren, una aerolínea u otro transporte.', 'Se mueve', 6, '#5b6675'],
+  ['hoteles', 'Fondo Hoteles', 'Sube mucho cuando alguien pone un hotel. Si quien lo pone tiene de este fondo, no sube. Baja cuando alguien vende un hotel.', 'Arriesgado', 10, '#d6131c'],
 ];
 // Gemas: [clave, nombre, precio base en moneda internacional, qué tan brava es, de 0 a 22, color]
 export const GEMAS = [
@@ -16,17 +16,18 @@ export const GEMAS = [
 ];
 // Objetos únicos: [clave, nombre, precio base, lo que paga en cada Salida, icono]
 export const JOYAS = [
-  ['escudo', 'Escudo de vibranio', 200, 20, 'candado'], ['telarana', 'Lanzatelarañas', 250, 26, 'zapato'], ['martillo', 'Martillo del trueno', 350, 38, 'martillo'],
-  ['ojo', 'Ojo místico', 450, 52, 'globo'], ['reactor', 'Reactor de energía', 600, 75, 'servicio'],
+  ['escudo', 'Escudo de vibranio', 200, 50, 'candado'], ['telarana', 'Lanzatelarañas', 250, 65, 'zapato'], ['martillo', 'Martillo del trueno', 350, 95, 'martillo'],
+  ['ojo', 'Ojo místico', 450, 125, 'globo'], ['reactor', 'Reactor de energía', 600, 175, 'servicio'],
 ];
 export const ARREBATO = 30; // % que sube el precio cada vez que alguien lo arrebata
 export const EMPENO = 60; // % del precio base que da la casa de empeño
 export const PASO = 10; // una propiedad se compra completa o en partes de 10 en 10 %
+export const OFRECE = [100, 125, 150, 200]; // % del precio que puedes ofrecer por la parte de alguien
 export const REMATE = 50; // % de su valor que da el banco por tu parte
 export const COMISION = 2; // % al sacar dinero de lo que sube y baja
 export const CHASQUIDO = 10; // % de su dinero que cada rival le da a quien junta las seis gemas
 export const BOTE = 2000; // premio mayor con el que arranca La Corona
-export const AHORRO = 3; // % por cada Salida
+export const AHORRO = 8; // % por cada Salida
 export const CASAS = 32, HOTELES = 12; // piezas del banco por tablero
 
 // --- Cómo se mueve la bolsa. Fiebre: de -1 (todos con miedo) a 1 (burbuja). r = brinco máximo del fondo o la gema.
@@ -41,12 +42,12 @@ export const cuestan = (p, b, n) => { let c = 0; for (let i = 0; i < n; i++) { c
 export const dejan = (p, b, n) => { let c = 0; for (let i = 0; i < n; i++) { c += p; p = Math.max(b * PISO, p / G); } return Math.floor((c * 100 * (100 - COMISION)) / 100); };
 // Fondos: I es el dinero inicial. partesDe da cuántas partes compras con c; sacas da lo que recibes, antes de comisión, por partes que valen v.
 export const partesDe = (I, p, c) => ((1 - G ** (-c / I)) * I) / (p * L), sacas = (I, v) => (I / L) * Math.log(1 + (v * L) / I);
-export const ANIMO = { sube: ['Va subiendo', 'Puede tronar de golpe'], baja: ['Va bajando', 'Puede rebotar de golpe'], calma: ['Se mantiene', 'Casi no se mueve'] };
+export const ANIMO = { sube: ['Va subiendo', 'Puede caer de repente'], baja: ['Va bajando', 'Puede subir de repente'], calma: ['Se mantiene', 'Casi no se mueve'] };
 export const PORQUE = [
-  ['Rachas', 'A ratos sube, a ratos se mantiene y a ratos baja. Cuánto dura cada racha es al azar.'],
-  ['Picos', 'En cualquier momento puede tronar o dispararse de golpe. Nadie sabe cuándo, ni la app avisa.'],
-  ['Compras y ventas', 'Si alguien de la mesa compra, sube. Si vende, baja. Mientras más piezas, más se mueve.'],
-  ['Se contagian', 'Las gemas suelen moverse juntas, como las criptos con el bitcoin.'],
+  ['Rachas', 'A veces el precio sube un rato, a veces se queda igual y a veces baja. Cuánto dura sale al azar.'],
+  ['Picos', 'El precio puede subir o bajar mucho de repente. Nadie sabe cuándo y la app no avisa.'],
+  ['Compras y ventas', 'Si un jugador compra, el precio sube. Si vende, baja. Mientras más compra o vende, más se mueve.'],
+  ['Van juntas', 'Cuando una gema sube o baja, casi siempre las otras también.'],
 ];
 // Noticias: [buenas, malas]. Las de gemas parecen de cripto; las de fondos, de empresas.
 export const NOTAS = {

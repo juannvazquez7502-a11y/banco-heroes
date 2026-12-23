@@ -63,7 +63,7 @@ test('no se sale gratis de la cárcel, salvo con la carta de tu caja', () => {
 
 test('preso no cobra ni puja donde la caja lo dice', () => {
   for (const [id, cobra, puja] of [['m-super', 0, 0], ['m-ultimate', 0, 0], ['m-hoy', 0, 0], ['t-marvel', 0, 1], ['m-clasico', 1, 1], ['t-fm150', 1, 1]]) { const S = M1(id, 3); dale(S, 1, 0); S.p(1).jail = 1; S.anda(0, S.M.tab[0].cas.indexOf(0)); assert.equal(S.M.req.length, cobra, id);
-    S.M.req = []; Object.assign(S.p(0), { rul: [], imp: 0 }); S.op(0, { t: 'subasta', i: 2 + (id === 'm-hoy' ? 1 : 0) , ...(S.p(0).usa = 0, {}) }); const o = { t: 'puja', id: S.M.sub.id, c: S.M.sub.min }; if (puja) S.op(1, o); else S.no(1, o, /Preso no puedes pujar/); }
+    S.M.req = []; Object.assign(S.p(0), { rul: [], imp: 0 }); S.op(0, { t: 'subasta', i: 2 + (id === 'm-hoy' ? 1 : 0) , ...(S.p(0).usa = 0, {}) }); const o = { t: 'puja', id: S.M.sub.id, c: S.M.sub.min }; if (puja) S.op(1, o); else S.no(1, o, /En la cárcel no puedes ofrecer/); }
 });
 
 test('hipotecas: 10 % al recibir, sin hipoteca donde no hay y se vende al banco', () => {
