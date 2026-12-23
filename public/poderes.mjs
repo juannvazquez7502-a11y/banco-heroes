@@ -11,16 +11,16 @@ export const EN_MESA = 40; // lo que pagan los poderes de moverse donde la app n
 const POR = 10, TOPE = 40; // por cada gema, tesoro o divisa, y lo más que suman
 
 // cu: boton = lo usas en tu turno, renta = sale el botón al cobrarte, solo = se activa sin tocar nada.
-// v: números del poder. x: extra en cada familia de tablero, [tipo, monto, monto si ese tablero no lo tiene].
+// v: números del poder. x: extra en cada familia de tablero, [tipo, monto, monto si ese tablero no lo tiene, monto donde hay niveles de renta].
 export const PODERES = {
   spider: { caja: 1, n: 'Spider-Man', f: 'V', c: '#c8161d', t: 'Columpio', cu: 'boton', mueve: 1, v: [2, 20], d: 'Tu próximo tiro avanza 2 casillas más y cobras {20}.', x: { V: ['azar', 15], M: ['compra', 30], T: ['renta', 30] } },
   iron: { caja: 1, n: 'Iron Man', f: 'V', c: '#1746a2', t: 'Armadura', cu: 'renta', v: [100], d: 'Pagas la mitad de una renta. El banco pone la otra mitad, hasta {100}.', x: { V: ['gemas', 40], M: ['compra', 45], T: ['banco', 50] } },
-  hulk: { n: 'Hulk', f: 'V', c: '#2b7a3d', t: '¡Aplasta!', cu: 'boton', mueve: 1, v: [10], d: 'Tiras otra vez, pero le pagas {10} a cada rival por los destrozos. Ese tiro no gira ruletas.', x: { V: ['rico', 60], M: ['forzar', 20, 60], T: ['banco', 70] } },
-  thor: { n: 'Thor', f: 'V', c: '#7a2f9b', t: 'Martillazo', cu: 'boton', v: [3], d: 'Mandas a un rival 3 casillas atrás y ahí le toca lo que caiga.', x: { V: ['tesoro', 15], M: ['banco', 20], T: ['bote', 40] } },
-  marvel: { n: 'Capitana Marvel', f: 'V', c: '#b34700', t: 'Vuelo cósmico', cu: 'boton', v: [40, 25], d: 'Cobras {40}. O, si ya cobraste Salida alguna vez, vuelas al inicio de otro tablero y cobras {25}.', x: { V: ['gemas', 20], M: ['vuelo', 40, 25], T: ['divisas', 10] } },
+  hulk: { n: 'Hulk', f: 'V', c: '#2b7a3d', t: '¡Aplasta!', cu: 'boton', mueve: 1, v: [10], d: 'Tiras otra vez, pero le pagas {10} a cada rival por los destrozos. Ese tiro no gira ruletas.', x: { V: ['rico', 60], M: ['forzar', 20, 70, 10], T: ['banco', 70] } },
+  thor: { n: 'Thor', f: 'V', c: '#7a2f9b', t: 'Martillazo', cu: 'boton', v: [3], d: 'Mandas a un rival 3 casillas atrás y ahí le toca lo que caiga.', x: { V: ['tesoro', 15], M: ['banco', 20, 20, 5], T: ['bote', 40] } },
+  marvel: { n: 'Capitana Marvel', f: 'V', c: '#b34700', t: 'Vuelo cósmico', cu: 'boton', v: [40, 10], d: 'Cobras {40}. O, si ya cobraste Salida alguna vez, vuelas al inicio de otro tablero y cobras {10}.', x: { V: ['gemas', 20], M: ['vuelo', 40, 25], T: ['divisas', 10] } },
   panther: { caja: 1, n: 'Black Panther', f: 'V', c: '#4a4f63', t: 'Vibranio', cu: 'boton', v: [45], d: 'Cobras {45} del banco, seguro y sin condiciones.', x: { V: ['tesoro', 20], M: ['compra', 30], T: ['cocho', 30] } },
   cap: { n: 'Capitán América', f: 'V', c: '#00707a', t: 'Escudo', cu: 'renta', v: [45], d: 'Anulas una carta, o tapas hasta {45} de una renta o un impuesto.', x: { V: ['banco', 35], M: ['renta', 30], T: ['socio', 20] } },
-  strange: { n: 'Doctor Strange', f: 'V', c: '#a81560', t: 'Regresa el tiempo', cu: 'boton', v: [25], d: 'Cambias la carta que te salió por otra. Si no sacaste carta, cobras {25}.', x: { V: ['gemas', 45], M: ['nivel', 0, 20], T: ['bote', 35] } },
+  strange: { n: 'Doctor Strange', f: 'V', c: '#a81560', t: 'Regresa el tiempo', cu: 'boton', v: [25], d: 'Cambias la carta que te salió por otra. Si no sacaste carta, cobras {25}.', x: { V: ['gemas', 45], M: ['banco', 20, 20, 5], T: ['bote', 35] } },
   starlord: { caja: 1, n: 'Star-Lord', f: 'V', c: '#8a3b12', t: 'Botín galáctico', cu: 'boton', v: [20, 25], d: 'Un rival al azar te da {20} y el banco te pone {25}.', x: { V: ['tesoro', 20], M: ['compra', 30], T: ['divisas', 8] } },
   wolverine: { caja: 1, n: 'Wolverine', f: 'V', c: '#7a6200', t: 'Se cura solo', cu: 'boton', v: [30, 65], d: 'El banco te regresa la mitad de lo último que le pagaste a un rival. Mínimo {30} y máximo {65}.', x: { V: ['banco', 25], M: ['renta', 30], T: ['cocho', 30] } },
   wanda: { caja: 1, n: 'Wanda', f: 'V', c: '#b01030', t: 'Magia del caos', cu: 'boton', v: [45, 110], d: 'Un dado decide: con 1 no pasa nada, del 2 al 5 cobras {45} y con 6 cobras {110}.', x: { V: ['gemas', 20], M: ['compra', 30], T: ['azar', 25] } },
@@ -48,7 +48,7 @@ export const HEROES = Object.fromEntries(Object.entries(PODERES).map(([k, p]) =>
 
 const hay = { nivel: (t) => t.cat.some((e) => e.k === 'n'), vuelo: (t) => t.cas?.includes('V'), forzar: (t) => t.cas?.includes('X'), mas: (t) => !t.mesa };
 // Extra que vale en este tablero: si no tiene niveles, vuelos o intercambio forzado, paga el banco.
-export const extraEn = (k, t) => { const [e, x, y] = PODERES[k].x[familia(t.ed)]; return hay[e] && !hay[e](t) ? ['banco', y ?? x] : [e, x, y]; };
+export const extraEn = (k, t) => { const [e, x, y, n] = PODERES[k].x[familia(t.ed)]; if (n && hay.nivel(t)) return ['banco', n]; return hay[e] && !hay[e](t) ? ['banco', y ?? x] : [e, x, y]; };
 export const conTope = (x, n) => Math.min(Math.max(TOPE, x), x + POR * n);
 export const porDivisa = (x, n) => Math.min(TOPE, x * n);
 const TEXTO = {
@@ -65,8 +65,8 @@ export const textoExtra = (k, t) => { const [e, x, y] = extraEn(k, t); return ma
 export const textoAqui = (k, t) => (t.mesa && (PODERES[k].mueve || k === 'zapato') ? `Aquí los dados se tiran en la mesa: en lugar de moverte, cobras {${EN_MESA}}.` : PODERES[k].d);
 // Para elegir personaje y para el manual, cuando todavía no hay tablero.
 export const textoFamilia = (k, f) => {
-  const [e, x, y] = PODERES[k].x[f], d = { nivel: 'Con niveles de renta, tu propiedad más barata sube uno', vuelo: `Con vuelos, ${TEXTO.vuelo(x)}`, forzar: `En Súper Banco, ${TEXTO.forzar(x)}` }[e];
-  return d ? `${d}. En los demás, cobras {${y}}.` : mayus(TEXTO[e](x, y));
+  const [e, x, y, n] = PODERES[k].x[f], con = n ? ` Con niveles de renta, cobras {${n}}.` : '', d = { nivel: 'Con niveles de renta, tu propiedad más barata sube uno', vuelo: `Con vuelos, ${TEXTO.vuelo(x)}`, forzar: `En Súper Banco, ${TEXTO.forzar(x)}` }[e];
+  return d ? `${d}.${con} En los demás, cobras {${y}}.` : mayus(TEXTO[e](x, y)) + con;
 };
 export const VALES = { compra: 'para tu próxima compra al banco, vaquita o casa', renta: 'para tu próxima renta o impuesto', cobra: 'extra en la próxima renta que cobres', vuelo: 'para tu próximo vuelo', forzar: 'cuando hagas un intercambio forzado' };
 // Cambia {40} por la cantidad que le digas.

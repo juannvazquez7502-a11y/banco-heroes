@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ver } from '../src/juego.mjs';
 import { mesa } from './mesa.mjs';
-import { PODERES, VALES, extraEn, familia, cuando, textoAqui, textoExtra } from '../public/poderes.mjs';
+import { PODERES, VALES, extraEn, familia, cuando, textoAqui, textoExtra, textoFamilia } from '../public/poderes.mjs';
 import { MAZOS } from '../public/especiales.mjs';
 
 const C = { ed: 'm-clasico', n: 'Clásico', sim: '$', ini: 1500, sal: 200 }, A = { ed: 'm-super', n: 'Súper', sim: 'M', ini: 1500, sal: 200 }, V = { ed: 't-marvel', n: 'Marvel', sim: 'C', ini: 1500, sal: 200 }, T = { ed: 't-fm150', n: 'Turista', sim: '$', ini: 1500, sal: 200 };
@@ -65,6 +65,8 @@ test('de la cárcel nadie sale gratis nada más por tocar un botón, y Pasaporte
   let S = con(['iron', 'pasaporte']); for (const i of [0, 1]) { S.p(i).jail = 1; S.no(i, { t: 'carcel' }, /usa las opciones/i); } S.op(1, { t: 'poder' }); assert.equal(S.p(1).jail, 0);
   S = con(['iron', 'pasaporte'], [C], { carcel: 1 }); S.p(1).jail = 1; S.op(1, { t: 'poder' }); assert.equal(S.p(1).jail, 0);
   S = con(['iron', 'pasaporte'], [sin('m-tramposos')]); S.p(0).jail = 1; S.op(0, { t: 'carcel' }); assert.equal(S.p(0).jail, 0, 'con los dados en la mesa la app no ve los dobles');
+  // Al tercer turno sin dobles se cobra sola la fianza y sale, tenga o no con qué: nadie se queda atorado.
+  for (const bal of [null, 10]) { S = con(['iron', 'cap']); S.p(1).jail = 1; if (bal) deja(S, 1, bal); for (let k = 0; k < 12 && S.p(1).jail; k++) S.op(1, { t: 'tirar' }); assert.equal(S.p(1).jail, 0); }
   // El administrador corrige: al acomodar la ficha también la saca.
   S = con(['iron', 'cap']); S.p(1).jail = 1; S.p(1).cel = S.p(0).id; S.no(1, { t: 'colocar', a: S.p(1).id, pos: 10 }, /administrador/); S.op(0, { t: 'colocar', a: S.p(1).id, pos: 10 }); assert.equal(S.p(1).jail, 0); assert.equal(S.p(1).cel, '');
   assert.match(PODERES.pasaporte.d, /Súper Cárcel/);
@@ -94,6 +96,8 @@ test('mesas viejas sin el dato de la caja: se deduce por el nombre', () => {
 test('equilibrio: los números que salieron disparejos quedaron corregidos', () => {
   const e = (k, ed) => extraEn(k, con(['iron', 'cap'], [sin(ed)]).M.tab[0]);
   assert.equal(e('thor', 'm-ultimate')[0], 'banco', 'Thor ya no junta martillazo y nivel de renta'); assert.ok(PODERES.marvel.v[1] <= 50); assert.ok(PODERES.maleta.v[0] <= PODERES.panther.v[0]); assert.ok(e('hulk', 'm-clasico')[1] >= 40);
+  // Donde hay niveles de renta, mover fichas vale más: ahí Hulk, Thor y Strange cobran menos, y el texto lo dice.
+  for (const k of ['hulk', 'thor', 'strange']) { assert.ok(e(k, 'm-ultimate')[1] < e(k, 'm-clasico')[1]); assert.match(textoFamilia(k, 'M'), /Con niveles de renta, cobras/); }
   // El nivel de renta lo sube la propiedad más barata que todavía pueda subir.
-  const S = con(['strange', 'iron'], [{ ...A, ed: 'm-ultimate' }]); for (const [id, i, price, lv] of [['n1', 0, 60, 4], ['n2', 1, 100, 1], ['n3', 5, 200, 0]]) dale(S, 0, id, { i, price, lv, k: 'n', rs: [1, 2, 3, 4, 5] }); S.op(0, { t: 'poder' }); assert.deepEqual(S.M.props.map((q) => q.lv), [4, 2, 0]); assert.match(textoExtra('strange', S.M.tab[0]), /más barata/);
+  const S = con(['dedal', 'iron'], [{ ...A, ed: 'm-ultimate' }]); for (const [id, i, price, lv] of [['n1', 0, 60, 4], ['n2', 1, 100, 1], ['n3', 5, 200, 0]]) dale(S, 0, id, { i, price, lv, k: 'n', rs: [1, 2, 3, 4, 5] }); S.op(0, { t: 'comprar', tab: S.M.tab[0].id, i: 12 }); assert.deepEqual(['n1', 'n2', 'n3'].map((id) => S.M.props.find((q) => q.id === id).lv), [4, 2, 0]); assert.match(textoExtra('dedal', S.M.tab[0]), /más barata/);
 });
