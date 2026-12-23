@@ -136,7 +136,7 @@ export const TABLEROS = {
     ["Tailandia",2,"c",350,200,[35,175,500,1100,1300,1500],{"x":1}],
   ] },
   't-marvel3': { est: 1, car: null, cas: ["S",0,1,2,3,"N",4,5,"C",6,7,"N",8,9,10,11,"N",12,13,14,15,"N",16,17,"N",18,19,"N",20,21,22,23],
-    esp: {"5":["Artefactos","La app tira un dado y te dice cuál artefacto te toca. Tómalo del centro y haz lo que diga tu instructivo."],"8":["Zona Negativa","Te quedas 2 turnos sin cobrar renta. Sales antes con un par."],"11":["VS","Saca una carta VS de la caja y pelea con los dados. Cobra o paga con el botón Banco. Lo que pagues aquí se junta en BANG."],"16":["BANG","Te llevas lo que se juntó de las peleas perdidas."],"21":["Artefactos","La app tira un dado y te dice cuál artefacto te toca. Tómalo del centro y haz lo que diga tu instructivo."],"24":["Portal","Vas a Inicio sin cobrar y pagas 200 al banco."],"27":["VS","Saca una carta VS de la caja y pelea con los dados. Cobra o paga con el botón Banco. Lo que pagues aquí se junta en BANG."]}, l: [
+    esp: {"5":["Artefactos","La app tira un dado y te da el artefacto de ese número. Si lo tiene otro jugador, se lo quitas."],"8":["Zona Negativa","Te quedas 2 turnos sin cobrar renta. Sales antes con un par o con el artefacto Portal."],"11":["VS","Saca una carta VS y pelea con los dados: iguala o supera los puntos del villano. Si pide un héroe que nadie ha comprado, pierdes. Cobra o paga con el botón Banco. Lo que pagues aquí se junta en BANG."],"16":["BANG","Te llevas lo que se juntó de las peleas perdidas."],"21":["Artefactos","La app tira un dado y te da el artefacto de ese número. Si lo tiene otro jugador, se lo quitas."],"24":["Portal","Vas a Inicio sin cobrar y pagas 200 al banco."],"27":["VS","Saca una carta VS y pelea con los dados: iguala o supera los puntos del villano. Si pide un héroe que nadie ha comprado, pierdes. Cobra o paga con el botón Banco. Lo que pagues aquí se junta en BANG."]}, l: [
     ["Gamora",6,"c",230,230,[20,200],{"x":1,"g":60,"hm":1}],
     ["Rocket Raccoon",6,"c",200,200,[20,200],{"x":1,"g":60,"hm":1}],
     ["Groot",6,"c",320,320,[50,500],{"g":150,"hm":1}],
@@ -145,7 +145,7 @@ export const TABLEROS = {
     ["She-Hulk",7,"c",350,350,[50,500],{"x":1,"xp":1,"g":100,"hm":1}],
     ["Ms. Marvel",5,"c",310,310,[40,400],{"x":1,"xp":1,"g":80,"hm":1}],
     ["Capitana Marvel",5,"c",550,550,[70,700],{"g":140,"hm":1}],
-    ["Lugar de la casilla 12",8,"f",250,0,[20,50,100,150],{}],
+    ["X-Mansion",8,"f",250,0,[20,50,100,150],{}],
     ["Gambit",4,"c",310,310,[40,400],{"x":1,"xp":1,"g":120,"hm":1}],
     ["Cyclops",4,"c",400,400,[60,600],{"g":180,"hm":1}],
     ["Storm",4,"c",380,380,[50,500],{"x":1,"xp":1,"g":150,"hm":1}],
@@ -153,7 +153,7 @@ export const TABLEROS = {
     ["Ghost-Spider",11,"c",250,250,[30,300],{"x":1,"xp":1,"g":90,"hm":1}],
     ["Miles Morales",11,"c",300,300,[40,400],{"x":1,"xp":1,"g":120,"hm":1}],
     ["Avengers Tower",8,"f",250,0,[20,50,100,150],{}],
-    ["Hawkeye",9,"c",250,250,[30,300],{"x":1,"xp":1,"g":60,"hm":1}],
+    ["Hawkeye",9,"c",290,290,[40,400],{"xp":1,"g":80,"hm":1}],
     ["Kate Bishop",9,"c",200,200,[20,200],{"x":1,"xp":1,"g":40,"hm":1}],
     ["Vision",3,"c",350,350,[50,500],{"x":1,"g":100,"hm":1}],
     ["Doctor Strange",3,"c",450,450,[60,600],{"x":1,"g":120,"hm":1}],

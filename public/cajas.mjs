@@ -8,6 +8,7 @@
 // pos: casillas que el banco resuelve solo. cai: lo mismo en tableros sin mapa. preso: caer en la cárcel también te encierra.
 // dob: a los cuántos dobles seguidos vas a la cárcel, o tri = lo que te pagan. exacta: Salida al caer justo. hip 0: no hay hipotecas; lib: lo que cuesta liberar.
 // vende: 'f' el banco compra al precio del tablero, 'p' a lo que pagaste. dev: parte que te regresan por una construcción. entrega: saldas una deuda con propiedades.
+// primera: 1 en la primera vuelta no se compra; 2 además no se paga renta, las casillas especiales no hacen nada y los dos dados avanzan. gana 'dinero': al final no cuentan las tarjetas.
 // rec: % de la hipoteca que paga quien recibe una propiedad hipotecada. fin: cómo termina la caja.
 const MONO = { sub: [10, 10], rec: 10 }, HEROE = { sub: [10, 1], rec: 10 }, NOEL = { d: 1, c: 1, u: 1 };
 const FM = { p: 50, d: 0, n: 'libre' }, OCEANIA = { p: 0, d: 2, n: 'libre' }, F150 = { sub: [500, 500], rec: 10, cel: { p: 5000, d: 1 } };
@@ -30,7 +31,7 @@ export const CAJA = {
   't-fm150': F150, 't-fmele': F150,
   't-mex': { sub: [500, 500], rec: 10, preso: 1, cel: { p: 5000, d: 0, n: 'libre', s: 1 }, sitios: { marias: { e: 10000, p: 0, d: 0, n: 'libre', c: 1, b: 1 } }, pos: { 30: 'marias' } },
   't-novelty': { exacta: 2, tri: 50000, pos: { 5: 'terminal', 14: 'terminal', 23: 'terminal', 32: 'terminal', 27: 'visa' }, visa: 10000, plano: 1 },
-  't-marvel3': { exacta: 2, dob: 2, hip: 0, vende: 'p', dev: 1, preso: 1, cel: { p: 0, d: 1, t: 2, n: 'libre', c: 1 }, pos: { 5: 'artefacto', 21: 'artefacto', 16: 'bang', 24: 'portal' }, portal: 200, lugar: 1 },
+  't-marvel3': { exacta: 2, dob: 2, hip: 0, vende: 'p', dev: 1, preso: 1, cel: { p: 0, d: 1, t: 2, n: 'libre', c: 1 }, pos: { 5: 'artefacto', 21: 'artefacto', 16: 'bang', 24: 'portal' }, portal: 200, lugar: 1, primera: 2, gana: 'dinero' },
   't-marvel': { exacta: 2, dob: 2, hip: 0, vende: 'p', dev: 1, preso: 1, cel: { p: 0, d: 1, t: 2, n: 'libre', c: 1 }, pos: { 5: 'gema', 21: 'gema', 16: 'bang', 24: 'portal' }, portal: 200, lugar: 1 },
   't-dbz': { exacta: 2, hip: 0, vende: 'f', cel: { p: 200, d: 1, n: 'libre', c: 1 }, primera: 1, lugar: 1 },
   't-lol': { exacta: 2, hip: 0, vende: 'p', dev: 1, cel: { p: 0, d: 0, t: 1, n: 'libre', c: 1 }, primera: 1, lugar: 1 },

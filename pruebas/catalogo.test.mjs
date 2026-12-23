@@ -26,12 +26,12 @@ test('Todas las tarjetas de todas las cajas se alcanzan por color', async () => 
 });
 test('Turista Marvel holográfico: mapa, rentas, artefactos, Portal y sinergias', async () => {
   const { EDICIONES } = await import('../public/catalogo.mjs'), { renta } = await import('../src/juego.mjs'), { activas, personaje } = await import('../public/sinergias.mjs'), e = EDICIONES.find((x) => x.id === 't-marvel3');
-  const S = mesa(2, {}, [{ ed: e.id, n: e.n, sim: e.sim, ini: e.ini, sal: e.sal }]), t = S.M.tab[0], C = (n) => t.cat.findIndex((q) => q.n === n); S.M.pl.forEach((p, i) => { p.h = ['hulk', 'panther'][i]; p.bal = 1e8; });
+  const S = mesa(2, {}, [{ ed: e.id, n: e.n, sim: e.sim, ini: e.ini, sal: e.sal }]), t = S.M.tab[0], C = (n) => t.cat.findIndex((q) => q.n === n); S.M.pl.forEach((p, i) => { p.h = ['hulk', 'panther'][i]; p.bal = 1e8; p.vuelta = 1; });
   assert.equal(t.cas.length, 32); assert.deepEqual([1, 9, 14, 28, 29, 31].map((i) => t.cat[t.cas[i]].n), ['Gamora', 'Ms. Marvel', 'Cyclops', 'Asgard', 'Thor', 'Capitán América']); assert.equal(t.cat.filter((q) => q.k === 'c').length, 20);
   const en = (n) => S.M.props.find((q) => q.i === C(n)), toma = (n) => { S.crudo(0, { t: 'aqui', tab: 't0', i: C(n) }); S.crudo(0, { t: 'comprar', i: C(n) }); };
   toma('Capitana Marvel'); assert.equal(renta(S.M, en('Capitana Marvel')), 70); toma('Ms. Marvel'); assert.equal(renta(S.M, en('Capitana Marvel')), 140);
   S.crudo(0, { t: 'casa', id: en('Capitana Marvel').id }); assert.equal(renta(S.M, en('Capitana Marvel')), 700);
-  for (let k = 0; k < 20; k++) { S.p(1).pos = 4; S.p(1).usa = 1; S.crudo(1, { t: 'aqui', tab: 't0', pos: 5 }); assert.match(JSON.stringify(S.ver(0)), /le tocó (el|la) /); assert.ok(!S.p(1).inv.espacio); }
+  for (let k = 0; k < 20; k++) { S.p(1).pos = 4; S.p(1).usa = 1; S.crudo(1, { t: 'aqui', tab: 't0', pos: 5 }); assert.match(JSON.stringify(S.ver(0)), /le tocó /); assert.ok(!S.p(1).inv.espacio); } S.M.art = {};
   S.crudo(1, { t: 'aqui', tab: 't0', pos: 11 }); S.crudo(1, { t: 'aqui', tab: 't0', pos: 24 }); assert.equal(S.p(1).pos, 0);
   const k = activas([t]).map((x) => x[0]); assert.ok(k.includes('multiverso') && k.includes('recarga') && !k.includes('gemas')); assert.equal(personaje('t-marvel3', 'Ms. Marvel'), undefined); assert.equal(personaje('t-marvel3', 'Thor'), 'thor');
 });

@@ -91,12 +91,21 @@ export const MAZOS = {
 // Cajas que se juegan con cartas de la caja: ahí el banco no sabe si traes la de salir gratis.
 export const cartaDeCaja = (t) => !!t.mesa || (!MAZOS[t.ed] && !['m-super', 't-marvel', 't-marvel3'].includes(t.ed));
 
+// Artefactos del Turista Marvel holográfico, según su número en el dado: [nombre, icono, qué hace].
+export const ARTEFACTOS = {
+  1: ['Portal', 'salida', 'Te saca al instante de la Zona Negativa.'],
+  2: ['Lanza telaraña', 'telarana', 'Le robas a un jugador su billete más grande.'],
+  3: ['Propulsor', 'guante', 'Si pierdes contra un villano, suma 2 puntos a tu tiro.'],
+  4: ['Nave', 'globo', 'Tiras un dado y cobras 200 por cada punto. Luego sigues desde Inicio.'],
+  5: ['Mjölnir', 'martillo', 'Un héroe tuyo tiene Poder Recargado gratis mientras nadie te quite el martillo.'],
+  6: ['Escudo', 'escudo', 'No pagas una renta.'],
+};
 export const FISICO = {
   'm-tramposos': 'Las trampas, los dados, las cartas y las esposas se usan en la mesa. Si la app cobrara la renta sola o avisara qué carta salió, nadie podría hacer trampa. Aquí solo compras, pagas y cobras: tú escribes cuánto, y el rival decide si te cree.',
   'm-empire': 'Las torres, los rótulos y las cartas Empire se usan en la mesa. La renta es lo que marque la torre del dueño: él la escribe al cobrar. En Salida escribes lo que marca la tuya.',
   'm-hoy': 'El pasaporte, los sellos y las cartas Here & Now se usan en la mesa. Gana quien llene primero su pasaporte.',
   'm-millonario': 'Cambia tu peón cuando la app te suba de estrellas. En la caja gana quien junte 1 millón en efectivo.',
-  't-marvel3': 'Los villanos de las cartas VS se pelean con los dados en la mesa. Lo que ganes o pierdas pásalo con el botón Banco: si pagas estando en VS, se junta en BANG. La app te dice qué artefacto te tocó; lo que hace viene en tu instructivo.',
+  't-marvel3': 'Los villanos de las cartas VS se pelean con los dados en la mesa. Lo que ganes o pierdas pásalo con el botón Banco: si pagas estando en VS, se junta en BANG. Si una carta pide la ayuda de un héroe que nadie ha comprado, pierdes la pelea.',
   't-marvel': 'Los villanos de las cartas POW se pelean con los dados en la mesa. Lo que ganes o pierdas pásalo con el botón Banco: si pagas estando en POW, se junta en BANG. La gema de la Realidad termina el juego cuando su dueño quiera: díganle al administrador.',
   't-fmele': 'El dado que habla dicta los premios y castigos. Pásalos con el botón Banco.',
   't-novelty': 'Las tarjetas de Followers, el pin y la Inmunidad se usan en la mesa. Si tu renta sube por tus Followers, cobra la diferencia con el botón Cobrar.',
@@ -112,7 +121,7 @@ export const OBJETOS = {
   'm-millonario': [['Peón de 1 estrella', 'Cobras 150,000 en Salida.'], ['Peón de 3 estrellas', 'Cobras 200,000 en Salida.'], ['Peón de 5 estrellas', 'Cobras 250,000 en Salida.']],
   'm-mundo': [['Botón de trato', 'Cronómetro sorpresa de 13 a 50 segundos. La app ya trae sus propias subastas.']],
   'm-ultimate': [['Casas de nivel', 'Marcan la renta del 1 al 5. La app las sube sola en cada visita.']],
-  't-marvel3': [['Poder Recargado', 'Se compra para un héroe por lo mismo que costó. Primero junta todo el color. En la app es el botón Construir.'], ['Artefactos', '1 aro, 2 mano de Spider-Man, 3 mano de Iron Man, 4 nave, 5 martillo y 6 escudo. La app tira el dado y tú haces lo que diga el instructivo.']],
+  't-marvel3': [['Poder Recargado', 'Se compra para un héroe por lo mismo que costó. Primero junta todo el color. En la app es el botón Construir.'], ['Artefactos', '1 Portal: sales de la Zona Negativa. 2 Lanza telaraña: robas un billete. 3 Propulsor: 2 puntos más contra un villano. 4 Nave: cobras 200 por cada punto de un dado y sigues desde Inicio. 5 Mjölnir: Poder Recargado gratis mientras lo tengas. 6 Escudo: no pagas una renta.']],
   't-marvel': [['Poder Recargado', 'Se compra para un héroe por lo mismo que costó. Primero junta todo el color. En la app es el botón Construir.'], ['Gemas del Infinito', '1 Espacio: sales de la Zona Negativa. 2 Alma: un héroe gratis. 3 Realidad: termina el juego cuando quieras. 4 Tiempo: un dado por 200. 5 Poder: un Poder Recargado gratis, sin tener el color. 6 Mente: cada rival te da 50.'],
     ['Loki', 'Se vence con 19. Te ayuda Thor.'], ['Ultron', 'Se vence con 18. Te ayuda Iron Man.'], ['Venom', 'Se vence con 17. Te ayuda Spider-Man.'], ['Abomination', 'Se vence con 16.'], ['Barón Zemo', 'Se vence con 11. Te ayuda Winter Soldier.']],
   't-novelty': [['Followers', 'Hay 4 tipos. Mientras más juntes, más renta cobras.'], ['Pin de ubicación', 'Se pone al completar un color y sube la renta.'], ['Inmunidad', 'Se usa una vez y se devuelve.']],
