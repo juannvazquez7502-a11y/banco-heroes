@@ -29,6 +29,7 @@ export const PRIMERO = 150, DESDE = 180, HASTA = 360; // segundos: el primero, y
 const TIRA = 30, VE = 3200; // segundos para apretar el dado, y lo que se queda a la vista la suma completa
 export const MINIMO = 0.05; // lo menos que cuenta en la misión de invertir, del dinero inicial
 // Los avisos de un reto que se juega en pantalla duran poco: luego luego sale el dado o el botón.
+export const arranca = (x) => x.k === 'evento' && (tono(x.e.k) !== 'reto' || x.e.fase === 'reto'), INTRO = 2300; // el letrero de EVENTO EN CURSO sale al empezar, no en el resultado
 export const dura = (x) => (x.k !== 'evento' ? 1 : x.e.ya ? 0.7 : 2.4);
 const lista = (l) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l.at(-1)), s2 = (l, a, b) => (l.length > 1 ? b : a);
 

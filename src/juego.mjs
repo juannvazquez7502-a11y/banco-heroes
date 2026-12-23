@@ -1,7 +1,7 @@
 // Reglas del banco. No sabe nada de red ni de archivos: recibe la mesa, la cambia y listo.
 import { createHash, randomInt, randomUUID } from 'node:crypto';
 import { ARRANQUE, REMONTA, calorDe, empareja, simbolo } from '../public/equilibrio.mjs';
-import { porReloj, porJugada, tiraReto, enReto, dura } from '../public/eventos.mjs';
+import { porReloj, porJugada, tiraReto, enReto, dura, arranca, INTRO } from '../public/eventos.mjs';
 import { EDICIONES, HEROES, CARTAS, INICIO, aComun, deComun, dinero } from '../public/catalogo.mjs';
 import { catalogo, escala, escritura, billetes, EXTRA, CASILLA, nomCas, fianza, pagoCasilla, RUEDAS, BONO, CORRUPCION, SUPERC, OFERTAS, VUELTAS } from '../public/escrituras.mjs';
 import { MAZOS, ARTEFACTOS, cartaDeCaja } from '../public/especiales.mjs';
@@ -1085,7 +1085,7 @@ const finCaja = (M) => {
 const ESPERA = 1300;
 const evento = (M, p) => {
   const e = M.tmp; delete M.tmp; delete e.mvs; delete e.lote; if (!e.lin.length && !e.cartas.length) return;
-  const d = Math.min(15000, (e.dados ? 3200 : e.rueda ? 5400 : 0) + e.cartas.length * 1800 + 900 + Math.min(e.lin.reduce((a, x) => a + dura(x), 0), 5) * 1500), t = Date.now() + ESPERA;
+  const d = Math.min(15000, (e.dados ? 3200 : e.rueda ? 5400 : 0) + e.cartas.length * 1800 + 900 + Math.min(e.lin.reduce((a, x) => a + dura(x), 0), 5) * 1500) + (e.lin.some(arranca) ? INTRO : 0), t = Date.now() + ESPERA;
   M.ev = { id: M.seq++, t, d, de: p.id, ...e }; M.hasta = t + d; if (M.sub) M.sub.fin += ESPERA + d; if (M.sorp?.r?.van || M.sorp?.r?.dd) M.sorp.r.fin += ESPERA + d;
 };
 

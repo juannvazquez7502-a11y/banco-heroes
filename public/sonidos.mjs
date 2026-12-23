@@ -30,6 +30,7 @@ const S = {
   reto() { [0, 0.18, 0.36].forEach((t) => { nota(660, t, 0.12, 'square', 0.12); golpe(t, 0.05, 900, 0.5); }); nota(990, 0.56, 0.4, 'square', 0.14); },
   castigo() { [392, 370, 349, 262].forEach((f, i) => nota(f, i * 0.2, i > 2 ? 0.9 : 0.2, 'triangle', 0.42, i > 2 ? 175 : f)); golpe(0.6, 0.25, 180, 0.9); },
   evento() { for (let i = 0; i < 16; i++) nota(784 * 2 ** ([0, 4, 7, 12, 16, 19, 24, 28][i % 8] / 12), i * 0.05, 0.22, 'triangle', 0.3); [1568, 1976, 2349].forEach((f) => nota(f, 0.85, 0.9, 'sine', 0.24)); },
+  choque() { nota(70, 0, 0.6, 'sawtooth', 0.2, 240); golpe(0.55, 0.5, 160, 1); golpe(0.55, 0.2, 900, 0.7); nota(82, 0.55, 1.1, 'sine', 0.6, 41); [0.95, 1.2, 1.45].forEach((t) => nota(740, t, 0.16, 'square', 0.1)); }, // chocan los mundos y cae el letrero
   carta() { golpe(0, 0.13, 2600, 0.4); golpe(0.13, 0.05, 900, 0.5); },
   dados() { [0, 0.1, 0.19, 0.33, 0.46, 0.64, 0.86, 1.12, 1.3].forEach((t, i) => golpe(t, 0.05, 1300 + (i % 3) * 500, 0.8 - i * 0.05)); },
   // Los clics se van separando igual que la ruleta va frenando.

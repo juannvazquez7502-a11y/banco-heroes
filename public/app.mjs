@@ -5,6 +5,7 @@ import { qrSvg } from './qr.mjs';
 import { escritura, escala, billetes, nomCas, fianza, pagoCasilla, EXTRA, EXPANSIONES, BONO, CORRUPCION, SUPERC, OFERTAS, RAREZA, VUELTAS, FRANJA, RUEDAS } from './escrituras.mjs';
 import { escena, espera, naipe2, signo, dado3, lanza } from './escena.mjs';
 import { reglas } from './reglas.mjs';
+import { mundo, curso } from './mundo.mjs';
 import { fotoDe } from './fotos.mjs';
 import { D } from './iconos.mjs';
 import { LAMINAS, CARTAS_LOT } from './laminas.mjs';
@@ -15,7 +16,7 @@ import { MAZOS, OBJETOS, FISICO, ARTEFACTOS, cartaDeCaja } from './especiales.mj
 import { reglaDe, celdaDe, devuelta, NOMSITIO } from './cajas.mjs';
 import { activas, MULTIVERSO } from './sinergias.mjs';
 import { ARRANQUE, REMONTA, simbolo } from './equilibrio.mjs';
-import { EVENTOS, MISIONES, CASTIGO, TONOS, tono } from './eventos.mjs';
+import { EVENTOS, MISIONES, CASTIGO, TONOS, tono, arranca } from './eventos.mjs';
 import { podio, confeti, lugares, barra, partes3 } from './podio.mjs';
 import { adapta, deCaja, nomEd } from './adapta.mjs';
 import { PODERES, FAMILIAS, VALES, cuando, llena, textoAqui, textoExtra, textoFamilia } from './poderes.mjs';
@@ -143,7 +144,7 @@ const pideToque = () => {
   if (d) return dado ? reto4() : undefined; if (!(dado || boton) || cerrado3 === r.id || tapado()) return; if ($('#dlg').open) cerrar();
   if (boton) return abrir(`<div data-toque="${r.id}" class="toque3"><h2>¡Toca ya!</h2>${reloj3()}<button data-a="toque" aria-label="Tocar">${D.rayo}</button><p>El primero cobra ${plata(r.c)}. Quien no toque, paga.</p><div class="err" role="alert"></div></div>`);
   const [, para, t] = EVENTOS.find((e) => e[0] === r.k);
-  abrir(`<div data-reto="${r.id}" class="even reto4"><div class="cab4"><small class="para">Reto. ${PARA[para]}</small>${reloj3()}</div><b class="tit3">${t}</b><div class="meta4" data-p="meta" aria-live="polite"></div><div class="caras4" data-p="caras"></div><div class="foro4" data-p="dado"></div><small class="pena">Ganas ${plata(r.c)}. ${['mayor', 'mision'].includes(r.k) ? 'Si pierdes, castigo' : `Si pierdes, pagas ${plata(r.pena)}`}</small><div class="err" role="alert"></div></div>`); reto4();
+  abrir(`${mundo()}<div data-reto="${r.id}" class="even reto4"><div class="cab4"><small class="para">Reto. ${PARA[para]}</small>${reloj3()}</div><b class="tit3">${t}</b><div class="meta4" data-p="meta" aria-live="polite"></div><div class="caras4" data-p="caras"></div><div class="foro4" data-p="dado"></div><small class="pena">Ganas ${plata(r.c)}. ${['mayor', 'mision'].includes(r.k) ? 'Si pierdes, castigo' : `Si pierdes, pagas ${plata(r.pena)}`}</small><div class="err" role="alert"></div></div>`); reto4();
 };
 // Pone al día la pantalla del reto sin volver a tirar los dados que ya rodaron.
 const reto4 = () => {
@@ -180,7 +181,7 @@ const toca = (ev, dif = 0, triste = false) => {
   corta?.(); corta = null; clearTimeout(porAbrir);
   if ($('#dlg [data-toque],#dlg [data-reto]')) cerrar(); const p = J(ev.de); activo = true; clearTimeout(sonando); sonando = 0; $('#alerta').hidden = true; $('#alerta').hidePopover?.();
   setTimeout(() => navigator.vibrate?.(80), Math.max(0, ev.falta));
-  const abre = () => { corta = escena(ev, { suena: (k, x) => suena(k === 'final' ? cualSuena(ev, V.yo.id, dif, triste) : k, x), caja: $('#ev'), ...(ev.lin.every((x) => x.k === 'evento') ? { quien: 'Banco de héroes', icono: `<span class=bco3>${D.banco}</span>` } : { quien: p.n, icono: icono(p.h) }), linea: noticia, dibuja: (x, m) => dibuja({ de: ev.de, ...x }, m), texto: (s) => s, etiqueta }, () => { corta = null; activo = false; fin(); }); tapa(); };
+  const abre = () => { corta = escena(ev, { suena: (k, x) => suena(k === 'final' ? cualSuena(ev, V.yo.id, dif, triste) : k, x), caja: $('#ev'), fondo: ev.lin.some((x) => x.k === 'evento') ? mundo() : '', curso: () => curso(tono(ev.lin.find(arranca).e.k)), ...(ev.lin.every((x) => x.k === 'evento') ? { quien: 'Banco de héroes', icono: `<span class=bco3>${D.banco}</span>` } : { quien: p.n, icono: icono(p.h) }), linea: noticia, dibuja: (x, m) => dibuja({ de: ev.de, ...x }, m), texto: (s) => s, etiqueta }, () => { corta = null; activo = false; fin(); }); tapa(); };
   ev.cartas = ev.cartas.map((c) => (DELAEXP.includes(c.m) ? { ...c, x: enPlata(c.x) } : c));
   if (ev.falta > 80) { const t = performance.now(), f = ev.falta; porAbrir = setTimeout(() => { ev.falta = f - (performance.now() - t); abre(); }, f - 60); } else abre();
 };
