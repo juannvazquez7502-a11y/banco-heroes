@@ -52,4 +52,4 @@ const prepara = () => {
 // El giro sigue al reloj: al pasar del aviso al reto, el planeta no brinca.
 export const mundo = () => { prepara(); const t = Date.now(); return `<div class="mundo" aria-hidden="true" style="--ya:-${t % 120000}ms;--ya2:-${t % 24000}ms"><i class="e1"></i><i class="e2"></i><i class="ti"></i><i class="ra"></i><i class="ra r2"></i><i class="is i1"></i><i class="is i2"></i><i class="is i3"></i><i class="pl"></i><i class="so"></i></div>`; };
 // La entrada de cada evento: dos mundos chocan y cae el letrero.
-export const curso = (tn) => `<div class="curso ${tn}" role="status"><i class="ch1"></i><i class="ch2"></i><i class="luz"></i><i class="ond"></i><b><span>EVENTO</span><span>EN CURSO</span></b></div>`;
+export const curso = (tn) => `<div class="curso ${tn}" role="status"><i class="luz"></i><i class="ond"></i><b><span>EVENTO</span><span>EN CURSO</span></b></div>`;

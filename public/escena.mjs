@@ -1,6 +1,6 @@
 // La pantalla que se abre en todos los celulares a la vez: dados y ruletas en 3D, cartas y avisos en 2D.
 // Cada paso se calcula con el reloj del servidor, así que quien llega tarde entra a la mitad y todos terminan juntos.
-import { RUEDAS } from './escrituras.mjs'; import { dura, arranca, INTRO } from './eventos.mjs';
+import { RUEDAS } from './escrituras.mjs'; import { dura, arranca, INTRO, tono } from './eventos.mjs';
 import { D } from './iconos.mjs';
 import { LAMINAS, CARTAS_LOT } from './laminas.mjs';
 
@@ -66,10 +66,10 @@ export const escena = (ev, d, fin) => {
   ev.cartas.forEach((c, i) => en(A + i * 1800 * f, () => pon(naipe2({ ...c, x: d.texto(c.x) }))));
   const L = A + ev.cartas.length * 1800 * f + I, n = Math.max(1, ev.lin.length), paso = (Math.min(peso(ev.lin), 5) * 1500 * f) / (peso(ev.lin) || 1), a = (i) => L + peso(ev.lin.slice(0, i)) * paso;
   const carton = r?.k === 'loteria' ? `<div class="carton" style="--g:${RUEDAS.loteria.s[r.i][3]}"><small>${r.i + 1}</small>${LAMINAS[CARTAS_LOT[r.i]]}<b>${esc(RUEDAS.loteria.s[r.i][0].split(':')[0])}</b></div>` : '';
-  if (ev.lin.some((x) => x.k !== 'evento')) son(L, 'final');
-  if (I) { en(L - I, () => { if (ya() > L - 300) return; d.caja.insertAdjacentHTML('beforeend', d.curso()); d.suena?.('choque'); }); en(L, () => d.caja.querySelector('.curso')?.remove()); }
+  if (ev.lin.some((x) => x.k !== 'evento')) son(L + (ev.lin[0].ir ? 2.3 * paso : 0), 'final');
+  if (I) { en(L - I, () => { if (ya() > L - 300) return; d.caja.insertAdjacentHTML('beforeend', d.curso()); d.magia?.(ya() - L + I); }); en(L, () => d.caja.querySelector('.curso')?.remove()); }
   // Una escena a la vez: la siguiente entra cuando la anterior ya se vio.
-  if (ev.lin.length && d.dibuja) ev.lin.forEach((x, i) => en(a(i), () => { if (x.k === 'evento') d.suena?.(x.e.fase === 'reto' ? 'reto' : x.e.fase === 'pierde' || x.e.k === 'desplome' ? 'castigo' : 'evento'); pon(`${i ? '' : carton}${d.dibuja(x, d.linea(x))}`); }));
+  if (ev.lin.length && d.dibuja) ev.lin.forEach((x, i) => en(a(i), () => { if (x.k === 'evento') d.suena?.(x.e.fase === 'reto' ? 'reto' : x.e.fase === 'pierde' || tono(x.e.k) === 'malo' ? 'castigo' : 'evento'); pon(`${i ? '' : carton}${d.dibuja(x, d.linea(x))}`); if (x.ir) d.monta?.(x, ya() - a(i), 2.4 * paso); }));
   else if (ev.lin.length) { en(L, () => pon(`${carton}${dados ? `<p class="ev-m">${dados.map(signo).map((x) => `<b>${x}</b>`).join('')}</p>` : ''}${lista2(ev.lin.map((x) => ({ k: x.k, m: d.linea(x) })))}`)); ev.lin.forEach((_, i) => en(L + i * paso, () => { const e = foro.querySelectorAll('.ev-l li')[i]; if (!e) return; e.classList.add('ve'); e.scrollIntoView({ block: 'nearest' }); })); }
   en(ev.d, fin); return () => relojes.forEach(clearTimeout);
 };

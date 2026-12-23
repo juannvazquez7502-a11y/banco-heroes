@@ -6,6 +6,8 @@ import { escritura, escala, billetes, nomCas, fianza, pagoCasilla, EXTRA, EXPANS
 import { escena, espera, naipe2, signo, dado3, lanza } from './escena.mjs';
 import { reglas } from './reglas.mjs';
 import { mundo, curso } from './mundo.mjs';
+import { portal } from './portal.mjs';
+import { magia } from './magia.mjs';
 import { fotoDe } from './fotos.mjs';
 import { D } from './iconos.mjs';
 import { LAMINAS, CARTAS_LOT } from './laminas.mjs';
@@ -16,7 +18,7 @@ import { MAZOS, OBJETOS, FISICO, ARTEFACTOS, cartaDeCaja } from './especiales.mj
 import { reglaDe, celdaDe, devuelta, NOMSITIO } from './cajas.mjs';
 import { activas, MULTIVERSO } from './sinergias.mjs';
 import { ARRANQUE, REMONTA, simbolo } from './equilibrio.mjs';
-import { EVENTOS, MISIONES, CASTIGO, TONOS, tono, arranca } from './eventos.mjs';
+import { EVENTOS, MISIONES, CASTIGO, TONOS, tono, arranca, DADO, BOTON, ELIGE, PISTA } from './eventos.mjs';
 import { podio, confeti, lugares, barra, partes3 } from './podio.mjs';
 import { adapta, deCaja, nomEd } from './adapta.mjs';
 import { PODERES, FAMILIAS, VALES, cuando, llena, textoAqui, textoExtra, textoFamilia } from './poderes.mjs';
@@ -66,7 +68,7 @@ let pagoLink = null, escLink = null, moneda = guarda.get('moneda') || '', cerran
 // Una sola pantalla a la vez: si hay una jugada o una ventana abierta, lo demás espera su turno.
 let dicho = ''; const tapado = () => activo || abierta;
 const toast = (m) => { if (tapado()) { dicho = m; return; } const e = $('#toast'); e.textContent = m; try { e.hidePopover?.(); e.showPopover?.(); } catch {} clearTimeout(tid); tid = setTimeout(() => { $('#toast').textContent = ''; }, 3200); };
-const abrir = (h) => { if (tapado()) return void pendientes.push(() => abrir(h)); $('#toast').textContent = ''; $('#dlg').innerHTML = h + '<button data-a="cerrar" style="width:100%">Cerrar</button>'; if (!$('#dlg').open) $('#dlg').showModal(); $('#dlg').scrollTop = 0; };
+const abrir = (h, fijo) => { if (tapado()) return void pendientes.push(() => abrir(h, fijo)); $('#toast').textContent = ''; $('#dlg').innerHTML = h + (fijo ? '' : '<button data-a="cerrar" style="width:100%">Cerrar</button>'); if (!$('#dlg').open) $('#dlg').showModal(); $('#dlg').scrollTop = 0; };
 const cerrar = () => $('#dlg').open && $('#dlg').close();
 const falla = (m) => { const e = (abierta && $('#ev .err')) || $('#dlg[open] .err') || $('#app .err'); if (e) { e.textContent = m; e.scrollIntoView({ block: 'nearest' }); } else toast(m); };
 const api = async (d) => {
@@ -92,7 +94,7 @@ const op = async (o, bien) => {
   const s = JSON.stringify(o); if (llave?.s !== s) llave = { s, k: Date.now().toString(36) + Math.random().toString(36).slice(2) };
   try {
     const r = await api({ a: 'op', code: ses.code, tok: ses.tok, op: o, k: llave.k }); llave = null;
-    if (o.t !== 'cerrar' && o.t !== 'dado') cerrar(); const vio = r.vista.ev && r.vista.ev.id !== visto; const luego = () => { if (vio && (r.pago || r.folio)) return; if (r.pago && V.tx.some((x) => x.f === r.folio)) return abrir(`<h2>Pagaste ${plata(r.pago)}</h2><p>Se repartió entre varios. Cada parte sale en Movimientos.</p>`); if (r.folio) return recibo(r.folio); const m = typeof bien === 'function' ? bien(r) : bien; if (m && !vio) toast(m); }; luego.turno = bien === turno; recibe(r.vista, luego);
+    if (!['cerrar', 'dado', 'elige', 'toca'].includes(o.t)) cerrar(); const vio = r.vista.ev && r.vista.ev.id !== visto; const luego = () => { if (vio && (r.pago || r.folio)) return; if (r.pago && V.tx.some((x) => x.f === r.folio)) return abrir(`<h2>Pagaste ${plata(r.pago)}</h2><p>Se repartió entre varios. Cada parte sale en Movimientos.</p>`); if (r.folio) return recibo(r.folio); const m = typeof bien === 'function' ? bien(r) : bien; if (m && !vio) toast(m); }; luego.turno = bien === turno; recibe(r.vista, luego);
   } catch (e) { if (e.n) llave = null; falla(e.n ? e.message : 'Sin conexión con el banco. Vuelve a tocar para reintentar'); }
   ocupado = false;
 };
@@ -105,11 +107,12 @@ const sigue = () => { clearTimeout(sonando); if (tapado() || $('#dlg').open) { s
 const alerta = (k, m) => { cola.push([k, m]); if (!sonando) sigue(); };
 
 // --- Pantalla completa de la mesa. Mientras dura una jugada nadie puede tocar otra cosa.
-let corta = null, porAbrir = 0, vacaVista = 0, vacaDe = '';
+let finEv = 0, corta = null, porAbrir = 0, vacaVista = 0, vacaDe = '';
 let activo = false, visto = 0, nuevas = [], abierta = false, pendientes = [];
 let cerro = -1e9;
 const tapa = () => { const e = $('#ev'); e.classList.toggle('sigue', e.open || performance.now() - cerro < 80); abierta = true; if (e.open) e.close(); e.showModal(); }, destapa = () => { abierta = false; if ($('#ev').open) { cerro = performance.now(); $('#ev').close(); } };
 $('#ev').addEventListener('cancel', (e) => e.preventDefault());
+$('#dlg').addEventListener('cancel', (e) => { if ($('#dlg [data-reto],#dlg [data-toque]')) e.preventDefault(); }); // los retos son obligatorios
 $('#ev').addEventListener('close', () => { if (abierta && !$('#ev').open) $('#ev').showModal(); });
 // Quién le paga a quién, dónde cayó cada ficha y qué se compró: con dibujos y pocas palabras. El texto completo queda para lectores de pantalla.
 const cara2 = (id) => { const p = id && J(id); if (id === '*') return cabezas(V.pl.filter((z) => !z.out).map((z) => z.id)); return `<figure>${p ? icono(p.h) : `<i class="bco">${D.banco}</i>`}<figcaption>${p ? (p.id === V.yo.id ? 'Tú' : esc(p.n)) : 'Banco'}</figcaption></figure>`; };
@@ -117,14 +120,15 @@ const sinNombres = (m) => V.pl.reduce((s, p) => s.split(p.n).join('•'), m);
 const loteDe = (m, t0, l) => { if (l && TD(l[0])?.cat?.[l[1]]) { const t = TD(l[0]); return { t, e: t.cat[l[1]], i: l[1] }; } let r = null; if (/ (avanza|retrocede|sigue preso|sacó dobles|no se mueve)|Se saltó|intercambio/.test(m)) return r; for (const t of [t0, ...V.tab.filter((x) => x !== t0)]) t.cat.forEach((e, i) => { if (m.includes(e.n) && (!r || e.n.length > r.e.n.length)) r = { t, e, i }; }); return r; };
 const CHIP = [[/puede comprarla por (.+)$/, (m) => `Libre por ${m[1]}`], [/está libre, pero en la primera/i, () => 'Libre desde la segunda vuelta'], [/su propiedad|propiedad suya/, () => 'Es suya'], [/hipotecada/, () => 'Hipotecada: no paga'], [/ganó la subasta de .* por (.+)$/, (m) => `¡Ganó la subasta! ${m[1]}`], [/^[^%¡]* compró [^%]* por (.+)$/, (m) => `¡Comprada! ${m[1]}`], [/ compró [^%]* gratis$/, () => '¡Comprada gratis!'], [/ le va a pagar (.+?) a (.+?): /, (m) => `Paga ${m[1]} a ${m[2]}`]];
 const LUGAR = [[/^¡Suben las rentas/, 'auge'], [/cárcel|preso|Zona Negativa/i, 'carcel'], [/Salida|Inicio/, 'salida'], [/impuesto|aduana|multa/i, 'impuesto'], [/subasta/i, 'martillo'], [/gema/i, 'guante'], [/bancarrota/, 'crisis'], [/intercambio/, 'trato'], [/Parada Libre/, 'coche'], [/hotel/i, 'hotel'], [/casa/i, 'casa'], [/carta/i, 'suerte'], [/artefacto/i, 'escudo'], [/estrella/, 'corona']];
-const cabezas = (ids, cl = '') => `<div class="cabs ${cl}">${ids.map((id) => J(id) && `<figure>${icono(J(id).h)}<figcaption>${id === V.yo.id ? 'Tú' : esc(J(id).n)}</figcaption></figure>`).filter(Boolean).join('')}</div>`;
+const cabezas = (ids, cl = '', cs) => `<div class="cabs ${cl}">${ids.map((id) => J(id) && `<figure>${icono(J(id).h)}<figcaption>${id === V.yo.id ? 'Tú' : esc(J(id).n)}</figcaption>${cs ? `<b class="cs3 ${cs[id] < 0 ? 'neg' : ''}">${cs[id] ? (cs[id] < 0 ? '−' : '+') + plata(Math.abs(cs[id])) : ''}</b>` : ''}</figure>`).filter(Boolean).join('')}</div>`;
+const CHIPS = { regalo: 'Escoge una libre', energia: 'Poder listo', gema: 'Gema gratis', rompe: 'Perdió una gema', redada: 'A la cárcel', dormido: 'Pierde un turno', apagon: 'Sin poder' }, conCastigo = ['mayor', 'mision'];
 // Evento sorpresa: para quién es, qué pasa y cuánto toca.
 const PARA = { todos: 'Para todos', algunos: 'Para algunos', uno: 'Para una persona' };
 const dibEv = (x, m) => {
   const { k, fase, ids = [], eq, s, meta, modo } = x.e, [, para, t, ic] = EVENTOS.find((e) => e[0] === k), yo = ids.includes(V.yo.id), tn = tono(k), mal = fase === 'pierde' || tn === 'malo', q = modo && modo !== 'lana' && x.e.q && V.duenos.find((z) => z.id === x.e.q);
-  const chip = q || x.e.n ? 'Sale a subasta' : mal ? (tn === 'malo' ? '' : yo ? 'Te toca pagar' : 'Pagan') : fase === 'gana' ? (yo ? '¡Ganaste!' : '¡Ganaron!') : k === 'mision' ? (yo ? 'Es para ti' : '') : k === 'rapido' ? 'Prepara el dedo' : fase === 'reto' ? 'Prepara tu dado' : k === 'regalo' ? 'Escoge una libre' : k === 'energia' ? 'Poder listo' : '';
-  const n = x.e.n ? x.e.n : k === 'mision' && fase === 'reto' ? MISIONES[x.e.m] : k === 'meta' ? (fase === 'reto' ? `Sumen ${meta}` : `${s} de ${meta}`) : k === 'mayor' && s ? `Sacó ${s}` : x.e.tab ? T(x.e.tab).n : '';
-  return `<div class="esce even ${mal ? 'malo' : tn} ${fase}"><p class="oir">${esc(m)}</p><small class="para">${fase === 'pierde' && tn === 'reto' ? 'Castigo' : `${TONOS[tn]}. ${PARA[para]}`}</small><div class="gran3"><i></i>${D[modo && modo !== 'lana' ? 'martillo' : fase === 'pierde' && tn === 'reto' ? 'crisis' : ic]}</div><b class="tit3">${t}</b>${n ? `<em class="num3">${esc(n)}</em>` : ''}${eq && fase === 'reto' ? `<div class="vs3">${cabezas(eq[0])}<b>VS</b>${cabezas(eq[1])}</div>` : ids.length ? cabezas(ids, ids.length === 1 ? 'solo' : '') : ''}${x.c ? `<strong class="cuanto ${fase === 'reto' ? '' : mal ? 'menos' : 'mas'}">${fase === 'reto' ? '' : mal ? '−' : '+'}${plata(x.c)}</strong>` : ''}${fase === 'reto' && x.e.pena ? `<small class="pena">${['mayor', 'mision'].includes(k) ? 'Si pierdes, castigo' : `Si pierdes, pagas ${plata(x.e.pena)}`}</small>` : ''}${chip ? `<em class="chip3">${chip}</em>` : ''}</div>`;
+  const chip = q || x.e.n ? 'Sale a subasta' : mal ? (tn === 'malo' ? CHIPS[k] || '' : yo ? 'Te toca pagar' : 'Pagan') : fase === 'gana' ? (yo ? '¡Ganaste!' : '¡Ganaron!') : k === 'mision' ? (yo ? 'Es para ti' : '') : fase === 'nada' ? 'Nadie gana ni pierde' : fase === 'reto' ? (BOTON.includes(k) ? 'Prepara el dedo' : ELIGE[k] ? 'Vas a escoger' : 'Prepara tu dado') : CHIPS[k] || '';
+  const n = x.e.n ? x.e.n : x.e.res ? x.e.res : k === 'mision' && fase === 'reto' ? MISIONES[x.e.m] : k === 'meta' ? (fase === 'reto' ? `Sumen ${meta}` : `${s} de ${meta}`) : k === 'mayor' && s ? `Sacó ${s}` : x.e.tab ? T(x.e.tab).n : '';
+  return `<div class="esce even ${mal ? 'malo' : tn} ${fase}"><p class="oir">${esc(m)}</p><small class="para">${fase === 'pierde' && tn === 'reto' ? 'Castigo' : `${TONOS[tn]}. ${PARA[para]}`}</small><div class="gran3"><i></i>${D[modo && modo !== 'lana' ? 'martillo' : fase === 'pierde' && tn === 'reto' ? 'crisis' : ic]}</div><b class="tit3">${t}</b>${n ? `<em class="num3">${esc(n)}</em>` : ''}${eq && fase === 'reto' ? `<div class="vs3">${cabezas(eq[0])}<b>VS</b>${cabezas(eq[1])}</div>` : ids.length ? cabezas(ids.length === 1 && x.e.cs ? Object.keys(x.e.cs).sort((a, b) => (b === ids[0]) - (a === ids[0])) : ids, ids.length === 1 && !x.e.cs ? 'solo' : '', x.e.cs) : ''}${x.c && !x.e.cs ? `<strong class="cuanto ${fase === 'reto' ? '' : mal ? 'menos' : 'mas'}">${fase === 'reto' ? '' : mal ? '−' : '+'}${plata(x.c)}</strong>` : ''}${fase === 'reto' && x.e.pena ? `<small class="pena">${conCastigo.includes(k) ? 'Si pierdes, castigo' : `Si pierdes, pagas ${plata(x.e.pena)}`}</small>` : ''}${chip ? `<em class="chip3">${chip}</em>` : ''}</div>`;
 };
 // Lo que viene: cuánto falta para el siguiente evento, o cómo va el reto y cuánto tiempo le queda.
 const falta = () => Math.max(0, Math.ceil(((V.sorp?.resta || 0) - (Date.now() - V.t0)) / 1000)), mmss = (s) => (s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : 'Ya casi');
@@ -132,37 +136,49 @@ const reloj3 = () => `<strong class="rel3" data-falta>${mmss(falta())}</strong>`
 const sorteoEv = () => {
   const s = V.sorp; if (!s || V.pl.filter((p) => !p.out).length < 2) return ''; const r = s.r;
   if (!r) return `<section class="reto3 esp">${dib('cofre')}<div><b>Siguiente evento</b>${reloj3()}</div></section>`;
-  const [, , t, ic] = EVENTOS.find((e) => e[0] === r.k), van = (ids) => ids.map((id) => J(id) && `<span class="${r.faltan.includes(id) ? '' : 'ya'}">${icono(J(id).h)}<b>${r.faltan.includes(id) ? '?' : r.pts[id] ?? 0}</b><span class="oir">${esc(J(id).n)}</span></span>`).filter(Boolean).join(''), todos = V.pl.filter((p) => !p.out).map((p) => p.id), suma = Object.values(r.pts).reduce((a, b) => a + b, 0), mia = r.k === 'mision' && r.a === V.yo.id;
-  return `<section class="reto3 act">${dib(ic)}<div><b>${r.k === 'mision' ? (mia ? 'Tu misión' : `Misión de ${nom(r.a)}`) : t}</b>${reloj3()}${r.k === 'mision' ? `<p>${MISIONES[r.m]}${r.m === 'fondo' ? `, mínimo ${plata(r.min)}` : ''}</p>` : ''}<small><span class="pos">Ganas ${plata(r.c)}</span> <span class="neg">${['mayor', 'mision'].includes(r.k) ? 'Pierdes: castigo' : `Pierdes ${plata(r.pena)}`}</span></small>${r.k === 'meta' ? `<div class="bar"><i class="p0" style="flex:${Math.min(suma, r.meta) || 0.01}"></i><i style="flex:${Math.max(0, r.meta - suma)}"></i></div><small>${suma} de ${r.meta}</small>` : ''}</div>${mia && !r.dd ? `<button class="go" data-a="ve" data-v="${r.m === 'gema' ? 'gemas' : 'bolsa'}">${r.m === 'gema' ? 'Ver gemas' : 'Ver fondos'}</button>` : r.k === 'rapido' ? (r.van.includes(V.yo.id) || (r.va && !r.va.includes(V.yo.id)) || V.yo.out ? '' : '<button class="go" data-a="toque">¡Tocar!</button>') : miDado(r) && r.faltan.includes(V.yo.id) ? '<button class="go" data-a="abreReto">Tirar mi dado</button>' : r.k === 'mision' ? '' : r.eq ? `<div class="van vs">${van(r.eq[0])}<em>VS</em>${van(r.eq[1])}</div>` : `<div class="van">${van(todos)}</div>`}</section>`;
+  const [, , t, ic] = EVENTOS.find((e) => e[0] === r.k), van = (ids) => ids.map((id) => J(id) && `<span class="${r.faltan.includes(id) ? '' : 'ya'}">${icono(J(id).h)}<b>${r.faltan.includes(id) ? '?' : r.el ? '✓' : r.pts[id] ?? 0}</b><span class="oir">${esc(J(id).n)}</span></span>`).filter(Boolean).join(''), todos = V.pl.filter((p) => !p.out).map((p) => p.id), suma = Object.values(r.pts).reduce((a, b) => a + b, 0), mia = r.k === 'mision' && r.a === V.yo.id;
+  return `<section class="reto3 act">${dib(ic)}<div><b>${r.k === 'mision' ? (mia ? 'Tu misión' : `Misión de ${nom(r.a)}`) : t}</b>${reloj3()}${r.k === 'mision' ? `<p>${MISIONES[r.m]}${r.m === 'fondo' ? `, mínimo ${plata(r.min)}` : ''}</p>` : ''}<small><span class="pos">Ganas ${plata(r.c)}</span> <span class="neg">${conCastigo.includes(r.k) ? 'Pierdes: castigo' : `Pierdes ${plata(r.pena)}`}</span></small>${r.k === 'meta' ? `<div class="bar"><i class="p0" style="flex:${Math.min(suma, r.meta) || 0.01}"></i><i style="flex:${Math.max(0, r.meta - suma)}"></i></div><small>${suma} de ${r.meta}</small>` : ''}</div>${mia && !r.dd ? `<button class="go" data-a="ve" data-v="${r.m === 'gema' ? 'gemas' : 'bolsa'}">${r.m === 'gema' ? 'Ver gemas' : 'Ver fondos'}</button>` : r.van ? (r.van.includes(V.yo.id) || (r.va && !r.va.includes(V.yo.id)) || V.yo.out ? '' : '<button class="go" data-a="toque">¡Tocar!</button>') : miDado(r) && r.faltan.includes(V.yo.id) ? `<button class="go" data-a="abreReto">${r.el ? 'Escoger' : 'Tirar mi dado'}</button>` : r.k === 'mision' ? '' : r.eq ? `<div class="van vs">${van(r.eq[0])}<em>VS</em>${van(r.eq[1])}</div>` : `<div class="van">${van(todos)}</div>`}</section>`;
 };
-// El dado o el botón del reto sale solo en cuanto se quita el aviso. Si alguien lo cierra, lo vuelve a abrir desde la tarjeta del reto.
-let cerrado3 = 0, tiro3 = { id: 0, t: 0 }; const RUEDA = 1950;
-const miDado = (r) => !!r?.dd && !V.yo.out && (r.k === 'mision' ? r.a === V.yo.id : !r.va || r.va.includes(V.yo.id));
+// El dado o el botón del reto sale solo en cuanto se quita el aviso. Es obligatorio: no se puede cerrar y a toda la mesa le sale.
+let tiro3 = { id: 0, t: 0 }; const RUEDA = 1950;
+const miDado = (r) => !!(r?.dd || r?.el) && !V.yo.out && (r.k === 'mision' || !r.va || r.va.includes(V.yo.id));
 const pideToque = () => {
-  const r = V?.sorp?.r, dado = !V?.fin && miDado(r), boton = !V?.fin && r?.k === 'rapido' && (!r.va || r.va.includes(V.yo.id)) && !r.van.includes(V.yo.id) && !V.yo.out, d = $('#dlg').open && $('#dlg [data-toque],#dlg [data-reto]');
+  const r = V?.sorp?.r, dado = !V?.fin && miDado(r), boton = !V?.fin && !!r?.van && (!r.va || r.va.includes(V.yo.id)) && !V.yo.out, d = $('#dlg').open && $('#dlg [data-toque],#dlg [data-reto]');
   if (d && (!(dado || boton) || (d.dataset.reto || d.dataset.toque) !== String(r.id))) { cerrar(); return; }
-  if (d) return dado ? reto4() : undefined; if (!(dado || boton) || cerrado3 === r.id || tapado()) return; if ($('#dlg').open) cerrar();
-  if (boton) return abrir(`<div data-toque="${r.id}" class="toque3"><h2>¡Toca ya!</h2>${reloj3()}<button data-a="toque" aria-label="Tocar">${D.rayo}</button><p>El primero cobra ${plata(r.c)}. Quien no toque, paga.</p><div class="err" role="alert"></div></div>`);
+  if (d) { if (dado) reto4(); else if (r.van.includes(V.yo.id) && !d.classList.contains('ya')) { d.classList.add('ya'); d.querySelector('h2').textContent = 'Ya tocaste'; d.querySelector('button').disabled = true; d.querySelector('p').textContent = 'Esperando a los demás'; } return; } if (!(dado || boton) || tapado() || V.sub) return; if ($('#dlg').open) cerrar();
+  if (boton) return abrir(`<div data-toque="${r.id}" class="toque3"><h2>¡Toca ya!</h2>${reloj3()}<button data-a="toque" aria-label="Tocar">${D.rayo}</button><p>${r.k === 'ultimo' ? `El último paga ${plata(r.pena)}. Los demás cobran ${plata(r.c)}.` : `El primero cobra ${plata(r.c)}. Quien no toque, paga.`}</p><div class="err" role="alert"></div></div>`, 1);
   const [, para, t] = EVENTOS.find((e) => e[0] === r.k);
-  abrir(`${mundo()}<div data-reto="${r.id}" class="even reto4"><div class="cab4"><small class="para">Reto. ${PARA[para]}</small>${reloj3()}</div><b class="tit3">${t}</b><div class="meta4" data-p="meta" aria-live="polite"></div><div class="caras4" data-p="caras"></div><div class="foro4" data-p="dado"></div><small class="pena">Ganas ${plata(r.c)}. ${['mayor', 'mision'].includes(r.k) ? 'Si pierdes, castigo' : `Si pierdes, pagas ${plata(r.pena)}`}</small><div class="err" role="alert"></div></div>`); reto4();
+  abrir(`${mundo()}<div data-reto="${r.id}" class="even reto4"><div class="cab4"><small class="para">Reto. ${PARA[para]}</small>${reloj3()}</div><b class="tit3">${t}</b><div class="meta4" data-p="meta" aria-live="polite"></div><div class="caras4" data-p="caras"></div><div class="foro4" data-p="dado"></div><small class="pena">${r.k === 'mision' && r.a !== V.yo.id ? `Juega por ${plata(r.c)}. Si pierde, castigo` : `Ganas ${plata(r.c)}. ${conCastigo.includes(r.k) ? 'Si pierdes, castigo' : `Si pierdes, pagas ${plata(r.pena)}`}`}</small><div class="err" role="alert"></div></div>`, 1); reto4();
 };
 // Pone al día la pantalla del reto sin volver a tirar los dados que ya rodaron.
 const reto4 = () => {
-  const r = V?.sorp?.r, e = $('#dlg [data-reto]'); if (!r?.dd || !e) return; if (r.dd[V.yo.id] && tiro3.id === r.id && tiro3.t > performance.now()) tiro3.t = performance.now(); const y = V.yo.id, mio = r.dd[y], rueda = mio && tiro3.id === r.id && performance.now() - tiro3.t < RUEDA, ve = (id) => (r.dd[id] && !(id === y && rueda) ? r.pts[id] : null), p = (k) => e.querySelector(`[data-p=${k}]`), pinta4 = (k, h) => { const z = p(k); if (z.dataset.h !== h) { z.dataset.h = h; z.innerHTML = h; } };
+  const r = V?.sorp?.r, e = $('#dlg [data-reto]'); if (!(r?.dd || r?.el) || !e) return; if (r.el) return elige4(r, e); if (r.dd[V.yo.id] && tiro3.id === r.id && tiro3.t > performance.now()) tiro3.t = performance.now(); const y = V.yo.id, mio = r.dd[y], rueda = mio && tiro3.id === r.id && performance.now() - tiro3.t < RUEDA, ve = (id) => (r.dd[id] && !(id === y && rueda) ? r.pts[id] : null), p = (k) => e.querySelector(`[data-p=${k}]`), pinta4 = (k, h) => { const z = p(k); if (z.dataset.h !== h) { z.dataset.h = h; z.innerHTML = h; } };
   const cara = (id) => J(id) && `<figure class="${ve(id) === null ? '' : 'ya'}">${icono(J(id).h)}<b>${ve(id) ?? '?'}</b><figcaption>${id === y ? 'Tú' : esc(J(id).n)}</figcaption></figure>`, van = (l) => `<div class="cab5">${l.map(cara).filter(Boolean).join('')}</div>`, va = (r.va || V.pl.map((q) => q.id)).filter((id) => J(id) && !J(id).out), suma = (l) => l.reduce((a, id) => a + (ve(id) || 0), 0);
   if (r.k === 'meta') { const s = suma(va); pinta4('meta', `<b class="big4">${s}<small> de ${r.meta}</small></b><div class="bar4"><i style="width:${Math.min(100, (s / r.meta) * 100)}%"></i></div>`); }
-  else pinta4('meta', `<em class="num3">${r.k === 'mision' ? 'Saca 7 o más' : r.k === 'mayor' ? 'El más alto gana' : 'Gana el equipo más alto'}</em>`);
+  else pinta4('meta', `<em class="num3">${r.k === 'cerca' ? `Acércate al ${r.num}` : PISTA[r.k]}</em>`);
   if (r.eq) { const eq = r.eq.map((l) => l.filter((id) => va.includes(id))), par = eq[0].length === eq[1].length, n = (l) => (par ? suma(l) : l.length ? (suma(l) / l.length).toFixed(1) : 0); pinta4('caras', `<div class="eq4">${eq.map((l) => `<div><strong>${n(l)}</strong>${par ? '' : '<small>promedio</small>'}${van(l)}</div>`).join('<b>VS</b>')}</div>`); }
   else pinta4('caras', r.k === 'mision' ? '' : van(va));
+  if (r.k === 'mision' && r.a !== y) { const d = r.dd[r.a]; pinta4('caras', van([r.a])); pinta4('dado', d ? `<div class="mesa3">${d.map((n) => dado3(n)).join('')}</div><strong class="res4">Sacó ${d[0] + d[1]}</strong>` : `<strong class="res4">Le toca tirar a ${nom(r.a)}</strong>`); return; }
   const k = mio ? 'ya' : 'tira', z = p('dado'); if (z.dataset.k === k) { const f = z.querySelector('.res4'); if (f && !rueda) f.hidden = false; return; } z.dataset.k = k;
   if (!mio) { z.innerHTML = `<button data-a="tiraReto" class="btn4">${D.dados}<b>¡Tira!</b></button>`; return; }
   z.innerHTML = `<div class="mesa3">${mio.map((n) => dado3(n).replace(/aria-label="[^"]*"/, `aria-label="Sacaste ${n}"`)).join('')}</div><strong class="res4"${rueda ? ' hidden' : ''}>Sacaste ${mio[0] + mio[1]}</strong>`;
   if (rueda) { lanza(z, mio, performance.now() - tiro3.t); setTimeout(() => { if ($('#dlg [data-reto]')) { reto4(); suena('turno'); } }, RUEDA + 40); }
 };
+// Retos de escoger: botones grandes. De los demás solo se ve si ya escogieron.
+const DIBOP = { moneda: ['escudo', 'moneda'], cofres: ['cofre', 'cofre', 'cofre'], robar: ['trato', 'bolsa'] };
+const elige4 = (r, e) => {
+  const y = V.yo.id, mio = r.el[y], va = (r.va || V.pl.map((q) => q.id)).filter((id) => J(id) && !J(id).out), pinta = (k, h) => { const z = e.querySelector(`[data-p=${k}]`); if (z.dataset.h !== h) { z.dataset.h = h; z.innerHTML = h; } };
+  pinta('meta', `<em class="num3">${PISTA[r.k]}</em>`); pinta('caras', `<div class="cab5">${va.map((id) => `<figure class="${r.faltan.includes(id) ? '' : 'ya'}">${icono(J(id).h)}<b>${r.faltan.includes(id) ? '?' : '✓'}</b><figcaption>${id === y ? 'Tú' : esc(J(id).n)}</figcaption></figure>`).join('')}</div>`);
+  const ya = mio !== undefined; pinta('dado', `<div class="ops4 o-${r.k} n${r.op.length}">${r.op.map((t, i) => `<button data-a="eligeReto" data-v="${i}" class="c${i}${mio === i ? ' si' : ''}" ${ya ? 'disabled' : ''}>${DIBOP[r.k] ? D[DIBOP[r.k][i]] : r.k === 'cable' ? '<i></i>' : ''}<b>${esc(t)}</b></button>`).join('')}</div>${ya && r.faltan.length ? '<small class="esp4">Esperando a los demás</small>' : ''}`);
+};
+const cruza = (x, ya, ms) => {
+  const p = J(x.de), t = x.ir.slice(0, 2).map(T); if (!p || !t[0] || !t[1]) return; const [de, a] = t.map((z) => { const [c1, c2] = tinte(z.id); return { tapa: caratula(z.ed, z.id), n: esc(z.n), c1, c2 }; });
+  $('#ev .viaje')?.style.setProperty('--r', `${Math.max(0, Math.round(ms - 350 - ya))}ms`); if (ya < 700) suena(x.ir[2] ? 'puerta' : 'portal'); portal($('#ev'), { tipo: x.ir[2], de, a, ficha: icono(p.h) }, ya, ms);
+};
 const dibuja = (x, m) => {
   if (x.k === 'evento') return dibEv(x, m);
   const oir = `<p class="oir">${esc(m)}</p>`, p = J(x.de), t = p ? T(p.tab) : aqui(), mio = (id) => id === V.yo.id || id === '*', lim = sinNombres(m);
-  if (/^• cobró .* en Salida y se fue a /.test(lim) && p) return `<div class="esce viaje">${oir}<div class="portal"><i></i>${caratula(t.ed, t.id)}<span class="llega">${icono(p.h)}</span></div><b class="tit3">${esc(t.n)}</b><strong class="cuanto mas">+${plata(x.c)}</strong>${/Remontada/.test(m) ? '<em class="chip3">¡Remontada! Cobra doble</em>' : ''}</div>`;
+  if (x.ir && p && T(x.ir[1])) return `<div class="esce viaje ${x.ir[2] ? 'pta' : 'cir'}">${oir}<div class="portal"><i></i>${caratula(T(x.ir[1]).ed, x.ir[1])}<span class="llega">${icono(p.h)}</span></div><b class="tit3">${esc(T(x.ir[1]).n)}</b>${x.c ? `<strong class="cuanto mas">+${plata(x.c)}</strong>` : ''}${/Remontada/.test(m) ? '<em class="chip3">¡Remontada! Cobra doble</em>' : ''}</div>`;
   if (x.k === 'pago' && x.c) { let { a, b, p: por } = x; if (a === undefined) { const entra = /cobr|recib|gan[aó]|paga \S+ a /i.test(lim); a = entra ? '' : x.de; b = entra ? x.de : ''; por = ''; }
     const s = mio(a) ? 'menos' : mio(b) ? 'mas' : ''; return `<div class="esce paga">${oir}<div class="quienes">${cara2(a)}<span class="rio">${D.billetes.repeat(3)}</span>${cara2(b)}</div><strong class="cuanto ${s}">${s === 'menos' ? '−' : s ? '+' : ''}${plata(x.c)}</strong>${por || !/^• (pagó|cobró) .+ (al|del) banco$/.test(lim) ? `<em class="chip3">${esc(por || (/ en Salida/.test(lim) ? 'Salida' : m))}</em>` : ''}${/Remontada/.test(m) ? '<em class="chip3">¡Remontada! Cobra doble</em>' : ''}</div>`; }
   const q = ['turno', 'compra', 'cobro', 'subasta'].includes(x.k) && loteDe(lim, t, x.l);
@@ -178,10 +194,11 @@ const etiqueta = (k) => (x, corta) => (k === 'loteria' ? (corta ? x[0].split(':'
 const DELAEXP = ['Parada Libre', 'Corrupción', 'Súper corrupción', 'Todo a la Venta'];
 const DUELE = /^Renta|impuesto|cárcel|^Carta|Ruleta|Lotería|chasquido|corrup/i;
 const toca = (ev, dif = 0, triste = false) => {
+  finEv = Date.now() + ev.falta + ev.d; // si el celular se durmió y ya pasó, no se queda enseñando algo viejo
   corta?.(); corta = null; clearTimeout(porAbrir);
   if ($('#dlg [data-toque],#dlg [data-reto]')) cerrar(); const p = J(ev.de); activo = true; clearTimeout(sonando); sonando = 0; $('#alerta').hidden = true; $('#alerta').hidePopover?.();
   setTimeout(() => navigator.vibrate?.(80), Math.max(0, ev.falta));
-  const abre = () => { corta = escena(ev, { suena: (k, x) => suena(k === 'final' ? cualSuena(ev, V.yo.id, dif, triste) : k, x), caja: $('#ev'), fondo: ev.lin.some((x) => x.k === 'evento') ? mundo() : '', curso: () => curso(tono(ev.lin.find(arranca).e.k)), ...(ev.lin.every((x) => x.k === 'evento') ? { quien: 'Banco de héroes', icono: `<span class=bco3>${D.banco}</span>` } : { quien: p.n, icono: icono(p.h) }), linea: noticia, dibuja: (x, m) => dibuja({ de: ev.de, ...x }, m), texto: (s) => s, etiqueta }, () => { corta = null; activo = false; fin(); }); tapa(); };
+  const abre = () => { corta = escena(ev, { suena: (k, x) => suena(k === 'final' ? cualSuena(ev, V.yo.id, dif, triste) : k, x), caja: $('#ev'), fondo: ev.lin.some((x) => x.k === 'evento') ? mundo() : '', curso: () => curso(tono(ev.lin.find(arranca).e.k)), magia: (t) => { const tn = tono(ev.lin.find(arranca).e.k); if (t < 600) suena({ bueno: 'gemas', malo: 'doom', reto: 'bruja' }[tn]); magia($('#ev .curso'), tn, t); }, ...(ev.lin.every((x) => x.k === 'evento') ? { quien: 'Banco de héroes', icono: `<span class=bco3>${D.banco}</span>` } : { quien: p.n, icono: icono(p.h) }), linea: noticia, dibuja: (x, m) => dibuja({ de: ev.de, ...x }, m), texto: (s) => s, etiqueta, monta: cruza }, () => { corta = null; activo = false; fin(); }); tapa(); };
   ev.cartas = ev.cartas.map((c) => (DELAEXP.includes(c.m) ? { ...c, x: enPlata(c.x) } : c));
   if (ev.falta > 80) { const t = performance.now(), f = ev.falta; porAbrir = setTimeout(() => { ev.falta = f - (performance.now() - t); abre(); }, f - 60); } else abre();
 };
@@ -207,7 +224,8 @@ const fin = () => {
 };
 // Lo que espera sale de uno en uno: el siguiente cuando cierras el anterior.
 const despacha = () => { while (pendientes.length && !tapado() && !$('#dlg').open) pendientes.shift()(); if (dicho && !tapado() && !$('#dlg').open) { const m = dicho; dicho = ''; toast(m); } };
-$('#dlg').addEventListener('close', () => { if (!V || $('#dlg').open || tapado()) return; despacha(); cartasN(); });
+$('#dlg').addEventListener('close', () => { if (!V || $('#dlg').open || tapado()) return; despacha(); cartasN(); pideToque(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#dlg[open] [data-reto],#dlg[open] [data-toque]')) e.preventDefault(); }, true);
 const cartasN = () => { if (nuevas.length && !tapado() && !$('#dlg').open) { const n = nuevas; nuevas = []; abrir(`<h2>${n.length > 1 ? 'Te tocaron estas cartas' : 'Te tocó esta carta'}</h2><p>Solo tú las ves.</p>${n.map((id) => naipe2(naipeExp(id))).join('')}`); }
 };
 const recibe = (v, luego) => {
@@ -221,7 +239,7 @@ const recibe = (v, luego) => {
     const i = v.tratos.find((x) => x.a === v.yo.id && !a.tratos.some((y) => y.id === x.id)); if (i) alerta('trato', J(i.de).n + ' te propone un intercambio');
     if (v.req.some((x) => x.a === v.yo.id && !a.req.some((y) => y.id === x.id))) { navigator.vibrate?.(200); if (!v.ev || v.ev.id === visto) suena('cobran'); }
   }
-  if (v.ev && v.ev.id !== visto) { visto = v.ev.id; if (!a) pinta(); toca(v.ev, dif, triste); } else { if (dif) suena(dif > 0 ? 'entra' : triste ? 'paga' : 'sale'); if (!activo) fin(); }
+  if (v.ev && v.ev.id !== visto) { visto = v.ev.id; if (!a) pinta(); toca(v.ev, dif, triste); } else { if (activo && !v.ev && Date.now() > finEv + 400) { corta?.(); corta = null; clearTimeout(porAbrir); activo = false; } if (dif) suena(dif > 0 ? 'entra' : triste ? 'paga' : 'sale'); if (!activo) fin(); }
   if (escLink) { const l = escLink; escLink = null; pendientes.push(() => desdeEsc(l)); }
   if (pagoLink) { const l = pagoLink; pagoLink = null; pendientes.push(() => desdeLink(l)); }
   despacha();
@@ -562,6 +580,7 @@ const dado = () => {
   if (sinSorteo() && l.length < 2) return ['alto', 'Invitar', 'invitar'];
   if (sinSorteo()) return V.creador ? ['si', 'Sortear', 'sorteo'] : ['no', 'Sorteo', '', '', `${V.pl[0].n} va a sortear quién empieza`];
   if (V.espera && V.espera !== y.id) return ['no', J(V.espera).n, '', '', `Espera a que ${J(V.espera).n} termine su jugada`];
+  if (V.sub?.mul) return ['no', 'Subasta', '', '', 'Primero termina la subasta del evento'];
   if (!mio) return ['no', J(V.toca)?.n || 'Espera', '', '', `Le toca a ${J(V.toca)?.n || 'otro jugador'}. Tus dados se abren en tu turno`];
   if (y.rem) return ['alto', 'Vender', 'pest', 'props']; if (y.jail) return ['si', 'Salir', 'carcel']; if (t.mesa) return ['si', 'Ya tiré', 'yaTire']; return ['si', 'Tirar', 'tirar'];
 };
@@ -784,8 +803,8 @@ const A = {
   sigue, caigo(v) { op({ t: 'caigo', tab: V.yo.tab, i: num(v) }, () => { pest = 'banco'; pinta(); return V.req.some((r) => r.a === V.yo.id) ? '' : 'No hay renta que pagar'; }); },
   caigoCas(v) { op({ t: 'caigo', tab: V.yo.tab, pos: Number(v) }, turno); }, codigos() { location.href = 'codigos.html#' + V.tab.map((t) => t.ed).filter(Boolean).join(','); },
   subastar(v) { op({ t: 'subasta', i: /^\d+$/.test(v) ? Number(v) : v }, 'Subasta abierta'); }, subastaMia(prop) { op({ t: 'subasta', prop }, 'Subasta abierta'); },
-  toque() { op({ t: 'toca' }, 'Listo. Ya contó'); }, abreReto() { cerrado3 = 0; pideToque(); },
-  async tiraReto() { const r = V.sorp?.r; if (!r?.dd || !r.faltan.includes(V.yo.id) || ocupado) return; $('#dlg .btn4')?.classList.add('va'); suena('dados'); tiro3 = { id: r.id, t: performance.now() + 1e4 }; await op({ t: 'dado' }); $('#dlg .btn4')?.classList.remove('va'); },
+  toque() { op({ t: 'toca' }, 'Listo. Ya contó'); }, abreReto() { pideToque(); },
+  async eligeReto(v) { if (ocupado) return; const i = Number(v?.dataset ? v.dataset.v : v); await op({ t: 'elige', v: i }); }, async tiraReto() { const r = V.sorp?.r; if (!r?.dd || !r.faltan.includes(V.yo.id) || ocupado) return; $('#dlg .btn4')?.classList.add('va'); suena('dados'); tiro3 = { id: r.id, t: performance.now() + 1e4 }; await op({ t: 'dado' }); $('#dlg .btn4')?.classList.remove('va'); },
   puja(c) { op({ t: 'puja', id: V.sub.id, c: Number(c) }, 'Vas ganando'); },
   renombra(i, tab) { const d = { n: $('#rn').value.trim(), price: n('rp'), rent: n('rr'), ...($('#rg') ? { g: n('rg'), m: n('rm'), hc: n('rh') } : {}) }, ed = T(tab).ed; op({ t: 'renombrar', tab, i: Number(i), ...d }, () => { const m = guarda.get('mias') || {}; (m[ed] ??= {})[i] = d; guarda.set('mias', m); return 'Escritura guardada'; }); },
   trato(a, suya) {
@@ -817,7 +836,7 @@ const A = {
   expansion(id) { op({ t: 'expansion', id }, 'Expansión agregada'); },
   repartir() { abrir(`<h2>Repartir a todos</h2>${montos()}<p>Cada jugador recibe esta cantidad del banco, convertida a su tablero.</p><div class="err" role="alert"></div><button class="go" data-a="repartir2" style="width:100%;margin-bottom:8px">Repartir</button>`); equiv(); }, repartir2() { op({ t: 'repartir', x: n('x') }, 'Dinero repartido'); },
   poderThor() { op({ t: 'poder', a: $('#th').value }, 'Poder usado'); },
-  cerrar() { if ($('#dlg [data-reto],#dlg [data-toque]')) cerrado3 = V.sorp?.r?.id || 0; cerrar(); }, recibo, ojo() { oculto = !oculto; guarda.set('oculto', oculto); pinta(); },
+  cerrar() { cerrar(); }, recibo, ojo() { oculto = !oculto; guarda.set('oculto', oculto); pinta(); },
   ir(v) { conserva(); modo = v; form.ocupados = []; pinta(); scrollTo(0, 0); },
   heroe(v) { conserva(); form.h = v; const y = scrollY; pinta(); scrollTo(0, y); },
   buscar: () => espera2(async () => { const c = $('#codigo').value.trim().toUpperCase(), r = await api({ a: 'mesa', code: c }); Object.assign(form, { code: c, ocupados: r.ocupados, tableros: r.tableros, h: '' }); modo = 'unir'; pinta(); scrollTo(0, 0); }),

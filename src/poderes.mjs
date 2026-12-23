@@ -4,7 +4,7 @@ import { randomInt } from 'node:crypto';
 import { PODERES, ESPERA, EN_MESA, VUELTA, MINUTOS, extraEn, conTope, porDivisa } from '../public/poderes.mjs';
 import { GEMAS, JOYAS } from '../public/economia.mjs';
 
-export const motorPoderes = ({ no, mov, anda, u, tab, vivos, rival, aviso, valor, partes, parte, arregla, nivel, suelta, tirar, alcanza }) => {
+export const motorPoderes = ({ no, mov, anda, u, tab, vivos, rival, aviso, viaje, valor, partes, parte, arregla, nivel, suelta, tirar, alcanza }) => {
   const P = (p) => PODERES[p.h], por = (p) => 'Poder: ' + P(p).t, libra = (p) => p.ofe.includes('f03'); // con El banco no pagas nada: ahí no hay qué ahorrar
   const listo = (p, ...h) => Boolean(h.includes(p.h) && p.pow && !p.out);
   const da = (M, p, x) => { const c = Math.round(u(M, p, x)); if (c > 0) mov(M, null, p, c, por(p)); return Math.max(0, c); };
@@ -29,9 +29,9 @@ export const motorPoderes = ({ no, mov, anda, u, tab, vivos, rival, aviso, valor
   };
   for (const k of ['compra', 'renta', 'cobra', 'vuelo', 'forzar']) EX[k] = (M, p, x) => { vale(p, k, x); return 0; };
   // Gasta el poder y suma el extra del tablero donde está la ficha. c es lo que ya dio el poder.
-  const gasta = (M, p, c, que = '') => {
+  const gasta = (M, p, c, que = '', mas = {}) => {
     p.pow = 0; const [e, x, y] = extraEn(p.h, tab(M, p.tab)), t = c + EX[e](M, p, x, y);
-    aviso(M, `${p.n} usó ${P(p).t}${que}${t ? ': {$}' : ''}`, { k: 'turno', c: t, de: p.id });
+    aviso(M, `${p.n} usó ${P(p).t}${que}${t ? ': {$}' : ''}`, { k: 'turno', c: t, de: p.id, ...mas });
   };
 
   const BOTON = {
@@ -66,7 +66,7 @@ export const motorPoderes = ({ no, mov, anda, u, tab, vivos, rival, aviso, valor
     if (p.h === 'marvel') {
       const d = o.tab ? tab(M, o.tab) : t; if (d !== t && p.jail) no('Estás en la cárcel'); if (d !== t && !p.vuelta) no('Para volar primero cobra Salida una vez'); // si no, se queda sola con un tablero vacío
       if (d !== t) Object.assign(p, { tab: d.id, pos: 0, sal: 0, atras: 0, hecho: 1, ubica: 0 });
-      return gasta(M, p, da(M, p, h.v[d === t ? 0 : 1]), d === t ? '' : ` y voló a ${d.n}`); // el extra es el del tablero a donde llega
+      return gasta(M, p, da(M, p, h.v[d === t ? 0 : 1]), d === t ? '' : ` y voló a ${d.n}`, viaje(t, d)); // el extra es el del tablero a donde llega
     }
     const preso = p.jail; gasta(M, p, BOTON[p.h](M, p, h.v), preso && !p.jail ? ' y salió de la cárcel' : '');
   };
