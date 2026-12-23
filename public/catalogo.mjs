@@ -76,7 +76,7 @@ export const dinero = (t, c) => {
   const v = deComun(t, c), s = v < 0 ? '−' : '', x = Math.abs(v);
   const f = (n, d) => n.toLocaleString('es-MX', { maximumFractionDigits: d });
   // M es el símbolo de moneda de Monopoly; los millones se escriben con palabra para no confundirlos.
-  const pre = t.sim === 'C' ? '' : t.sim, pos = t.sim === 'C' ? ' créditos' : '';
-  if (t.ini >= 999999) return s + (x >= 1e6 ? f(x / 1e6, 2) + (f(x / 1e6, 2) === '1' ? ' millón' : ' millones') : f(x / 1e3, 0) + ' mil');
+  const pre = t.sg || (t.sim === 'C' ? '' : t.sim), pos = !t.sg && t.sim === 'C' ? ' créditos' : '';
+  if (t.ini >= 999999) return s + (t.sg || '') + (x >= 1e6 ? f(x / 1e6, 2) + (f(x / 1e6, 2) === '1' ? ' millón' : ' millones') : f(x / 1e3, 0) + ' mil');
   return s + pre + f(x, t.ini < 200 ? 2 : 0) + pos;
 };

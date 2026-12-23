@@ -1,6 +1,6 @@
 // Atiende las peticiones de los celulares. "almacen" guarda mesas: leer(code) -> {M, marca} | null, y guardar(code, M, marca) -> bool.
 import { randomInt } from 'node:crypto';
-import { crear, unir, operar, ver, foto, Falla } from './juego.mjs';
+import { crear, unir, operar, ver, foto, reloj, precios, Falla } from './juego.mjs';
 
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const codigo = () => Array.from({ length: 5 }, () => LETRAS[randomInt(LETRAS.length)]).join('');
@@ -21,14 +21,18 @@ export const atender = async (almacen, d) => {
       if (!g) return [404, { error: 'No existe una mesa con ese código' }];
       const M = g.M;
       if (d.a === 'mesa') return [200, { ocupados: M.pl.map((p) => [p.h, p.n]), tableros: M.tab.map((t) => t.n), fin: M.fin }];
-      if (d.a === 'ver') return [200, M.v === d.v ? { igual: 1 } : ver(M, d.tok)];
+      if (d.a === 'ver') {
+        // El reloj avanza con quien pregunta. Los precios nuevos no cuentan como jugada: solo bajan ellos.
+        const r = reloj(M); if (r > 1) M.v++; if (r && !(await almacen.guardar(code, M, g.marca))) continue;
+        return [200, M.v !== d.v ? ver(M, d.tok) : d.b === undefined || d.b === (M.rel?.n || 0) ? { igual: 1 } : { igual: 1, ...precios(M, d.tok) }];
+      }
       if (d.a === 'foto') {
         const clave = `${code}-${d.id}`; foto(M, d.tok, String(d.id), d.img); if (d.img === undefined) return [200, { img: await almacen.leeFoto(clave) }];
         M.v++; await almacen.ponFoto(clave, d.img); if (await almacen.guardar(code, M, g.marca)) return [200, { vista: ver(M, d.tok) }]; continue;
       }
       let r;
       if (d.a === 'unir') r = unir(M, d);
-      else if (d.a === 'op') r = operar(M, d.tok, d.op, d.k);
+      else if (d.a === 'op') r = (reloj(M, Date.now(), 1), operar(M, d.tok, d.op, d.k));
       else throw new Falla('Petición desconocida');
       M.v++;
       if (await almacen.guardar(code, M, g.marca)) return r.error ? [400, r] : [200, d.a === 'op' ? { ...r, vista: ver(M, d.tok) } : { ...r, code }];

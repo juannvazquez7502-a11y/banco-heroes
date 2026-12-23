@@ -23,12 +23,12 @@ test('cada carta de expansión se puede jugar y la privada no sale en la pantall
   assert.deepEqual([BONO, CORRUPCION, SUPERC, OFERTAS].map((l) => l.length), [14, 19, 12, 20]);
 });
 
-test('ruletas: los porcentajes suman 100, se respetan y los premios bajan al salir', () => {
+test('ruletas: los porcentajes suman 100, se respetan y no cambian en la partida', () => {
   for (const [k, r] of Object.entries(RUEDAS)) assert.equal(r.s.reduce((a, x) => a + x[4], 0), 100, k);
   const S = mesa(2, { carcel: 1 }), n = [0, 0, 0, 0, 0];
   for (let i = 0; i < 3000; i++) { const p = S.p(0); Object.assign(p, { rul: ['robo'], jail: 0, corr: [], bal: 1e6 }); S.M.sale = {}; S.op(0, { t: 'girar' }); n[S.M.ev.rueda.i]++; }
   RUEDAS.robo.s.forEach((x, i) => assert.ok(Math.abs(n[i] / 30 - x[4]) < 5, x[0] + ' ' + n[i] / 30)); assert.ok(n[0] > n[2] && n[2] > n[4]);
-  S.M.sale = { robo: { 4: 3 } }; assert.equal(S.ver(1).ruedas.robo[4], 1); assert.equal(S.ver(1).ruedas.robo[0], 36);
+  S.M.sale = { robo: { 4: 3 } }; assert.deepEqual(S.ver(1).ruedas.robo, RUEDAS.robo.s.map((x) => x[4]));
 });
 
 test('cartas que se activan solas y tienda sin escoger', () => {

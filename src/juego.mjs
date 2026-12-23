@@ -1,11 +1,13 @@
 // Reglas del banco. No sabe nada de red ni de archivos: recibe la mesa, la cambia y listo.
 import { createHash, randomInt, randomUUID } from 'node:crypto';
+import { ARRANQUE, REMONTA, calorDe, empareja, simbolo } from '../public/equilibrio.mjs';
+import { porReloj, porJugada } from '../public/eventos.mjs';
 import { EDICIONES, HEROES, CARTAS, INICIO, aComun, deComun, dinero } from '../public/catalogo.mjs';
 import { catalogo, escala, escritura, billetes, EXTRA, CASILLA, nomCas, fianza, pagoCasilla, RUEDAS, BONO, CORRUPCION, SUPERC, OFERTAS, VUELTAS } from '../public/escrituras.mjs';
 import { MAZOS, ARTEFACTOS, cartaDeCaja } from '../public/especiales.mjs';
 import { reglaDe, celdaDe, devuelta, NOMSITIO } from '../public/cajas.mjs';
 import { MULTIVERSO, TAJADA, DIGNO, TESORO, personaje, paisDe, esPais, aerolinea } from '../public/sinergias.mjs';
-import { INTER, FONDOS, GEMAS, JOYAS, ARREBATO, EMPENO, PASO, REMATE, CHASQUIDO, BOTE, COMISION, AHORRO, CASAS, HOTELES, JALON, truena, NOTAS } from '../public/economia.mjs';
+import { INTER, FONDOS, GEMAS, JOYAS, ARREBATO, EMPENO, PASO, REMATE, CHASQUIDO, BOTE, COMISION, AHORRO, CASAS, HOTELES, PULSO, LOTE, PISO, TECHO, picoDe, cuestan, dejan, partesDe, sacas, JALON, NOTAS } from '../public/economia.mjs';
 import { motorPoderes } from './poderes.mjs';
 
 export class Falla extends Error {}
@@ -68,32 +70,34 @@ const cuadra = (M, p, pref = p.tab) => {
   return uso;
 };
 // --- Inversiones. Los precios son de toda la mesa; cuánto tiene cada quien, no.
-const BOLSA = FONDOS.filter((x) => x[4]).map(([f, n, , , r]) => [f, n, 100, r]).concat(GEMAS), base = (f) => BOLSA.find((x) => x[0] === f)[2], entre = (f, x) => Math.max(base(f) * 0.4, Math.min(base(f) * 4, x));
+const BOLSA = FONDOS.filter((x) => x[4]).map(([f, n, , , r]) => [f, n, 100, r]).concat(GEMAS), base = (f) => BOLSA.find((x) => x[0] === f)[2], entre = (f, x) => Math.max(base(f) * PISO, Math.min(base(f) * TECHO, x));
 const empuja = (M, f, x) => { const q = M.inv[f]; q.p = entre(f, q.p * (1 + x)); q.h[q.h.length - 1] = Math.round(q.p * 100) / 100; };
 // Por qué se movió: se guardan los últimos cinco motivos de cada precio.
 const motivo = (M, f, x, t) => { const q = M.inv[f]; q.n.unshift({ t, x: Math.round(x * 1000) / 10 }); q.n.length = Math.min(q.n.length, 5); };
 const topa = (x) => Math.max(-1, Math.min(1, x));
-// Comprar jala el precio y calienta el ánimo; vender hace lo contrario. k = 1 es una gema, o un fondo lleno. No se dice quién fue.
-const presion = (M, f, k) => { const q = M.inv[f], x = k > 0 ? (JALON / 100) * k : 1 / (1 + (JALON / 100) * -k) - 1; empuja(M, f, x); q.f = topa(q.f + 0.25 * k); if (Math.abs(k) >= 0.2) motivo(M, f, x, k > 0 ? 'Alguien compró' : 'Alguien vendió'); };
+// Comprar jala el precio y calienta el ánimo; vender hace lo contrario. k = 1 es una gema, o una fortuna inicial en un fondo. No se dice quién fue.
+const presion = (M, f, k) => { const q = M.inv[f], x = (1 + JALON / 100) ** k - 1; empuja(M, f, x); q.f = topa(q.f + 0.25 * k); if (Math.abs(k) >= 0.2) motivo(M, f, x, k > 0 ? 'Alguien compró' : 'Alguien vendió'); };
 // Cada fondo se mueve por lo que hace la mesa una sola vez por tiro: repetir la misma jugada no lo infla.
 const jala = (M, f, x) => { M.jalon ??= {}; if (M.jalon[f] === M.tiros) return; M.jalon[f] = M.tiros; empuja(M, f, x); motivo(M, f, x, { casas: x > 0 ? 'Alguien construyó casas' : 'Remataron casas', trenes: 'Pagaron renta en un transporte', hoteles: x > 0 ? 'Apareció un hotel' : 'Remataron un hotel' }[f] || 'Se movió por lo que pasó en la mesa'); };
-const mercado = (M, p) => {
-  M.tiros++; M.vaca = null; p.lot = 0;
-  const azar = () => randomInt(2001) / 1000 - 1, dia = azar();
+// Hacia dónde regresa el precio, y qué tan fuerte. Ese punto también cambia solo: que algo esté barato no asegura que vuelva a subir.
+const JALA = 0.0012;
+const trasTiro = (M, p) => { M.tiros++; M.vaca = null; p.lot = 0; };
+// Un pulso de la bolsa. Cada precio vive en una racha: sube, se mantiene o baja. Mientras sube puede tronar y mientras baja puede rebotar.
+// El pico compensa justo lo que avanza la racha: en promedio nadie gana nada más por seguirla.
+const racha = (q, m) => { const f = q.f || 0; q.m = m || ['sube', 'calma', 'baja'][pesa([3 + 2 * f, 3, 3 - 2 * f])]; q.k = { sube: 6, calma: 4, baja: 4 }[q.m] + randomInt(14); };
+const pulso = (M) => {
+  const u = () => randomInt(1e6) / 1e6, campana = () => (u() + u() + u() - 1.5) * 2, dia = campana();
   for (const [f, n, b, r] of BOLSA) {
-    // La subida de la burbuja compensa justo lo que se pierde cuando truena: en promedio nadie gana de gratis. Con pánico es al revés.
-    const q = M.inv[f], fie = q.f, z = truena(fie, r), baja = fie >= 0, x = baja ? Math.min(z.x, Math.max(0, 1 - (b * 0.4) / q.p)) : Math.min(z.x, Math.max(0, (b * 4) / q.p - 1)), va = x > 0.02 && randomInt(10000) < z.p * 10000;
-    const ola = gema(f) ? 0.45 * dia + 0.4 * azar() : 0.75 * azar(), deriva = x > 0.02 ? (z.p * x) / (1 - z.p) : 0, antes = q.p;
-    q.p = entre(f, q.p * (va ? 1 + (baja ? -x : x) : (1 + (r / 100) * ola) * (1 + (baja ? deriva : -deriva)) * Math.exp((gema(f) ? 0.005 : 0.02) * Math.log(b / q.p)))); q.h.push(Math.round(q.p * 100) / 100); if (q.h.length > 40) q.h.shift();
-    const c = q.p / antes - 1; q.f = va ? (baja ? -0.6 : 0.3) : topa(q.f * 0.93 + (c * 100) / r / 9 + azar() * 0.07);
-    if (va) { motivo(M, f, c, baja ? (fie > 0.4 ? 'Tronó la burbuja' : 'Los dueños se asustaron y vendieron') : 'Rebotó: estaba barata y regresaron a comprar'); if (Math.abs(c) >= 0.2) aviso(M, baja ? `${fie > 0.4 ? '¡Tronó la burbuja! ' : '¡Desplome! '}${n} cae ${Math.round(-c * 100)} %` : `¡Rebote! ${n} sube ${Math.round(c * 100)} %`, { k: baja ? 'crisis' : 'auge', de: p.id }); }
-    else if (Math.abs(c) * 100 >= r * 0.35) motivo(M, f, c, Math.abs(fie) > 0.3 && Math.sign(fie) === Math.sign(c) ? (c > 0 ? 'Viene subiendo y más gente se sube' : 'Viene cayendo y más gente se sale') : gema(f) && Math.sign(dia) === Math.sign(c) && Math.abs(dia) > 0.4 ? (c > 0 ? 'Casi todas las gemas subieron juntas' : 'Casi todas las gemas bajaron juntas') : c > 0 ? 'Hubo más compradores' : 'Hubo más vendedores');
+    const q = M.inv[f], antes = q.p; q.a = Math.max(0.6, Math.min(2.5, (q.a || 1) * (1 + 0.03 * campana()))); if (!q.m || q.k-- <= 0) racha(q); const X = picoDe(r), piso = 1 - (b * PISO) / q.p, x = X * (0.5 + 0.5 * u()), g0 = r / 1000, sb = q.m === 'sube', c0 = g0 / (g0 + 0.75 * X), g = sb ? (c0 * 0.75 * Math.min(X, piso)) / (1 - c0) : Math.min(g0, piso), c = sb ? c0 : g / (g + 0.75 * X), alza = q.m === 'sube' ? -1 : q.m === 'baja' ? 1 : randomInt(2) ? 1 : -1, pico = u() < (q.m === 'calma' ? 0.012 : c);
+    const z = pico ? alza * x : q.m === 'calma' ? 0 : -alza * g, ruido = (r * 0.0012) * (gema(f) ? 0.6 * dia + 0.8 * campana() : campana());
+    q.p = entre(f, q.p * (1 + z) * (1 + ruido) * Math.exp(JALA * Math.log((b * q.a) / q.p))); q.h.push(Math.round(q.p * 100) / 100); while (q.h.length > 60) q.h.shift(); q.f = (q.f || 0) * 0.95;
+    if (!pico) continue; const v = q.p / antes - 1, nota = azar(NOTAS[gema(f) ? 'gema' : f][alza > 0 ? 0 : 1]); racha(q, azar(alza > 0 ? ['sube', 'calma'] : ['baja', 'calma'])); motivo(M, f, v, nota[0].toUpperCase() + nota.slice(1)); if (Math.abs(v) > 0.05) { (M.notas ??= []).unshift({ id: M.seq++, f, x: Math.round(v * 100), t: nota }); M.notas.length = Math.min(M.notas.length, 6); }
   }
-  if (randomInt(14)) return; const z = BOLSA[randomInt(BOLSA.length)], sube = randomInt(2), x = (12 + randomInt(24)) / 100;
-  const nota = NOTAS[gema(z[0]) ? 'gema' : z[0]][sube ? 0 : 1], por = nota[randomInt(nota.length)]; empuja(M, z[0], sube ? x : -x); M.inv[z[0]].f = topa(M.inv[z[0]].f + (sube ? 0.35 : -0.35)); motivo(M, z[0], sube ? x : -x, por[0].toUpperCase() + por.slice(1)); aviso(M, `${z[1]} ${sube ? 'sube' : 'cae'} ${Math.round(x * 100)} %: ${por}`, { k: sube ? 'auge' : 'crisis', de: p.id });
 };
 // Los fondos se guardan en partes; las gemas, por pieza y con precio en moneda internacional.
 const gema = (f) => GEMAS.find((x) => x[0] === f);
+// El precio corre mientras decides: se cobra el del momento, salvo que haya cambiado mucho desde que lo viste.
+const movido = (M, f, p) => { if (p && Math.abs(M.inv[f].p / p - 1) > 0.15) no('El precio acaba de cambiar mucho. Revísalo y vuelve a tocar'); };
 const vale = (M, f, q) => (f === 'ahorro' ? q.v : Math.floor(q.v * M.inv[f].p * (gema(f) ? 100 : 1)));
 // Vaquitas: q.s guarda qué % tiene cada quien. Sin q.s, la propiedad es completa de q.o. Lo que falta para 100 es del banco.
 const partes = (q) => q.s || { [q.o]: 100 };
@@ -104,7 +108,7 @@ const disponible = (q, p) => (typeof q.i !== 'number' ? 0 : 100 - suma(partes(q)
 const pctOk = (x) => (Number.isInteger(x) && x >= PASO && x <= 100 && x % PASO === 0 ? x : no('Elige un porcentaje de 10 en 10'));
 // Después de cada compra o venta: limpia, revisa que nunca pase de 100 y decide quién administra (quien tiene más).
 const arregla = (M, q) => {
-  const s = q.s; if (!s) return; for (const k of Object.keys(s)) if (!s[k]) delete s[k];
+  if (M.tmp) M.tmp.lote = [q.b, q.i]; const s = q.s; if (!s) return; for (const k of Object.keys(s)) if (!s[k]) delete s[k];
   if (Object.values(s).some((x) => !Number.isInteger(x) || x < 0) || suma(s) > 100) throw Error('Las partes no suman bien en ' + q.id);
   for (const k of Object.keys(q.v || {})) { q.v[k] = Math.min(q.v[k], s[k] || 0); if (!q.v[k]) delete q.v[k]; } if (q.v && !Object.keys(q.v).length) delete q.v;
   const l = Object.entries(s).sort((a, b) => b[1] - a[1]); if (!l.length) { M.props = M.props.filter((x) => x !== q); M.req = M.req.filter((r) => r.prop !== q.id); return; }
@@ -127,10 +131,11 @@ const mia = (M, p, id) => { const q = M.props.find((x) => x.id === id); return q
 const pq = (M, q, a) => aComun(tab(M, q.b), a);
 const valor = (M, q) => pq(M, q, (q.mort ? q.price / 2 : q.price) + q.h * q.hc);
 // x.k marca los avisos que salen como alerta en todos los celulares. {$} se cambia por x.c en la moneda de cada quien.
-const aviso = (M, m, x) => { if (x?.k) M.tmp?.lin.push({ k: x.k, m, c: x.c || 0 }); M.news.unshift({ id: M.seq++, t: Date.now(), m, ...x }); M.news.length = Math.min(M.news.length, 60); };
+const aviso = (M, m, x) => { const l = M.tmp?.mvs || [], v = x?.c && (l.find((z) => z.c === x.c && x.de && [z.a, z.b].includes(x.de)) || l.find((z) => z.c === x.c)); if (x?.k) M.tmp?.lin.push({ k: x.k, m, c: x.c || 0, ...(x.de ? { de: x.de } : {}), ...(x.todos ? { a: '', b: '*', p: 'Para todos' } : {}), ...(M.tmp.lote && 'compra subasta'.includes(x.k) ? { l: M.tmp.lote } : {}), ...(v && x.c && v.c === x.c ? { a: v.a, b: v.b, p: v.p } : {}) }); if (v) l.splice(l.indexOf(v), 1); M.news.unshift({ id: M.seq++, t: Date.now(), m, ...x }); M.news.length = Math.min(M.news.length, 60); };
 
 const retoca = (e, n, price, rent) => { if (e.price !== price) { const f = price / e.price; if (e.k !== 's') e.rs = e.rs.map((r) => Math.round(r * f)); } e.n = n; e.price = price; e.rs[0] = rent; };
 // Los demás datos de la tarjeta: renta con el color completo, costo de construir y renta con mejora.
+const corrige = (M, e, n, price, rent, d) => { if (!M.eq || !(e.price > 0) || !e.rs?.length) { retoca(e, n, price, rent); return completa(e, d); } const f = price / e.price; if (e.g) e.g = Math.round(e.g * f); retoca(e, n, price, e.k === 's' ? e.rs[0] : Math.round(e.rs[0] * f * 100) / 100); completa(e, { hc: d.hc }); };
 const completa = (e, d) => { const x = (k) => (typeof d[k] === 'number' && d[k] > 0 && d[k] <= 1e12 ? d[k] : 0); if (x('g') && 'cd'.includes(e.k)) e.g = x('g'); if (x('hc') && e.hc) e.hc = x('hc'); if (x('m') && e.hm === 1) e.rs[1] = x('m'); };
 // Ruta: en qué orden se juegan los tableros. M.ruta guarda el orden y M.fija dice si al cobrar Salida todos pasan al que sigue.
 // Un tablero agregado después va al final. Del último se regresa al primero.
@@ -143,18 +148,19 @@ const nuevoTablero = (M, d) => {
   const t = { id: 't' + M.tab.length, n: txt(d.n, 50, 'el nombre del tablero'), sim: ['$', 'M', 'C'].includes(d.sim) ? d.sim : '$', ini };
   t.sal = d.sal ? num(d.sal, 'el cobro por Salida', 0.01) : (ini * 2) / 15;
   t.ed = String(d.ed || '').replace(/[^a-z0-9-]/gi, '').slice(0, 20); if (t.ed in {}) t.ed = '';
-  Object.assign(t, catalogo(t.ed, ini), { cv: 2 });
-  for (const [i, x] of Object.entries(d.mias || {})) { const e = t.cat[Number(i)]; if (e && typeof x?.n === 'string' && x.price > 0 && x.price <= 1e12 && x.rent >= 0 && x.rent <= 1e12) { retoca(e, x.n.slice(0, 40), x.price, x.rent); completa(e, x); } }
+  Object.assign(t, catalogo(t.ed, ini), { cv: 2 }); if (M.eq) { empareja(t); t.sg = simbolo(t, M.tab.map((x) => x.sg)); }
+  for (const [i, x] of Object.entries(d.mias || {})) { const e = t.cat[Number(i)]; if (e && typeof x?.n === 'string' && x.price > 0 && x.price <= 1e12 && x.rent >= 0 && x.rent <= 1e12) corrige(M, e, x.n.slice(0, 40), x.price, x.rent, x); }
   M.tab.push(t);
   return t;
 };
 
 export const crear = (code, tableros, exp) => {
   if (!Array.isArray(tableros) || !tableros.length) no('Elige al menos un tablero');
-  const M = { code, v: 1, creada: Date.now(), tab: [], pl: [], props: [], cust: [], deck: [], tx: [], req: [], news: [], keys: [], seq: 1, fin: 0, sin: 1 };
+  const M = { code, v: 1, creada: Date.now(), tab: [], pl: [], props: [], cust: [], deck: [], tx: [], req: [], news: [], keys: [], seq: 1, fin: 0, sin: 1, ...(exp?.eq ? { eq: 1 } : {}) };
   tableros.forEach((d) => nuevoTablero(M, d));
   M.fija = exp?.ruta && M.tab.length > 1 ? 1 : 0;
   M.inicio = Math.round(INICIO * (1 + (Math.min(M.tab.length, 4) - 1) / 2));
+  if (M.eq) M.inicio = ARRANQUE[Math.min(M.tab.length, 4) - 1] * 100;
   M.deck = revolver(CARTAS.map((c) => c[0]));
   sana(M);
   for (const k of ['parada', 'carcel', 'venta']) if (exp?.[k]) M.exp[k] = 1;
@@ -177,13 +183,14 @@ export const unir = (M, d) => {
     ya.tries = 0;
     return { tok: ya.tok };
   }
-  if (M.fin) no('Esa partida ya terminó');
+  if (M.fin) no('Esa partida ya terminó'); if (M.pl.length > 7) no('La mesa está llena: caben 8 jugadores');
   const p = { id: 'p' + M.seq++, tok: randomUUID(), n: txt(d.n, 18, 'tu nombre'), h: d.h, bal: M.inicio, tab: rutaDe(M)[0], vuelta: 0, pow: 1, jail: 0, held: [], carta: null, out: 0, tries: 0, bloq: 0 };
   p.pin = hash(p.id + M.code + d.pin);
+  if (M.eq) M.kal = calor(M); // quien llega tarde no baja las rentas
   M.pl.push(p); sana(M);
   Object.keys(M.exp).forEach((k) => bienvenida(M, p, k));
   mov(M, null, p, M.inicio, 'Dinero inicial');
-  p.bal = M.inicio; cuadra(M, p);
+  p.bal = M.inicio; if (M.eq) { const c = Math.floor(M.inicio / M.tab.length / 100) * 100; p.div = Object.fromEntries(M.tab.map((t) => [t.id, c])); } cuadra(M, p);
   aviso(M, `${p.n} se unió con ${HEROES[p.h][0]}`);
   return { tok: p.tok };
 };
@@ -199,6 +206,7 @@ function mov(M, a, b, c, por, x = {}) {
   if (paga && !b && M.exp.parada && !quiebra && !x.seco && !/^(Compra|Subasta|Construir|Liberar)/.test(por)) M.pozo += c;
   M.tx.unshift({ f: `${M.code}-${String(M.seq++).padStart(4, '0')}`, t: Date.now(), a: a?.id || '', b: b?.id || '', ta: a?.tab || '', tb: b ? x.a || b.tab : '', c, por, uso });
   M.tx.length = Math.min(M.tx.length, 1500);
+  if (M.tmp && !/^(Inversión|Retiro|Compra de \d+ Gema|Venta de \d+ Gema)/.test(por)) (M.tmp.mvs ??= []).push({ a: a?.id || '', b: b?.id || '', c, p: por });
   if (paga && b && !x.callado && !por.startsWith('Carta:')) aviso(M, `${paga.n} le pagó {$} a ${b.n}: ${por}`, { k: 'pago', c, de: paga.id });
 }
 // Permite pagar "todo" aunque el saldo en pantalla venga redondeado.
@@ -222,7 +230,12 @@ const multi = (M, q) => { if (!M.sin || !plena(q)) return false; const k = perso
 const celda = (M, p) => celdaDe(tab(M, p.tab), p), conExp = (M, p) => p.cel || (M.exp.carcel && !p.sitio) ? 1 : 0;
 const mudo = (M, q) => { const w = !q.s && M.pl.find((x) => x.id === q.o); return !!w && !!w.jail && !!celda(M, w).c; };
 // Renta en la moneda del tablero de la propiedad. "p" es quien cayó. Es el único cálculo: lo usan el cobro solo, el cobro a mano, las cartas y la pantalla.
-export const renta = (M, q, p) => { const x = rentaSola(M, q, p); return multi(M, q) ? Math.round((x * (100 + MULTIVERSO)) / 100) : x; };
+export const renta = (M, q, p) => { const x = rentaSola(M, q, p); return (multi(M, q) ? Math.round((x * (100 + MULTIVERSO)) / 100) : x) * (!q.rs || q.k === 'm' || (p && ultimo(M, p)) ? 1 : calor(M)); };
+// Las rentas suben para todos conforme se cobran Salidas: así la partida se calienta y termina.
+export const calor = (M) => (M.eq ? Math.max(M.kal || 1, calorDe(M.pl.reduce((a, p) => a + p.vuelta, 0), M.pl.length)) : 1);
+const sueldo = (M, p, t) => Math.round(aComun(t, reglaDe(t).estrellas?.[p.est] || t.sal)) * (ultimo(M, p) ? REMONTA : 1);
+const fortuna = (M, p) => p.bal + invertido(M, p) + M.props.reduce((a, q) => a + (valor(M, q) * parte(q, p.id)) / 100, 0);
+const ultimo = (M, p) => { const l = vivos(M); return !!M.eq && l.length > 1 && l.some((q) => q.vuelta) && l.every((q) => q.id === p.id || fortuna(M, q) > fortuna(M, p)); };
 const rentaSola = (M, q, p) => {
   if (!q.rs) return q.rent;
   const t = tab(M, q.b);
@@ -241,7 +254,7 @@ const pieza = (q) => q.i !== undefined && q.hc > 0 && (q.hm || 5) > 1;
 const delColor = (M, q) => (pieza(q) && !q.li && grupo(M, q) ? M.props.filter((x) => x.b === q.b && x.col === q.col && x.o === q.o && pieza(x)) : [q]);
 const reserva = (M, b) => { const l = M.props.filter((q) => q.b === b && pieza(q)); return [CASAS - l.reduce((a, q) => a + (q.h < 5 ? q.h : 0), 0), HOTELES - l.filter((q) => q.h > 4).length]; };
 const cede = (M, q, o) => {
-  if (q.s) throw Error('Una vaquita no se entrega completa'); delete q.v; q.o = o; M.req = M.req.filter((r) => r.prop !== q.id); M.tratos = M.tratos.filter((t) => !t.doy.concat(t.pido).includes(q.id));
+  if (q.s) throw Error('Una vaquita no se entrega completa'); delete q.v; q.o = o; if (M.tmp) M.tmp.lote = [q.b, q.i]; M.req = M.req.filter((r) => r.prop !== q.id); M.tratos = M.tratos.filter((t) => !t.doy.concat(t.pido).includes(q.id));
   if (M.sub?.prop === q.id) M.sub = null;
 };
 // En varias cajas, quien recibe una propiedad hipotecada paga de una vez el 10 % de la hipoteca.
@@ -295,7 +308,7 @@ const llega = (M, p, t, i) => {
 const lugar = (p, t, x) => `${t.id}/${x}/${p.vuelta}`;
 // --- Casillas que el banco resuelve solo
 const NGEMA = ['espacio', 'alma', 'realidad', 'tiempo', 'poder', 'mente'], dado = () => randomInt(6) + 1;
-const guardaGema = (M, p, k) => { if (!M.sin || p.inv[k]?.v) return false; p.inv[k] = { v: 1, c: 0 }; return true; };
+const guardaGema = (M, p, k) => { if (!M.sin) return false; (p.inv[k] ??= { v: 0, c: 0 }).v++; return true; };
 const ACCION = {
   oceania: (M, p) => encierra(M, p, '', 'oceania'),
   marias: (M, p, t, r) => { mov(M, p, null, aComun(t, r.sitios.marias.e), 'Islas Marías'); encierra(M, p, '', 'marias'); },
@@ -360,7 +373,7 @@ const gordo = (M, p) => {
   aviso(M, `${p.n} se llevó el Gran Premio de {$} y el auto`, { k: 'pago', c: g, de: p.id }); da(p, 'bon'); pide(p, 'parada');
 };
 // Los premios bajan cada vez que salen en esta mesa: a la mitad, a un tercio, a un cuarto...
-const pesos = (M, k) => RUEDAS[k].s.map((x, i) => (x[5] ? x[4] / (1 + (M.sale[k]?.[i] || 0)) : x[4]));
+const pesos = (M, k) => RUEDAS[k].s.map((x) => x[4]);
 const compraOferta = (M, p, rar) => {
   const l = OFERTAS.filter((o) => o[4] === rar && !vivos(M).some((q) => q.ofe.includes(o[0]))); if (!l.length) return aviso(M, 'Ya no quedan cartas de esa rareza', { k: 'carta', de: p.id });
   const o = azar(l), dueño = con(M, 'f07', p), c = p.ofe.includes('f07') ? 0 : u(M, p, o[6]); enseña(M, o[0]);
@@ -379,7 +392,7 @@ const gira = (M, p, k) => {
   let i = pesa(buenos ? w.map((x, j) => ('nq'.includes(S[j][1]) ? 0 : x)) : w), nota = '';
   if (S[i][1] === 'p' && usa(p, 'g05')) { enseña(M, 'g05'); i = (i + (randomInt(2) ? 1 : S.length - 1)) % S.length; nota = 'pasó en Luz verde y '; }
   if (S[i][1] === 'j' && !M.pozo && usa(p, 'g04')) { enseña(M, 'g04'); i = S.findIndex((x) => x[1] === 'a'); }
-  const [, e, x, , , bueno] = S[i]; if (bueno) (M.sale[k] ??= {})[i] = (M.sale[k][i] || 0) + 1;
+  const [, e, x] = S[i];
   M.tmp.rueda = { k, i, w: w.map((z) => Math.round(z * 100) / 100) }; let c = k === 'loteria' ? x * 100 : 'pm'.includes(e) ? u(M, p, x) : 0, m = '';
   if (e === 'p') { mov(M, p, null, c, 'Ruleta: paga al pozo'); m = 'paga {$} al pozo'; } if (e === 'm' && k !== 'loteria') { mov(M, null, p, c, 'Ruleta de robo'); m = 'le roba {$} al banco'; }
   if (k === 'loteria') return premioLoteria(M, p, S[i], c);
@@ -411,14 +424,19 @@ const remate = (M, t, e, x) => { const r = reglaDe(t).sub, base = escala(t.ini, 
 const cierra = (M) => {
   const s = M.sub; if (!s || Date.now() < s.fin) return;
   M.sub = null;
-  const g = vivos(M).find((x) => x.id === s.p); if (!g) return aviso(M, `Nadie quiso ${s.n}. Sigue disponible`, { k: 'subasta' });
+  const w = vivos(M).find((x) => x.id === s.p), g = w && (!s.mul || w.bal >= s.c) ? w : null; if (!g && s.mul) { const z = vivos(M).find((x) => x.id === s.de), c = z && multa(M, z, s.mul); return z && aviso(M, `Nadie quiso ${s.n}. ${z.n} se la queda y paga {$}`, { k: 'pago', c, de: z.id }); }
+  if (!g) return aviso(M, `Nadie quiso ${s.n}. Sigue disponible`, { k: 'subasta' });
   const q = s.prop ? M.props.find((x) => x.id === s.prop) : null, d = q && vivos(M).find((x) => x.id === q.o);
   if (g.bal < s.c || (s.prop && !d) || (!s.prop && duenoDe(M, s.b, s.i))) return aviso(M, `Se anuló la subasta de ${s.n}`);
+  if (s.pct) {
+    const z = vivos(M).find((x) => x.id === s.de); if (!z || parte(q, z.id) < s.pct) return aviso(M, `Se anuló la subasta de ${s.n}`);
+    mov(M, g, z, s.c, 'Subasta de ' + s.n); const l = { ...partes(q) }; l[z.id] -= s.pct; l[g.id] = (l[g.id] || 0) + s.pct; q.s = l; arregla(M, q); return aviso(M, `${g.n} ganó la subasta de ${s.n} por {$}`, { k: 'compra', c: s.c, de: g.id });
+  }
   mov(M, g, d, s.c, 'Subasta de ' + s.n);
   if (q) { cede(M, q, g.id); recibe(M, q, g); } else alta(M, g, s.b, s.i);
   aviso(M, `${g.n} ganó la subasta de ${s.n} por {$}`, { k: 'compra', c: s.c, de: g.id });
 };
-const alta = (M, p, b, i) => { const e = escritura(tab(M, b), i); M.ultima = { b, i, o: p.id }; M.props.push({ id: 'q' + M.seq++, i, b, n: e.n, col: e.col, k: e.k, price: e.price, rent: e.rs[0], rs: [...e.rs], hc: e.hc, h: 0, mort: 0, o: p.id, ...Object.fromEntries(['hm', 'g', 'ab', 'li', 'x', 'xp'].filter((k) => e[k]).map((k) => [k, e[k]])) }); if (e.k === 'n') { const g = M.props.filter((q) => q.b === b && q.col === e.col && q.k === 'n'), t = tab(M, b); if (g.length === t.cat.filter((x) => x.col === e.col).length) g.forEach((q) => nivel(q, new Set(g.map((x) => x.o)).size > 1 ? 1 : 2)); } };
+const alta = (M, p, b, i) => { const e = escritura(tab(M, b), i); M.ultima = { b, i, o: p.id }; if (M.tmp) M.tmp.lote = [b, i]; M.props.push({ id: 'q' + M.seq++, i, b, n: e.n, col: e.col, k: e.k, price: e.price, rent: e.rs[0], rs: [...e.rs], hc: e.hc, h: 0, mort: 0, o: p.id, ...Object.fromEntries(['hm', 'g', 'ab', 'li', 'x', 'xp'].filter((k) => e[k]).map((k) => [k, e[k]])) }); if (e.k === 'n') { const g = M.props.filter((q) => q.b === b && q.col === e.col && q.k === 'n'), t = tab(M, b); if (g.length === t.cat.filter((x) => x.col === e.col).length) g.forEach((q) => nivel(q, new Set(g.map((x) => x.o)).size > 1 ? 1 : 2)); } };
 const libre = (M, t, i) => { if (!lista(M, t).includes(i)) no('Esa escritura no está en este tablero'); const q = duenoDe(M, t.id, i); if (q) no(`${q.n} ya es de ${jug(M, q.o).n}`); return escritura(t, i); };
 const enCasilla = (M, p, cs) => { const t = tab(M, p.tab); if (t.cas && p.usa) { if (!cs.includes(String(t.cas[p.pos]))) no(`Tu ficha no está en ${cs.map((c) => { const i = t.cas.indexOf(c); return i < 0 ? CASILLA[c] : nomCas(t, c, i); }).join(' o ')}`); if (p.hecho) no('Ya jugaste esta casilla'); p.hecho = 1; } };
 const admin = (M, p) => { if (M.pl[0] !== p) no('Solo el administrador de la mesa puede corregir'); };
@@ -431,7 +449,7 @@ const compraMitad = (M, p, q) => { mov(M, p, jug(M, q.o), alcanza(M, p, pq(M, q,
 const rival = (M, p, id) => { const q = jug(M, id); return q === p ? no('Elige a un rival') : q; };
 // Antes de vender, cambiar o hipotecar una propiedad hay que vender todo lo construido en su color.
 const conObra = (M, q) => ('cdn'.includes(q.k || '-') ? M.props.find((x) => x.h && x.b === q.b && x.col === q.col && x.o === q.o && 'cdn'.includes(x.k || '-')) : q.h ? q : null);
-const prestable = (M, q) => { if (q.s) no(`${q.n} está en vaquita: solo se venden partes`); const x = q.h ? q : conObra(M, q); if (x) no(`Vende primero las construcciones de ${x.n}`); return q; };
+const prestable = (M, q) => { if (M.sub?.prop === q.id) no(`${q.n} se está subastando`); if (q.s) no(`${q.n} está en vaquita: solo se venden partes`); const x = q.h ? q : conObra(M, q); if (x) no(`Vende primero las construcciones de ${x.n}`); return q; };
 const quita = (M, w) => { M.props = M.props.filter((r) => r !== w); M.req = M.req.filter((r) => r.prop !== w.id); M.tratos = M.tratos.filter((r) => !r.doy.concat(r.pido).includes(w.id)); if (M.sub?.prop === w.id) M.sub = null; if (M.vaca?.id === w.id) M.vaca = null; };
 
 const extraCarta = (M, p, c, por) => { if (c > 0) mov(M, null, p, Math.round(SAL * c), por); if (c < 0) mov(M, p, null, Math.round(-SAL * c), por); };
@@ -453,6 +471,8 @@ const aplicarCarta = (M, p, id, op) => {
   if (k === 'v') { p.atras = 0; const l = tab(M, p.tab).cas; if (l && tab(M, p.tab).id === id.split('/')[0]) anda(M, p, (c[4] - p.pos + l.length) % l.length || l.length); }
   if (id === 'b21') { const d = tab(M, op.tab); p.tab = d.id; p.pos = d.cas ? p.pos % d.cas.length : 0; }
   if (id === 'b22') encierra(M, p);
+  if (id === 'b23' && !p.jail) { if (M.tmp) M.tmp.otra = 1; if (M.tiro?.p === p.id) M.tiro.d = 1; }
+  const tn = c[6] === 'opcion' ? null : /pierdes? (?:tu (?:siguiente|próximo)|(un|dos|tres)) turnos?/i.exec(String(c[2])); if (tn) pierdeT(M, p, { dos: 2, tres: 3 }[tn[1]?.toLowerCase()] || 1);
 };
 const gasta = (M, p, id) => { if (!p.held.includes(id)) no('No tienes esa carta'); p.held = p.held.filter((i) => i !== id); devuelve(M, id); };
 const conAy = (p, a) => ({ ...p, bal: p.bal + a.t }); // lo que tendrá con la ayuda de su poder
@@ -488,7 +508,7 @@ const efecto = (M, p, z, x, o) => {
       },
       gratis: () => {
         const i = Number(o.libre), w = t.cat[i]; if (!w || !(x.i === undefined ? x.c.includes(w.col) : x.i === i)) no('Elige una de las que dice la carta'); const d = duenoDe(M, t.id, i);
-        if (mapa) { const k = mapa.indexOf(i); if (k < p.pos) { mov(M, null, p, Math.round(aComun(t, t.sal)), 'Salida de ' + t.n); PO.alSalir(M, p, 1); } p.pos = k; p.usa = 1; p.hecho = 1; p.ult = lugar(p, t, k); } if (!d) toma(i); else llega(M, p, t, i);
+        if (mapa) { const k = mapa.indexOf(i); if (k < p.pos) { mov(M, null, p, sueldo(M, p, t), 'Salida de ' + t.n); PO.alSalir(M, p, 1); } p.pos = k; p.usa = 1; p.hecho = 1; p.ult = lugar(p, t, k); } if (!d) toma(i); else llega(M, p, t, i);
       },
       pasos: () => { const k = Number(o.pasos); if (!Number.isInteger(k) || k < (x === 1 ? 0 : 1) || k > x) no('Elige cuántas casillas'); if (k) return anda(M, p, k); const l = M.mz[id.slice(0, id.lastIndexOf('/'))]; if (!l?.length) no('No quedan cartas'); p.carta = l.shift(); salio(M, p); },
       bloque: () => {
@@ -500,7 +520,7 @@ const efecto = (M, p, z, x, o) => {
       aero: () => { const i = mapa ? sigueLibre(M, p, (w, k) => w.k === 'f' && !duenoDe(M, t.id, k)) : -1; if (i < 0) return aviso(M, 'No hay aerolíneas libres', { k: 'carta', de: p.id }); const w = t.cat[mapa[i]]; mov(M, p, null, alcanza(M, p, Math.round(aComun(t, w.price + x))), n); toma(mapa[i]); },
       limpia0: () => { if (p.bal > 0) mov(M, p, null, p.bal, n); for (const w of otros) mov(M, w, p, u(M, p, x), n); },
       alquiler: () => { const w = mias().sort((a, b) => b.price - a.price)[0]; if (w) mov(M, null, p, Math.round(pq(M, w, renta(M, w))), n); },
-      opcion: () => { if (o.si) mov(M, p, null, alcanza(M, p, u(M, p, x)), n); else aviso(M, `${p.n} pierde 3 turnos`, { k: 'turno', de: p.id }); },
+      opcion: () => { if (o.si) mov(M, p, null, alcanza(M, p, u(M, p, x)), n); else pierdeT(M, p, 3); },
       gira: () => pide(p, 'parada'), obra: () => { p.obra += x; }, toma: () => toma(o.libre), pozo: () => { const g = tomaPozo(M, p, 'Carta ¡Bote!'); aviso(M, g ? `${p.n} cobró todo el pozo: {$}` : 'El pozo estaba vacío', { k: 'pago', c: g, de: p.id }); }, mas: () => { p.mas += x; }, compra: () => { p.compra++; }, auto: () => { M.auto = p.id; },
       atajo: () => { if (t.cas && id === 'g10' && typeof t.cas[o.pos] !== 'number') no('Elige una propiedad'); va(M, p, o.pos); },
       canje: () => { M.props = M.props.filter((w) => w !== mio); M.req = M.req.filter((r) => r.prop !== mio.id); M.tratos = M.tratos.filter((r) => !r.doy.concat(r.pido).includes(mio.id)); if (M.sub?.prop === mio.id) M.sub = null; toma(o.libre); },
@@ -514,8 +534,8 @@ const efecto = (M, p, z, x, o) => {
       alza: () => { p.alza++; }, super: () => { if (q.jail) no(`${q.n} ya está en la cárcel`); encierra(M, q, p.id); },
       tren: () => {
         if (p.jail) no('Estás en la cárcel'); if (p.sal) no('Primero cobra tu Salida'); if (!t.cat.length) no('Aquí no hay propiedades'); const hay = t.cat.some((w) => w.k === 'f'), i = t.cas ? sigueLibre(M, p, (w) => !hay || w.k === 'f') : azar(t.cat.map((w, k) => (!hay || w.k === 'f' ? k : -1)).filter((k) => k >= 0)), k = t.cas ? t.cas[i] : i, d = duenoDe(M, t.id, k);
-        if (t.cas) { const paso = i < p.pos; p.pos = i; p.usa = 1; p.hecho = 1; p.ult = lugar(p, t, i); if (paso) { mov(M, null, p, aComun(t, t.sal), 'Salida de ' + t.n); PO.alSalir(M, p, 1); } }
-        if (!d) toma(k); else if (d.o !== p.id && !d.mort) mov(M, jug(M, d.o), p, pq(M, d, renta(M, d, p)), n);
+        if (t.cas) { const paso = i < p.pos; p.pos = i; p.usa = 1; p.hecho = 1; p.ult = lugar(p, t, i); if (paso) { mov(M, null, p, sueldo(M, p, t), 'Salida de ' + t.n); PO.alSalir(M, p, 1); } }
+        if (!d) toma(k); else if (d.o !== p.id && !d.mort) mov(M, jug(M, d.o), p, pq(M, d, renta(M, d)), n);
       },
       allana: () => { if (!t.cas) { p.compra++; return; } const i = sigueLibre(M, p, (w, k) => !duenoDe(M, t.id, k)); if (i < 0) no('Ya no hay propiedades libres'); va(M, p, i); },
       chantaje: () => { if (q) mov(M, q, p, u(M, p, 150), n); else for (const w of otros) mov(M, w, p, u(M, p, 50), n); }, golpe: () => { const g = u(M, p, x); for (const w of otros) if (w.bal >= g || w.ofe.includes('f03')) mov(M, w, p, g, n); else if (!w.jail) encierra(M, w, p.id); },
@@ -569,14 +589,14 @@ const OPS = {
   },
   invertir(M, p, o) {
     const f = FONDOS.find((x) => x[0] === o.f) || no('Ese fondo no existe'), c = alcanza({ ...M }, { ...p, ofe: [] }, o.tab ? aComun(divisa(M, o.tab), num(o.x, 'la cantidad')) : cantidad(M, p, o.x)); if (!(c > 0)) no('Escribe una cantidad');
-    const van = Object.entries(p.inv).reduce((a, [k, q]) => a + (gema(k) ? 0 : q.c), 0); if (van + c > M.inicio) no(`Puedes tener invertidos hasta ${dinero(tab(M, p.tab), M.inicio)}. Te quedan ${dinero(tab(M, p.tab), Math.max(0, M.inicio - van))}`);
-    mov(M, p, null, c, 'Inversión en ' + f[1], { seco: 1, de: o.tab }); const q = (p.inv[f[0]] ??= { v: 0, c: 0 }); q.v += f[4] ? c / M.inv[f[0]].p : c; q.c += c; if (f[4]) presion(M, f[0], Math.min(1, c / M.inicio)); return { folio: M.tx[0].f };
+    const van = p.inv.ahorro?.c || 0; if (!f[4] && van + c > M.inicio) no(`En El cochinito caben ${dinero(tab(M, p.tab), M.inicio)}. Te quedan ${dinero(tab(M, p.tab), Math.max(0, M.inicio - van))}`);
+    mov(M, p, null, c, 'Inversión en ' + f[1], { seco: 1, de: o.tab }); const q = (p.inv[f[0]] ??= { v: 0, c: 0 }); q.v += f[4] ? partesDe(M.inicio, M.inv[f[0]].p, c) : c; q.c += c; if (f[4]) presion(M, f[0], c / M.inicio); return { folio: M.tx[0].f };
   },
   retirar(M, p, o) {
-    const f = FONDOS.find((x) => x[0] === o.f) || no('Ese fondo no existe'), q = p.inv[f[0]] || no('No tienes dinero en ese fondo'), k = [0.25, 0.5, 1].includes(o.k) ? o.k : no('Elige cuánto retirar'); if (f[4] && M.inv[f[0]].p < o.p) no('Cambió el precio. Cierra y vuelve a abrir');
-    const v = Math.floor(vale(M, f[0], q) * k), c = f[4] ? Math.floor((v * (100 - COMISION)) / 100) : v; if (!(c > 0)) no('Es muy poco para retirarlo');
+    const f = FONDOS.find((x) => x[0] === o.f) || no('Ese fondo no existe'), q = p.inv[f[0]] || no('No tienes dinero en ese fondo'), k = [0.25, 0.5, 1].includes(o.k) ? o.k : no('Elige cuánto retirar'); if (f[4]) movido(M, f[0], o.p);
+    const v = Math.floor(vale(M, f[0], q) * k), m = f[4] ? sacas(M.inicio, v) : v, c = f[4] ? Math.floor((m * (100 - COMISION)) / 100) : v; if (!(c > 0)) no('Es muy poco para retirarlo');
     if (k === 1) delete p.inv[f[0]]; else { q.v = f[4] ? q.v * (1 - k) : q.v - v; q.c = Math.round(q.c * (1 - k)); }
-    mov(M, null, p, c, 'Retiro de ' + f[1]); if (f[4]) presion(M, f[0], -Math.min(1, v / M.inicio)); return { folio: M.tx[0].f };
+    mov(M, null, p, c, 'Retiro de ' + f[1]); if (f[4]) presion(M, f[0], -m / M.inicio); return { folio: M.tx[0].f };
   },
   // Quién empieza: dos dados por persona, el total más alto va primero. Los empates se vuelven a tirar solos.
   sorteo(M, p) {
@@ -587,14 +607,14 @@ const OPS = {
   },
   // Gemas: se compran por pieza, con moneda internacional.
   gema(M, p, o) {
-    const g = gema(o.f) || no('Esa gema no existe'); if (!o.vende && (p.inv[g[0]]?.v || 0) + o.n > 1) no('Solo puedes tener una gema de cada color'); const n = Number.isInteger(o.n) && o.n > 0 && o.n < 21 ? o.n : no('Elige cuántas'), q = p.inv[g[0]], x = Math.ceil(M.inv[g[0]].p) * 100 * n;
-    if (o.vende ? M.inv[g[0]].p < o.p : Math.ceil(M.inv[g[0]].p) > Math.ceil(o.p)) no('Cambió el precio. Cierra y vuelve a abrir'); if (o.vende) { if (!q || q.v < n) no('No tienes tantas gemas'); q.c = Math.round((q.c * (q.v - n)) / q.v); q.v -= n; if (!q.v) delete p.inv[g[0]]; mov(M, null, p, Math.floor((Math.floor(M.inv[g[0]].p * 100) * n * (100 - COMISION)) / 100), `Venta de ${n} ${g[1]}`, { a: 'int' }); presion(M, g[0], -1); return { folio: M.tx[0].f }; }
-    const c = alcanza(M, { ...p, ofe: [] }, x); if (x > p.bal) no('No te alcanza'); mov(M, p, null, c, `Compra de ${n} ${g[1]}`, { de: 'int', seco: 1 }); const w = (p.inv[g[0]] ??= { v: 0, c: 0 }); w.v += n; w.c += c; presion(M, g[0], 1); return { folio: M.tx[0].f };
+    const g = gema(o.f) || no('Esa gema no existe'), n = Number.isInteger(o.n) && o.n > 0 && o.n < 100 ? o.n : no('Elige cuántas, de 1 a 99'), q = p.inv[g[0]], P = M.inv[g[0]].p; movido(M, g[0], o.p);
+    if (o.vende) { if (!q || q.v < n) no('No tienes tantas gemas'); const c = dejan(P, g[2], n); q.c = Math.round((q.c * (q.v - n)) / q.v); q.v -= n; if (!q.v) delete p.inv[g[0]]; mov(M, null, p, c, `Venta de ${n} ${g[1]}`, { a: 'int' }); presion(M, g[0], -n); return { folio: M.tx[0].f }; }
+    const x = cuestan(P, g[2], n), c = alcanza(M, { ...p, ofe: [] }, x); if (x > p.bal) no('No te alcanza'); mov(M, p, null, c, `Compra de ${n} ${g[1]}`, { de: 'int', seco: 1 }); const w = (p.inv[g[0]] ??= { v: 0, c: 0 }); w.v += n; w.c += c; presion(M, g[0], n); return { folio: M.tx[0].f };
   },
-  // Un giro cuesta una gema. La mitad de lo que valía engorda el bote.
+  // Un boleto por tiro. La quinta parte engorda el bote.
   loteria(M, p, o) {
-    const g = gema(o.f) || no('Elige con qué gema juegas'), q = p.inv[g[0]] || no('No tienes esa gema'); if (p.lot) no('Ya jugaste. Vuelve a entrarle después de tu próximo tiro');
-    q.c = Math.round((q.c * (q.v - 1)) / q.v); if (!--q.v) delete p.inv[g[0]]; p.lot = 1; M.bote += Math.round(M.inv[g[0]].p * 50); gira(M, p, 'loteria');
+    const c = LOTE * 100; if (p.lot) no('Ya jugaste. Vuelve a entrarle después de tu próximo tiro'); if (p.bal < c) no('No te alcanza para el boleto');
+    mov(M, p, null, c, 'Boleto de Lotería', { de: 'int', seco: 1 }); p.lot = 1; M.bote += c / 5; gira(M, p, 'loteria');
   },
   chasquido(M, p) {
     if (GEMAS.some(([g]) => !p.inv[g]?.v)) no('Te faltan gemas: junta las seis'); for (const [g] of GEMAS) { const q = p.inv[g]; q.c = Math.round((q.c * (q.v - 1)) / q.v); if (!--q.v) delete p.inv[g]; }
@@ -694,7 +714,7 @@ const OPS = {
   },
   salida(M, p, o) {
     const t = tab(M, p.tab), d = M.fija ? sigueRuta(M, t.id) : tab(M, o.tab), r = reglaDe(t), paso = p.sal, torre = r.torre ? Math.max(r.torre[0], Math.min(r.torre[1], num(o.torre || 0, 'lo que marca tu torre'))) : 0;
-    const c = Math.round(aComun(t, torre || r.estrellas?.[p.est] || t.sal)) * (r.exacta && (t.cas ? paso === 2 : o.exacta) ? r.exacta : 1);
+    const c = Math.round(aComun(t, torre || r.estrellas?.[p.est] || t.sal)) * (r.exacta && (t.cas ? paso === 2 : o.exacta) ? r.exacta : 1) * (ultimo(M, p) ? REMONTA : 1), remonta = ultimo(M, p), antes = calor(M);
     if (t.cas && !paso) no('Cobras cuando tu ficha pasa por Salida');
     mov(M, null, p, c, 'Salida de ' + t.n);
     if (r.estrellas && o.sube && p.est < 2) { mov(M, p, null, aComun(t, r.subir), 'Compra de estrellas'); p.est++; aviso(M, `${p.n} subió a ${[1, 3, 5][p.est]} estrellas`, { k: 'compra', de: p.id }); }
@@ -703,7 +723,8 @@ const OPS = {
     for (const [, n, , r] of joyas(M, p)) mov(M, null, p, r * 100, n + ' te paga');
     p.vuelta++; PO.alSalir(M, p, paso); if (!paso || d !== t) p.atras = 0; p.tab = d.id; p.sal = 0;
     if (d !== t) p.pos = paso && t.cas && d.cas ? p.pos % d.cas.length : 0;
-    aviso(M, `${p.n} cobró {$} en Salida${d === t ? '' : ' y se fue a ' + d.n}`, { k: 'pago', c, de: p.id });
+    aviso(M, `${p.n} cobró {$} en Salida${d === t ? '' : ' y se fue a ' + d.n}${remonta ? '. ¡Remontada! Va en último lugar y cobra doble' : ''}`, { k: 'pago', c, de: p.id });
+    if (calor(M) > antes) aviso(M, `¡Suben las rentas! Ahora valen ×${calor(M)}`, { k: 'auge', de: p.id });
     if (paso) cae(M, p);
   },
   // El administrador destraba la mesa: primero suelta a quien dejó algo pendiente y, si no hay, salta a quien le toca.
@@ -764,6 +785,7 @@ const OPS = {
   casa(M, p, o) {
     const q = mia(M, p, o.id), c = Math.round(pq(M, q, q.hc)), g = delColor(M, q), [nc, nh] = reserva(M, q.b), permiso = !q.rs || q.li || grupo(M, q) || p.ofe.includes('f05'), suelto = p.obra || p.ofe.includes('f05');
     if (q.mort) no('Está hipotecada'); if (!c) no('Esta propiedad no lleva construcciones');
+    if (!o.vende && M.sub?.prop && g.concat(q).some((x) => x.id === M.sub.prop)) no('Se está subastando una de ese color');
     if (o.vende) { if (!q.h) no('No tiene construcciones'); const alta = g.reduce((a, x) => (x.h > a.h ? x : a)); if (alta.h > q.h) no(`Vende parejo: primero en ${alta.n}`);
       // Un hotel se cambia por 4 casas. Si el banco no las tiene, se queda con las que haya y te pagan lo demás.
       const de = q.h, r = reglaDe(tab(M, q.b)); q.h = pieza(q) && de === 5 ? Math.max(0, Math.min(4, nc)) : de - 1; const n = de - q.h, gr = Math.min(q.gr || 0, n), x = Math.round(c * devuelta(tab(M, q.b))); if (gr) q.gr -= gr; if (n > gr && !p.ofe.includes('f01')) ingresa(M, q, (n - gr) * (r.arriba ? pq(M, q, Math.ceil(q.hc / 2)) : x), 'Vender construcción en ' + q.n); }
@@ -831,7 +853,7 @@ const OPS = {
     p.held.concat(p.carta || []).forEach((id) => devuelve(M, id));
     for (const [k] of JOYAS) if (M.joya[k]?.o === p.id) delete M.joya[k]; for (const k of Object.keys(M.art)) if (M.art[k].o === p.id) delete M.art[k];
     M.props = M.props.filter((q) => q.s || q.o !== p.id); for (const q of [...M.props]) if (q.s?.[p.id]) { q.s[p.id] = 0; arregla(M, q); } M.req = M.req.filter((r) => r.de !== p.id && r.a !== p.id); M.tratos = M.tratos.filter((r) => r.de !== p.id && r.a !== p.id); if (M.auto === p.id) M.auto = ''; if (M.sub?.de === p.id) M.sub = null;
-    Object.assign(p, { out: 1, held: [], carta: null, corr: [], sup: [], ofe: [], bon: [], rul: [], inv: {}, pend: null, jail: 0, sal: 0, sitio: '', cel: '' }); aviso(M, `${p.n} cayó en bancarrota. Sus propiedades ${jefe ? `son de ${jefe.n}` : 'vuelven al banco'}`, { k: 'crisis', de: p.id }); if (vivos(M).length === 1) { M.fin = Date.now(); aviso(M, 'Terminó la partida'); }
+    Object.assign(p, { out: 1, cayo: M.seq, held: [], carta: null, corr: [], sup: [], ofe: [], bon: [], rul: [], inv: {}, pend: null, jail: 0, sal: 0, sitio: '', cel: '' }); aviso(M, `${p.n} cayó en bancarrota. Sus propiedades ${jefe ? `son de ${jefe.n}` : 'vuelven al banco'}`, { k: 'crisis', de: p.id }); if (vivos(M).length === 1) { M.fin = Date.now(); aviso(M, 'Terminó la partida'); }
   },
   terminar(M, p) { if (M.pl[0] !== p) no('Solo quien creó la mesa puede terminarla'); M.fin = Date.now(); aviso(M, 'Terminó la partida'); },
 
@@ -844,8 +866,8 @@ const OPS = {
     if (p.carta) no('Primero juega tu carta'); if (M.req.some((r) => r.a === p.id && r.auto)) no('Primero paga la renta que debes'); if (debeImp(M, p) && !p.jail) no('Primero paga lo que pide tu casilla'); if (p.bal < 0 && remedio(M, p)) no('Estás en deuda: vende o hipoteca algo antes de tirar');
     abreCola(M, p);
     p.doble = ''; M.ultima = null; M.siete = ''; const blanco = p.blanco;
-    const nuevo = novato(M, p, tab(M, p.tab)), d = [0, 0].map(() => (randomInt(6) + 1) * (p.blanco || nuevo || randomInt(4) ? 1 : -1)), a = d.map(Math.abs), extra = p.mas, z0 = d[0] + d[1] + extra, gira = z0 < 0 && p.voltea, z = gira ? -z0 : z0, par = a[0] === a[1], t = tab(M, p.tab);
-    p.dado = d; p.usa = 1; p.mas = 0; p.blanco = nuevo ? blanco : 0; if (gira) p.voltea = 0; M.tmp.dados = d; const que = (extra ? `con ${extra > 0 ? '+' : '−'}${Math.abs(extra)} extra, ` : '') + (gira ? 'con rumbo fijo, ' : '') + ( z > 0 ? `avanza ${z}` : z < 0 ? `retrocede ${-z}` : 'no se mueve');
+    const d = [0, 0].map(() => (randomInt(6) + 1) * (p.blanco || randomInt(4) ? 1 : -1)), a = d.map(Math.abs), extra = p.mas, z0 = d[0] + d[1] + extra, gira = z0 < 0 && p.voltea, z = gira ? -z0 : z0, par = a[0] === a[1], t = tab(M, p.tab);
+    p.dado = d; p.usa = 1; p.mas = 0; p.blanco = 0; if (gira) p.voltea = 0; M.tmp.dados = d; const que = (extra ? `con ${extra > 0 ? '+' : '−'}${Math.abs(extra)} extra, ` : '') + (gira ? 'con rumbo fijo, ' : '') + ( z > 0 ? `avanza ${z}` : z < 0 ? `retrocede ${-z}` : 'no se mueve');
     if (a.includes(6)) premio(M, p, 'trota', 50, 'Recompensa Trotamundos'); const r = reglaDe(t);
     if (a[0] + a[1] === 7 && con(M, 'f06', p)) M.siete = p.id;
     if (p.jail) {
@@ -918,11 +940,11 @@ const OPS = {
   renombrar(M, p, o) {
     admin(M, p);
     const t = tab(M, o.tab), e = (Number.isInteger(o.i) && t.cat[o.i]) || no('Elige una propiedad'), n = txt(o.n, 40, 'el nombre'), price = num(o.price, 'el precio', 0.01), rent = num(o.rent, 'la renta');
-    retoca(e, n, price, rent); completa(e, o);
+    corrige(M, e, n, price, rent, o);
     const q = duenoDe(M, t.id, o.i); if (q) { q.n = n; q.price = price; q.rs = [...e.rs]; q.hc = e.hc; if (e.g !== undefined) q.g = e.g; }
     aviso(M, `${p.n} actualizó la escritura de ${n}`);
   },
-  repartir(M, p, o) { if (M.pl[0] !== p) no('Solo quien creó la mesa reparte dinero'); const c = cantidad(M, p, o.x); for (const q of vivos(M)) mov(M, null, q, c, 'Reparto del banco'); aviso(M, 'El banco repartió {$} a cada quien', { k: 'pago', c, de: p.id }); },
+  repartir(M, p, o) { if (M.pl[0] !== p) no('Solo quien creó la mesa reparte dinero'); const c = cantidad(M, p, o.x); for (const q of vivos(M)) mov(M, null, q, c, 'Reparto del banco'); M.tmp.mvs = []; aviso(M, 'El banco repartió {$} a cada quien', { k: 'pago', c, de: p.id, todos: 1 }); },
 
   // --- Intercambios y subastas
   trato(M, p, o) {
@@ -953,6 +975,8 @@ const OPS = {
     s.c = c; s.p = p.id; s.fin = Math.max(s.fin, Date.now() + 12000);
   },
   cerrar() {},
+  // El botón de «¡El más rápido!»: cuenta el orden en que llegan al banco.
+  toca(M, p) { const r = M.sorp?.r; if (r?.k !== 'rapido') no('Se acabó el tiempo'); if (!r.van.includes(p.id)) r.van.push(p.id); },
 
   // --- Expansiones
   expansion(M, p, o) {
@@ -987,7 +1011,7 @@ const OPS = {
     const jefe = p.cel && vivos(M).find((x) => x.id === p.cel);
     if (o.q === 'entrega') { if (!jefe) no('Solo en la Súper Cárcel'); if (!p.sup.length) no('No tienes cartas de Súper Cárcel que entregar'); jefe.sup.push(...p.sup); p.sup = []; suelta(p); aviso(M, `${p.n} entregó sus cartas y salió`); return; }
     const t = tab(M, p.tab), f = fianza(t, p, conExp(M, p)); if (!f) no('De aquí no se sale pagando');
-    const costo = alcanza(M, p, aComun(t, f)); pagaFianza(M, p, costo); sale(M, p); aviso(M, `${p.n} pagó {$} y salió de la cárcel`, { k: 'pago', c: costo, de: p.id });
+    const costo = alcanza(M, p, aComun(t, f)); pagaFianza(M, p, costo); sale(M, p); aviso(M, ...(M.tmp.lin.some((x) => x.c === costo && x.b) ? [`${p.n} salió de la cárcel`, { k: 'turno', de: p.id }] : [`${p.n} pagó {$} y salió de la cárcel`, { k: 'pago', c: costo, de: p.id }]));
     return { folio: M.tx[0].f };
   },
   // Usar un artefacto. Al usarlo regresa al centro, menos el martillo.
@@ -1032,7 +1056,13 @@ const anotaTiro = (M, p, t, movio, ub) => {
   for (const q of M.pl) { const b = tab(M, q.tab); if (b.cas || b.mesa || q.jail || q.out) q.ubica = 0; }
 };
 const enOrden = (M) => { const o = M.orden || []; return [...o.map((id) => M.pl.find((q) => q.id === id)).filter(Boolean), ...M.pl.filter((q) => !o.includes(q.id))]; };
-const leToca = (M) => { const l = enOrden(M), i = l.findIndex((q) => q.id === M.tiro?.p); if (i >= 0 && M.tiro.d && !l[i].out && !l[i].jail) return l[i].id; for (let k = 1; k <= l.length; k++) { const q = l[(i + k) % l.length]; if (!q.out) return q.id; } return ''; };
+const leToca = (M) => { const l = enOrden(M), i = l.findIndex((q) => q.id === M.tiro?.p); if (i >= 0 && M.tiro.d && !l[i].out && !l[i].jail) return l[i].id; let mejor = '', menos = Infinity; for (let k = 1; k <= l.length; k++) { const q = l[(i + k) % l.length], z = (q.pierde || 0) * l.length + k; if (!q.out && z < menos) { menos = z; mejor = q.id; } } return mejor; };
+const pierdeT = (M, p, n) => { p.pierde = (p.pierde || 0) + n; aviso(M, n > 1 ? `${p.n} pierde ${n} turnos` : `${p.n} pierde su siguiente turno`, { k: 'turno', de: p.id }); };
+// Ya tiró alguien: se descuentan los turnos que se saltaron para llegar a esa persona.
+const cumple = (M, a, deben) => {
+  const l = enOrden(M), i = l.findIndex((q) => q.id === a?.p), j = l.findIndex((q) => q.id === M.tiro.p); if (j < 0 || (a?.d && i === j)) return;
+  const va = (x) => (((x - i - 1) % l.length) + l.length) % l.length, m = deben[M.tiro.p] || 0; l.forEach((q, x) => { const n = deben[q.id] || 0; if (n) q.pierde = Math.max(0, q.pierde - Math.min(n, m + (x !== j && va(x) < va(j) ? 1 : 0))); });
+};
 const resolviendo = (M) => { const q = M.pl.find((x) => x.id === M.tiro?.p); return q && !M.tiro.libre && !q.out && (q.sal || q.rul.length || q.carta || debeImp(M, q) || M.req.some((r) => r.a === q.id && r.auto)) ? q.id : ''; };
 // Candado de los dados. Quien no tiene el turno no tira, no dice dónde cayó ni toma carta de preso. Las cartas de expansión sí se juegan cuando sea. El administrador puede saltar a quien se fue.
 const candado = (M, p, t, o) => {
@@ -1052,10 +1082,38 @@ const finCaja = (M) => {
 // Una jugada = una pantalla para toda la mesa. Empieza un poco después para que a todos les llegue antes de arrancar.
 const ESPERA = 1300;
 const evento = (M, p) => {
-  const e = M.tmp; delete M.tmp; if (!e.lin.length && !e.cartas.length) return;
-  const d = Math.min(13000, (e.dados ? 3200 : e.rueda ? 5400 : 0) + e.cartas.length * 1800 + 1600 + Math.min(e.lin.length, 5) * 800), t = Date.now() + ESPERA;
-  M.ev = { id: M.seq++, t, d, de: p.id, ...e }; M.hasta = t + d; if (M.sub) M.sub.fin += ESPERA + d;
+  const e = M.tmp; delete M.tmp; delete e.mvs; delete e.lote; if (!e.lin.length && !e.cartas.length) return;
+  const d = Math.min(15000, (e.dados ? 3200 : e.rueda ? 5400 : 0) + e.cartas.length * 1800 + 900 + Math.min(e.lin.reduce((a, x) => a + (x.k === 'evento' ? 2.4 : 1), 0), 5) * 1500), t = Date.now() + ESPERA;
+  M.ev = { id: M.seq++, t, d, de: p.id, ...e }; M.hasta = t + d; if (M.sub) M.sub.fin += ESPERA + d; if (M.sorp?.r?.k === 'rapido') M.sorp.r.fin += ESPERA + d;
 };
+
+
+// Lo que los eventos necesitan de la mesa.
+const paraEventos = (M, t) => ({
+  vivos: enOrden(M).filter((q) => !q.out), toca: leToca(M), ocupado: !!M.sub || M.hasta > t, fortuna: (q) => fortuna(M, q), libres: M.tab.reduce((a, z) => a + z.cat.length, 0) - M.props.length, azar: (n) => randomInt(n), mezcla: revolver,
+  gema: (q) => q.bal > 1.5 * Math.min(...GEMAS.map(([g, , b]) => cuestan(M.inv[g].p, b, 1))), paga: (q, c, por) => { mov(M, null, q, c, por); M.tmp.mvs = []; }, cobra: (q, c) => multa(M, q, c), castiga: (q, c, z) => castiga(M, q, c, z), tiene: (q) => !M.sub && rematables(M, q).length > 0,
+  bolsa: (s) => { for (const [f, , , r] of BOLSA) { const v = s * picoDe(r) * (0.4 + randomInt(50) / 100), a = M.inv[f].p; empuja(M, f, v); motivo(M, f, M.inv[f].p / a - 1, s > 0 ? 'Fiebre en la bolsa' : 'Tronó toda la bolsa'); racha(M.inv[f], azar(s > 0 ? ['sube', 'calma'] : ['baja', 'calma'])); } },
+});
+const multa = (M, p, c) => { const z = Math.min(c, Math.max(0, p.bal)); if (z) mov(M, p, null, z, 'Evento perdido', { real: 1 }); M.tmp.mvs = []; return z; };
+// Castigo al azar: dinero, subasta de una propiedad o subasta de una parte. Las que tienen casas o andan en venta no entran.
+const rematables = (M, p) => M.props.filter((q) => typeof q.i === 'number' && q.price > 0 && !q.v && parte(q, p.id) >= PASO * 2 && !M.req.some((r) => r.prop === q.id));
+const castiga = (M, p, c, forzoso) => {
+  const l = M.sub ? [] : rematables(M, p), todas = l.filter((q) => !q.s && !q.h && !conObra(M, q)), modo = azar([...(forzoso && l.length ? [] : ['lana']), ...(todas.length ? ['prop'] : []), ...(l.length ? ['parte'] : [])]);
+  if (modo === 'lana') return { modo, c: multa(M, p, c) };
+  const q = azar(modo === 'prop' ? todas : l), t = tab(M, q.b), pct = modo === 'prop' ? 100 : PASO * (2 + randomInt(Math.min(4, parte(q, p.id) / PASO - 1))), n = pct < 100 ? `${pct} % de ${q.n}` : q.n;
+  M.sub = remate(M, t, q, { prop: q.id, mort: q.mort || 0, de: p.id, fin: Date.now() + 30000, mul: c, n, ...(pct < 100 ? { pct, price: Math.round((q.price * pct) / 100) } : {}) }); M.tratos = M.tratos.filter((z) => !z.doy.concat(z.pido).includes(q.id));
+  return { modo, n, q: q.id, pct };
+};
+// El reloj de la mesa: mueve la bolsa y suelta los eventos. Si todos cerraron la app, el tiempo no corre. Devuelve 0 nada, 1 solo precios, 2 hay pantalla nueva.
+export const reloj = (M, t = Date.now(), solo = 0) => {
+  sana(M); if (M.fin) return 0; const arranca = !M.rel, B = (M.rel ??= { t, n: 0 }), S = M.sorp, hueco = t - B.t; let r = arranca ? 1 : 0;
+  if (hueco > 60000) { if (S) { S.t += hueco; if (S.r) S.r.fin += hueco; } B.t = t; pulso(M); B.n++; r = S ? 2 : 1; } else for (; t - B.t >= PULSO * 1000; r = 1) { B.t += PULSO * 1000; B.n++; pulso(M); }
+  if (solo) return r; const habia = !!M.sorp, reto = M.sorp?.r; M.tmp = { lin: [], cartas: [], dados: null, rueda: null }; const sale = porReloj(M, paraEventos(M, t), t);
+  if (sale) { M.pl.forEach((q) => cuadra(M, q)); evento(M, { id: leToca(M) }); return 2; } delete M.tmp; return (reto && !M.sorp?.r) || (!habia && M.sorp) ? 2 : r;
+};
+// Lo único que cambia con cada pulso: es lo que baja al celular cada diez segundos.
+const enBolsa = (M) => Object.fromEntries(Object.entries(M.inv).map(([k, q]) => [k, { p: q.p, h: q.h, n: q.n, m: q.m || 'calma' }]));
+export const precios = (M, tok) => { const p = M.pl.find((x) => x.tok === tok) || no('Vuelve a entrar a la mesa'); return { b: M.rel?.n || 0, inv: enBolsa(M), enInv: invertido(M, p), notas: M.notas || [] }; };
 
 export const operar = (M, tok, op, key) => {
   sana(M);
@@ -1072,9 +1130,10 @@ export const operar = (M, tok, op, key) => {
   if (p.rul.length && FRENA.includes(op.t)) no('Primero gira la ruleta');
   if (p.sal && ['volar', 'especial', 'carta', 'jugar', 'poder', 'comprar', 'subasta', 'forzar', 'impuesto', 'corrupta', 'girar', 'tramo'].includes(op.t) && !(op.t === 'subasta' && op.prop) && !(op.t === 'girar' && p.rul.length)) no('Primero cobra tu Salida');
   if (p.jail && p.bal >= 0 && !conExp(M, p) && celda(M, p).b && (NEGOCIO.includes(op.t) || (op.t === 'cierre' && op.ok) || (op.t === 'cobrar' && op.venta))) no(`En ${NOMSITIO[p.sitio]} no puedes comprar, vender ni hipotecar`);
-  candado(M, p, op.t, op); const ub = p.ubica, ult = p.ult, r = OPS[op.t](M, p, op) || {}; if (op.t === 'celda' && op.q === 'carta') M.tiro = { p: p.id, n: (M.tiro?.n || 0) + 1, d: 0 };
-  if (['tirar', 'cai'].includes(op.t) || (['caigo', 'aqui'].includes(op.t) && p.ult !== ult)) mercado(M, p);
-  anotaTiro(M, p, op.t, ['caigo', 'aqui', 'cai'].includes(op.t) && (op.t === 'cai' || p.ult !== ult), ub); if (op.t === 'comprar' || (op.t === 'subasta' && !op.prop)) p.ubica = 0; M.pl.forEach((q) => cuadra(M, q)); victoria(M); finCaja(M); evento(M, p);
+  const tiros = M.tiro?.n || 0, previo = M.tiro && { ...M.tiro }, deben = Object.fromEntries(M.pl.map((q) => [q.id, q.pierde || 0])); candado(M, p, op.t, op); const ub = p.ubica, ult = p.ult, r = OPS[op.t](M, p, op) || {}; if (op.t === 'celda' && op.q === 'carta') M.tiro = { p: p.id, n: (M.tiro?.n || 0) + 1, d: 0 };
+  if (['tirar', 'cai'].includes(op.t) || (['caigo', 'aqui'].includes(op.t) && p.ult !== ult) || (op.t === 'listo' && (M.tiro?.n || 0) !== tiros)) trasTiro(M, p);
+  anotaTiro(M, p, op.t, ['caigo', 'aqui', 'cai'].includes(op.t) && (op.t === 'cai' || p.ult !== ult), ub); if ((M.tiro?.n || 0) !== tiros) cumple(M, previo, deben); if (op.t === 'comprar' || (op.t === 'subasta' && !op.prop)) p.ubica = 0; M.pl.forEach((q) => cuadra(M, q)); victoria(M); finCaja(M);
+  { const t = Date.now(); porJugada(M, paraEventos(M, t), p, op, tiros, t); } evento(M, p);
   p.llave = String(key).slice(0, 60); M.keys.push([p.llave, r]); if (M.keys.length > 200) M.keys.shift();
   return r;
 };
@@ -1087,7 +1146,7 @@ export const foto = (M, tok, id, img) => {
 };
 
 // Si la única caja de la mesa dice que gana quien junte más dinero, las propiedades no cuentan al final.
-const soloDinero = (M) => M.tab.length === 1 && reglaDe(M.tab[0]).gana === 'dinero';
+const soloDinero = (M) => !M.eq && M.tab.length === 1 && reglaDe(M.tab[0]).gana === 'dinero';
 // Lo único que sale hacia cada celular. Los saldos ajenos no se mandan hasta terminar.
 export const ver = (M, tok) => {
   sana(M);
@@ -1097,10 +1156,10 @@ export const ver = (M, tok) => {
   const tiene = p.held.concat(p.carta || []);
   const casa = (x) => M.props.reduce((a, q) => a + Math.floor((valor(M, q) * parte(q, x.id)) / 100), 0);
   return {
-    code: M.code, v: M.v, creador: M.pl[0] === p, manual: M.pl[0] === p ? M.props.filter((q) => !q.rs).map((q) => ({ id: q.id, n: q.n, b: q.b, rent: q.rent, hc: q.hc })) : [], tab: M.tab, yo: { ...yo, imp: debeImp(M, p) ? 1 : 0, rem: p.bal < 0 && remedio(M, p) ? 1 : 0, apu: apurado(M, p) ? 1 : 0 }, props: mias, enProps: casa(p), enInv: invertido(M, p), inv: M.inv, bote: M.bote, joya: Object.fromEntries(Object.entries(M.joya).map(([k, j]) => [k, { o: j.o, p: arrebato(M, k), digno: digno(M, k) ? 1 : 0 }])), sin: M.sin ? 1 : 0, boleto: { c: boleto(M, p).c, a: boleto(M, p).a?.id || '' }, bang: M.bang, term: M.term, art: M.art, ruta: rutaDe(M), fija: M.fija ? 1 : 0, gana: soloDinero(M) ? 1 : 0,
+    code: M.code, v: M.v, creador: M.pl[0] === p, manual: M.pl[0] === p ? M.props.filter((q) => !q.rs).map((q) => ({ id: q.id, n: q.n, b: q.b, rent: q.rent, hc: q.hc })) : [], tab: M.tab, yo: { ...yo, zaga: ultimo(M, p) ? 1 : 0, imp: debeImp(M, p) ? 1 : 0, rem: p.bal < 0 && remedio(M, p) ? 1 : 0, apu: apurado(M, p) ? 1 : 0 }, props: mias, enProps: casa(p), enInv: invertido(M, p), inv: enBolsa(M), bote: M.bote, joya: Object.fromEntries(Object.entries(M.joya).map(([k, j]) => [k, { o: j.o, p: arrebato(M, k), digno: digno(M, k) ? 1 : 0 }])), sin: M.sin ? 1 : 0, calor: calor(M), eq: M.eq ? 1 : 0, sorp: M.sorp ? { ...M.sorp, resta: (M.sorp.r ? M.sorp.r.fin : M.sorp.t) - Date.now() } : null, boleto: { c: boleto(M, p).c, a: boleto(M, p).a?.id || '' }, bang: M.bang, term: M.term, art: M.art, ruta: rutaDe(M), fija: M.fija ? 1 : 0, gana: soloDinero(M) ? 1 : 0,
     // Tus partes en vaquitas y, de cada propiedad, cuánto vale completa y cuánto puedes comprar.
     partes: M.props.filter((q) => q.s?.[p.id]).map((q) => ({ id: q.id, b: q.b, i: q.i, n: q.n, col: q.col, k: q.k, o: q.o, h: q.h, hm: q.hm, mort: q.mort, pct: q.s[p.id], venta: q.v?.[p.id] || 0, v: Math.floor((valor(M, q) * q.s[p.id]) / 100), renta: renta(M, q) })),
-    mercado: M.props.filter((q) => typeof q.i === 'number').map((q) => ({ id: q.id, v: valor(M, q), hay: disponible(q, p) })), vaca: M.vaca || null, tope: M.inicio, reserva: Object.fromEntries(M.tab.map((t) => [t.id, reserva(M, t.id)])), mazo: M.deck.length, fin: M.fin, tiro: M.tiro || null, toca: leToca(M), orden: enOrden(M).filter((q) => !q.out).map((q) => q.id), sorteo: M.orden ? 1 : 0, espera: resolviendo(M),
+    mercado: M.props.filter((q) => typeof q.i === 'number').map((q) => ({ id: q.id, v: valor(M, q), hay: disponible(q, p) })), vaca: M.vaca || null, tope: M.inicio, reserva: Object.fromEntries(M.tab.map((t) => [t.id, reserva(M, t.id)])), mazo: M.deck.length, fin: M.fin, tiro: M.tiro || null, b: M.rel?.n || 0, notas: M.notas || [], toca: leToca(M), orden: enOrden(M).filter((q) => !q.out).map((q) => q.id), sorteo: M.orden ? 1 : 0, espera: resolviendo(M),
     pl: M.pl.map((x) => ({ id: x.id, n: x.n, h: x.h, tab: x.tab, jail: x.jail, out: x.out, pos: x.pos, cel: x.cel ? 1 : 0, tar: x.tar, pow: x.pow })),
     // Quién es dueño de qué es público, como en la mesa; rentas, casas e hipotecas no.
     duenos: M.props.map((q) => ({ id: q.id, b: q.b, i: q.i, n: q.n, col: q.col, o: q.o, s: q.s, v: q.v })),
@@ -1112,6 +1171,6 @@ export const ver = (M, tok) => {
     req: M.req.filter((r) => r.a === p.id || r.de === p.id),
     tx: M.tx.filter((x) => x.a === p.id || x.b === p.id).slice(0, 80).map(({ uso, ...x }) => (x.a === p.id && uso?.length ? { ...x, uso } : x)),
     news: M.news.slice(0, 30),
-    ranking: M.fin ? M.pl.map((x) => ({ id: x.id, bal: x.bal, props: casa(x), inv: invertido(M, x), out: x.out, preso: M.exp.carcel && x.jail ? 1 : 0 })).sort((a, b) => (b.id === M.gano) - (a.id === M.gano) || a.out - b.out || a.preso - b.preso || b.bal + b.inv - a.bal - a.inv + (soloDinero(M) ? 0 : b.props - a.props)) : null,
+    ranking: M.fin ? M.pl.map((x) => ({ id: x.id, bal: x.bal, props: casa(x), inv: invertido(M, x), out: x.out, cayo: x.cayo || 0, preso: !M.eq && M.exp.carcel && x.jail ? 1 : 0, l: M.props.filter((q) => parte(q, x.id)).map((q) => ({ n: q.n, col: q.col, b: q.b, h: q.h || 0, p: parte(q, x.id), v: Math.floor((valor(M, q) * parte(q, x.id)) / 100) })).sort((a, b) => b.v - a.v) })).sort((a, b) => (b.id === M.gano) - (a.id === M.gano) || a.out - b.out || (M.eq ? b.cayo - a.cayo : 0) || a.preso - b.preso || b.bal + b.inv - a.bal - a.inv + (soloDinero(M) ? 0 : b.props - a.props)) : null,
   };
 };

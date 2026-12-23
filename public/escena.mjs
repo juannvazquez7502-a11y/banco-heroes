@@ -40,6 +40,7 @@ const gira = (caja, e, id, ya) => {
   corre(caja.querySelector('.r3t'), [{ transform: 'rotateX(24deg)' }, { transform: 'rotateX(58deg)', offset: 0.15 }, { transform: 'rotateX(52deg)', offset: 0.7 }, { transform: 'rotateX(24deg)' }], 4200, ya, 'ease-in-out');
 };
 
+const peso = (l) => l.reduce((a, x) => a + (x.k === 'evento' ? 2.4 : 1), 0); // los eventos se quedan más tiempo
 const piezas = (c) => (c.h ? `<div class="obra">${c.m === 'Mejora' ? D.rayo : c.h > 4 ? D.hotel : D.casa.repeat(c.h)}</div>` : '');
 export const naipe2 = (c) => `<div class="naipe ev-n" style="--n:${c.c}"><div class="cab"${c.c === '#0a5aa8' ? ' style="color:#fff"' : ''}>${esc(c.m)}</div><div class="cue">${piezas(c)}<b>${esc(c.t)}</b><p>${esc(c.x)}</p></div></div>`;
 export const lista2 = (l) => `<ul class="ev-l">${l.map((x) => `<li class="${esc(x.k)}">${D[{ compra: 'escritura', cobro: 'bolsa', pago: 'billetes', carta: 'suerte', turno: 'dados', subasta: 'martillo', auge: 'auge', crisis: 'crisis' }[x.k]] || ''}<span>${esc(x.m)}</span></li>`).join('')}</ul>`;
@@ -49,7 +50,7 @@ export const escena = (ev, d, fin) => {
   const son = (ms, k, x) => en(ms, () => { if (ya() < ms + 700) d.suena?.(k, x); });
   const T0 = performance.now() + ev.falta, ya = () => performance.now() - T0, relojes = [];
   const en = (ms, f) => relojes.push(setTimeout(f, Math.max(0, ms - ya())));
-  const dados = ev.dados, r = ev.rueda, A = dados ? 3200 : r ? 5400 : 0, bruto = ev.cartas.length * 1800 + 1600 + Math.min(ev.lin.length, 5) * 800, f = Math.min(1, (ev.d - A) / bruto);
+  const dados = ev.dados, r = ev.rueda, A = dados ? 3200 : r ? 5400 : 0, bruto = ev.cartas.length * 1800 + 900 + Math.min(peso(ev.lin), 5) * 1500, f = Math.min(1, (ev.d - A) / bruto);
   d.caja.innerHTML = `<div class="ev-c"><header>${d.icono}<h2 id="evt">${esc(dados ? `${d.quien} tira los dados` : r ? r.k === 'loteria' ? `${d.quien} le entra a la Lotería Mexicana` : `${d.quien} gira la ${RUEDAS[r.k].n.toLowerCase()}` : d.quien)}</h2></header><div class="ev-f" aria-live="polite"></div><div class="ev-b"><i></i></div></div>`;
   const foro = d.caja.querySelector('.ev-f'), barra = d.caja.querySelector('.ev-b i');
   const pon = (h) => { foro.innerHTML = h; }; if (r) pon(rueda3(r.k, r.w, d.etiqueta(r.k)));
@@ -63,10 +64,12 @@ export const escena = (ev, d, fin) => {
   if (r) en(4100, () => { foro.querySelector(`[data-i="${r.i}"]`)?.classList.add('gana'); });
   ev.cartas.forEach((_, i) => son(A + i * 1800 * f, 'carta'));
   ev.cartas.forEach((c, i) => en(A + i * 1800 * f, () => pon(naipe2({ ...c, x: d.texto(c.x) }))));
-  const L = A + ev.cartas.length * 1800 * f, n = Math.max(1, ev.lin.length), paso = (Math.min(n, 5) * 800 * f) / n;
+  const L = A + ev.cartas.length * 1800 * f, n = Math.max(1, ev.lin.length), paso = (Math.min(peso(ev.lin), 5) * 1500 * f) / (peso(ev.lin) || 1), a = (i) => L + peso(ev.lin.slice(0, i)) * paso;
   const carton = r?.k === 'loteria' ? `<div class="carton" style="--g:${RUEDAS.loteria.s[r.i][3]}"><small>${r.i + 1}</small>${LAMINAS[CARTAS_LOT[r.i]]}<b>${esc(RUEDAS.loteria.s[r.i][0].split(':')[0])}</b></div>` : '';
-  if (ev.lin.length) son(L, 'final');
-  if (ev.lin.length) { en(L, () => pon(`${carton}${dados ? `<p class="ev-m">${dados.map(signo).map((x) => `<b>${x}</b>`).join('')}</p>` : ''}${lista2(ev.lin.map((x) => ({ k: x.k, m: d.linea(x) })))}`)); ev.lin.forEach((_, i) => en(L + i * paso, () => { const e = foro.querySelectorAll('.ev-l li')[i]; if (!e) return; e.classList.add('ve'); e.scrollIntoView({ block: 'nearest' }); })); }
+  if (ev.lin.some((x) => x.k !== 'evento')) son(L, 'final');
+  // Una escena a la vez: la siguiente entra cuando la anterior ya se vio.
+  if (ev.lin.length && d.dibuja) ev.lin.forEach((x, i) => en(a(i), () => { if (x.k === 'evento') d.suena?.(x.e.fase === 'reto' ? 'reto' : x.e.fase === 'pierde' || x.e.k === 'desplome' ? 'castigo' : 'evento'); pon(`${i ? '' : carton}${d.dibuja(x, d.linea(x))}`); }));
+  else if (ev.lin.length) { en(L, () => pon(`${carton}${dados ? `<p class="ev-m">${dados.map(signo).map((x) => `<b>${x}</b>`).join('')}</p>` : ''}${lista2(ev.lin.map((x) => ({ k: x.k, m: d.linea(x) })))}`)); ev.lin.forEach((_, i) => en(L + i * paso, () => { const e = foro.querySelectorAll('.ev-l li')[i]; if (!e) return; e.classList.add('ve'); e.scrollIntoView({ block: 'nearest' }); })); }
   en(ev.d, fin); return () => relojes.forEach(clearTimeout);
 };
 // La ruleta en espera: lo único que se puede tocar es Girar.

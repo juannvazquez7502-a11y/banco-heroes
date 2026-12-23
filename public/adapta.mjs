@@ -2,11 +2,12 @@
 import { EDICIONES } from './catalogo.mjs';
 import { catalogo, escala, fianza, nomCas } from './escrituras.mjs';
 import { MAZOS, OBJETOS, FISICO, ARTEFACTOS, cartaDeCaja } from './especiales.mjs';
+import { empareja } from './equilibrio.mjs';
 import { reglaDe, celdaDe, devuelta } from './cajas.mjs';
 
 export const nomEd = (e) => (e.marca === 'Otro' ? '' : e.marca + ' ') + e.n;
 // Un tablero como los de la mesa, pero armado con los datos de fábrica de esa caja.
-export const deCaja = (id) => { const e = EDICIONES.find((x) => x.id === id); if (!e) return null; const ini = e.ini || 1500; return { ed: id, n: nomEd(e), sim: e.sim, ini, sal: e.sal || (ini * 2) / 15, falta: !e.ini, ...catalogo(id, ini) }; };
+export const deCaja = (id) => { const e = EDICIONES.find((x) => x.id === id); if (!e) return null; const ini = e.ini || 1500, t = { ed: id, n: nomEd(e), sim: e.sim, ini, sal: e.sal || (ini * 2) / 15, falta: !e.ini, ...catalogo(id, ini) }; empareja(t); return t; };
 const y = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + (/^h?i(?!e)/i.test(l.at(-1)) ? ' e ' : ' y ') + l.at(-1) : l[0] || '');
 const uno = (l) => [...new Set(l)];
 const COMUN = /^(Salida|Fortuna|Arca Comunal|Impuesto|Impuesto de lujo|Cárcel, de visita|Parada Libre|Ve a la cárcel|Casilla especial)$/;
@@ -23,7 +24,7 @@ export const adapta = (t, f = (x) => `${t.sim}${Math.round(x).toLocaleString('es
   l.push(['moneda', 'Dinero', `${t.falta ? 'No sabemos cuánto reparte esta caja: el administrador lo copia del instructivo. ' : `Lo que esta caja reparte (${f(t.ini)}) vale lo mismo que lo que reparte cualquier otra. `}${t.falta ? '' : r.torre ? `En Salida cobras lo que marca tu torre: ${f(r.torre[0])} como mínimo.` : r.estrellas ? `Salida paga ${y(r.estrellas.map((x) => f(x)))} según tus estrellas. Al cobrar puedes subir pagando ${f(r.subir)}.` : `Cada Salida paga ${f(t.sal)}${r.exacta ? `, y ${f(t.sal * r.exacta)} si caes justo` : ''}.`}`]);
   if (t.mesa) return [...l, ['dados', 'La app solo es el banco', FISICO[t.ed]]];
   l.push(['dados', 'Tablero', t.cas ? `Tiene ${t.cas.length} casillas. La app mueve tu ficha y sabe dónde caíste. Mueve también la de la mesa.` : 'La app no conoce el orden de las casillas. Tira aquí, mueve tu ficha en la mesa y luego dile a la app dónde caíste, o escanea la casilla.']);
-  if (t.cat.length) l.push(['trato', 'Comprar', `${r.fuerza ? 'Si caes en una propiedad libre y te alcanza, la compras. No se pregunta.' : `Solo se compra donde cae tu ficha, completa o en vaquita.${r.sub ? ` Si no la compras, sale a subasta sola desde ${f(r.sub[0])}.` : ' Si no la quieres, sigue libre.'}`}${r.primera === 2 ? ' En la primera vuelta nadie compra ni paga renta, las casillas especiales no hacen nada y los dos dados avanzan.' : r.primera ? ' En la primera vuelta nadie compra: primero cobra una Salida.' : ''}`]);
+  if (t.cat.length) l.push(['trato', 'Comprar', `${r.fuerza ? 'Si caes en una propiedad libre y te alcanza, la compras. No se pregunta.' : `Solo se compra donde cae tu ficha, completa o en vaquita.${r.sub ? ` Si no la compras, sale a subasta sola desde ${f(r.sub[0])}.` : ' Si no la quieres, sigue libre.'}`}${r.primera === 2 ? ' En la primera vuelta nadie compra ni paga renta y las casillas especiales no hacen nada.' : r.primera ? ' En la primera vuelta nadie compra: primero cobra una Salida.' : ''}`]);
   if (!t.cat.length) l.push(['mesa', 'Sin propiedades', 'En esta caja no se compra ni se paga renta: todo es ganar y perder dinero.']);
   else if (tipo('m')) l.push(['hotel', 'Renta', 'La renta es lo que marque la torre del dueño. No hay casas.']);
   else if (tipo('n')) l.push(['hotel', 'Renta por niveles', 'No hay casas. Cada vez que alguien paga renta, esa propiedad sube un nivel y la próxima cuesta más. Son 5 niveles.']);
@@ -40,7 +41,7 @@ export const adapta = (t, f = (x) => `${t.sim}${Math.round(x).toLocaleString('es
   if (r.sitios?.marias && !exp.carcel) l.push(['candado', 'Islas Marías', `Pagas ${f(r.sitios.marias.e)} y pierdes 3 turnos. Ahí no compras, no vendes, no hipotecas y no cobras rentas.`]);
   if (t.cat.length) l.push(['hipoteca', r.hip === 0 ? 'Si te falta dinero' : 'Hipotecas', deuda(t, r, f)]);
   if (t.ed === 't-marvel3') l.push(['rayo', 'Artefactos', `${Object.values(ARTEFACTOS).map((a) => `${a[0]}: ${a[2][0].toLowerCase()}${a[2].slice(1)}`).join(' ')} Los guardas hasta usarlos, pero te los pueden quitar.`]);
-  if (r.gana) l.push(['corona', 'Quién gana', 'Quien junte más dinero. Si es el único juego de la mesa, las tarjetas y los Poderes Recargados no cuentan al final.']);
+  if (r.gana) l.push(['corona', 'Quién gana', t.id && !t.sg ? 'Quien junte más dinero. Si es el único juego de la mesa, las propiedades no cuentan al final.' : 'En la app cuentan tu dinero, tus propiedades y tus inversiones, como en los demás tableros.']);
   if (r.fin) l.push(['reloj', 'Cómo termina la caja', `${{ todo: 'Cuando ya no quedan propiedades libres', quiebra: 'Cuando alguien quiebra', pobre: 'Cuando alguien ya no puede pagar', meta: `Cuando alguien junta ${f(r.meta || 0)}` }[r.fin]}. Si es el único juego de la mesa, la app avisa. El administrador decide si terminan.`]);
   const m = MAZOS[t.ed] || []; l.push(['suerte', 'Cartas', m.length ? `${y(m.map((x) => x.n))}: la app las baraja y hace lo que digan.${m.some((x) => x.ej) ? ' Parte del mazo es de ejemplo. Si prefieres las de tu caja, saca la carta real y usa el botón Banco.' : ''}` : 'Usa las cartas de tu caja. Lo que ganes o pierdas, pásalo con el botón Banco.']);
   if ((OBJETOS[t.ed] || []).some((o) => o[2])) l.push(['bolsa', 'Tarjeta de recompensa', `Escoge una en Inicio, en Cartas: ${y(OBJETOS[t.ed].filter((o) => o[2]).map((o) => o[0]))}.`]);

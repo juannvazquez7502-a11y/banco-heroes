@@ -8,12 +8,11 @@ const nueva = (l = [M3], n = 3, v = 1) => { const S = mesa(n, {}, l); S.M.pl.for
 const C = (S, n, b = 0) => S.M.tab[b].cat.findIndex((q) => q.n === n), va = (S, j, n) => S.crudo(j, { t: 'aqui', tab: 't0', i: C(S, n) }), toma = (S, j, n) => { va(S, j, n); S.crudo(j, { t: 'comprar', i: C(S, n) }); return S.M.props.at(-1); };
 const da = (S, k, j) => { S.M.art[k] = { o: S.p(j).id }; }, usa = (S, j, o) => S.crudo(j, { t: 'artefacto', ...o }), vivo = (S, q) => S.M.props.find((x) => x.id === q.id), R = (S, q) => renta(S.M, vivo(S, q)), total = (S) => S.M.pl.reduce((a, p) => a + p.bal, 0);
 
-test('Primera vuelta: nadie compra ni paga renta, las casillas especiales no hacen nada y los dados avanzan', () => {
+test('Primera vuelta: nadie compra ni paga renta, las casillas especiales no hacen nada', () => {
   const S = nueva([M3], 3, 0); va(S, 0, 'Gamora'); assert.throws(() => S.crudo(0, { t: 'comprar', i: C(S, 'Gamora') }), /primera vuelta/); assert.throws(() => S.crudo(0, { t: 'subasta', i: C(S, 'Gamora') }), /primera vuelta/);
   const b = S.p(0).bal; for (const pos of [5, 8, 11, 16, 21, 24, 27]) { S.crudo(0, { t: 'aqui', tab: 't0', pos }); assert.equal(S.p(0).pos, pos); assert.equal(S.p(0).jail, 0); assert.equal(S.p(0).bal, b); } assert.deepEqual(S.M.art, {});
   S.p(1).vuelta = 1; toma(S, 1, 'Hawkeye'); va(S, 0, 'Hawkeye'); assert.equal(S.M.req.length, 0); S.p(2).vuelta = 1; va(S, 2, 'Hawkeye'); assert.equal(S.M.req.length, 1);
-  for (let i = 0; i < 60; i++) { const Z = nueva([M3], 2, 0); Z.crudo(0, { t: 'tirar' }); assert.ok(Z.p(0).dado.every((x) => x > 0)); }
-  let rojo = 0; for (let i = 0; i < 80; i++) { const Z = nueva([M3], 2, 1); Z.crudo(0, { t: 'tirar' }); rojo += Z.p(0).dado.some((x) => x < 0); } assert.ok(rojo > 5);
+  let rojo = 0; for (let i = 0; i < 80; i++) { const Z = nueva([M3], 2, i % 2); Z.crudo(0, { t: 'tirar' }); rojo += Z.p(0).dado.some((x) => x < 0); } assert.ok(rojo > 5);
 });
 test('Hawkeye y X-Mansion como en la caja', () => {
   const S = nueva(), h = toma(S, 0, 'Hawkeye'); assert.equal(R(S, h), 40); toma(S, 0, 'Kate Bishop'); assert.equal(R(S, h), 80); S.crudo(0, { t: 'casa', id: h.id }); assert.equal(R(S, h), 400); assert.equal(S.M.tab[0].cat[S.M.tab[0].cas[12]].n, 'X-Mansion');

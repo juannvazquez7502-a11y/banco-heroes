@@ -25,6 +25,11 @@ const S = {
   bueno() { [784, 988, 1175, 1568].forEach((f, i) => nota(f, i * 0.09, 0.26, 'triangle', 0.45)); nota(2349, 0.4, 0.5, 'sine', 0.2); },
   malo() { [466, 440, 415].forEach((f, i) => nota(f, i * 0.23, 0.22, 'sawtooth', 0.17)); nota(392, 0.69, 0.75, 'sawtooth', 0.17, 330); },
   bote() { [523, 659, 784, 1047, 1319, 1568, 2093].forEach((f, i) => nota(f, i * 0.085, 0.4, 'triangle', 0.4)); for (let i = 0; i < 14; i++) nota(2093 + (i % 5) * 262, 0.65 + i * 0.065, 0.16, 'sine', 0.16); },
+  // Redoble, fanfarria y aplausos para el podio.
+  gana() { for (let i = 0; i < 44; i++) golpe(i * 0.055, 0.05, 420, 0.25 + i * 0.012); [[523, 2.5], [523, 2.66], [523, 2.82], [698, 2.98], [880, 3.3], [784, 3.5], [1047, 3.72]].forEach(([f, t], i) => { nota(f, t, i > 5 ? 1.3 : 0.24, 'triangle', 0.5); nota(f / 2, t, i > 5 ? 1.3 : 0.24, 'sawtooth', 0.1); }); [1319, 1568, 2093].forEach((f) => nota(f, 3.72, 1.3, 'sine', 0.2)); for (let i = 0; i < 70; i++) golpe(3.8 + Math.random() * 2.6, 0.03, 1500 + Math.random() * 1800, 0.22); },
+  reto() { [0, 0.18, 0.36].forEach((t) => { nota(660, t, 0.12, 'square', 0.12); golpe(t, 0.05, 900, 0.5); }); nota(990, 0.56, 0.4, 'square', 0.14); },
+  castigo() { [392, 370, 349, 262].forEach((f, i) => nota(f, i * 0.2, i > 2 ? 0.9 : 0.2, 'triangle', 0.42, i > 2 ? 175 : f)); golpe(0.6, 0.25, 180, 0.9); },
+  evento() { for (let i = 0; i < 16; i++) nota(784 * 2 ** ([0, 4, 7, 12, 16, 19, 24, 28][i % 8] / 12), i * 0.05, 0.22, 'triangle', 0.3); [1568, 1976, 2349].forEach((f) => nota(f, 0.85, 0.9, 'sine', 0.24)); },
   carta() { golpe(0, 0.13, 2600, 0.4); golpe(0.13, 0.05, 900, 0.5); },
   dados() { [0, 0.1, 0.19, 0.33, 0.46, 0.64, 0.86, 1.12, 1.3].forEach((t, i) => golpe(t, 0.05, 1300 + (i % 3) * 500, 0.8 - i * 0.05)); },
   // Los clics se van separando igual que la ruleta va frenando.

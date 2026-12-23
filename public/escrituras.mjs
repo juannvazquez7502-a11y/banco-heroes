@@ -77,7 +77,7 @@ export const billetes = (t, x) => {
 // Lo adaptado para el celular: las ruletas de cárcel y tienda, los porcentajes y las cartas que se activan solas.
 export const EXPANSIONES = [
   ['parada', 'Parada Libre: El Gran Premio', 'Impuestos, multas, fianzas y cartas llenan el pozo. Hay ruleta, cartas de premio y un auto que no paga renta.'],
-  ['carcel', 'Ve a la Cárcel', 'Ruletas de escape y de robo, cartas de corrupción y Súper Cárcel. Quien termine preso no gana.'],
+  ['carcel', 'Ve a la Cárcel', 'Ruletas de escape y de robo, cartas de corrupción y Súper Cárcel.'],
   ['venta', 'Todo a la Venta', 'Se compran Salida, impuestos y esquinas. La ruleta de la tienda te vende cartas sin preguntar.'],
 ];
 // Peso de cada rareza. Entre más buena la carta, menos sale.
@@ -90,7 +90,7 @@ export const RUEDAS = {
   robo: { n: 'Ruleta de robo', s: [['Policía', 'x', 0, NE, 36], ['Robas 50', 'm', 50, NA, 30], ['Robas 100', 'm', 100, VE, 20], ['Robas 200', 'm', 200, AZ, 10, 1], ['Robas 500', 'm', 500, AM, 4, 1]] },
   venta: { n: 'Ruleta de la tienda', s: [['Compra común', 'o', 8, VE, 34], ['Tienda cerrada', 'n', 0, NE, 18], ['Compra rara', 'o', 4, AZ, 17, 1], ['Pierdes una', 'q', 0, RO, 15], ['Quitas una', 't', 0, NA, 8, 1], ['Compra épica', 'o', 2, MO, 6, 1], ['Legendaria', 'o', 1, AM, 2, 1]] },
   // Aquí los montos van en moneda internacional.
-  loteria: { n: 'Lotería Mexicana', s: [['La Muerte: nada', 'n', 0, NE, 38], ['El Gallo: 100', 'm', 100, VE, 20], ['El Borracho: pones 100', 'b', 100, RO, 16], ['La Luna: casa gratis', 'h', 0, AZ, 11, 1], ['El Catrín: 500', 'm', 500, NA, 7, 1], ['La Sirena: propiedad gratis', 'g', 0, '#0f8f8a', 4, 1], ['El Mundo: 1000', 'm', 1000, MO, 3, 1], ['La Corona: el bote', 'c', 0, AM, 1]] },
+  loteria: { n: 'Lotería Mexicana', s: [['La Muerte: nada', 'n', 0, NE, 45], ['El Gallo: 100', 'm', 100, VE, 20], ['El Borracho: pones 100', 'b', 100, RO, 16], ['La Luna: casa gratis', 'h', 0, AZ, 9], ['El Catrín: 500', 'm', 500, NA, 5], ['La Sirena: propiedad gratis', 'g', 0, '#0f8f8a', 2], ['El Mundo: 1000', 'm', 1000, MO, 2], ['La Corona: el bote', 'c', 0, AM, 1]] },
 };
 // Cartas: [id, título, texto, qué pide, rareza, efecto, monto]. Pide: rival, mia, suya, libre (sin dueño), casilla, renta, auto (se activa sola).
 export const BONO = [
