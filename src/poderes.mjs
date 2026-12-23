@@ -65,7 +65,7 @@ export const motorPoderes = ({ no, mov, anda, u, tab, vivos, rival, aviso, valor
     }
     if (p.h === 'marvel') {
       const d = o.tab ? tab(M, o.tab) : t; if (d !== t && p.jail) no('Estás en la cárcel'); if (d !== t && !p.vuelta) no('Para volar primero cobra Salida una vez'); // si no, se queda sola con un tablero vacío
-      if (d !== t) Object.assign(p, { tab: d.id, pos: 0, sal: 0, atras: 0, hecho: 1 });
+      if (d !== t) Object.assign(p, { tab: d.id, pos: 0, sal: 0, atras: 0, hecho: 1, ubica: 0 });
       return gasta(M, p, da(M, p, h.v[d === t ? 0 : 1]), d === t ? '' : ` y voló a ${d.n}`); // el extra es el del tablero a donde llega
     }
     const preso = p.jail; gasta(M, p, BOTON[p.h](M, p, h.v), preso && !p.jail ? ' y salió de la cárcel' : '');

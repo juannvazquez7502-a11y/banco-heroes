@@ -91,14 +91,14 @@ export const MAZOS = {
 // Cajas que se juegan con cartas de la caja: ahí el banco no sabe si traes la de salir gratis.
 export const cartaDeCaja = (t) => !!t.mesa || (!MAZOS[t.ed] && !['m-super', 't-marvel', 't-marvel3'].includes(t.ed));
 
-// Artefactos del Turista Marvel holográfico, según su número en el dado: [nombre, icono, qué hace].
+// Artefactos del Turista Marvel holográfico, según su número en el dado: [nombre, icono, qué hace, cuándo se usa].
 export const ARTEFACTOS = {
-  1: ['Portal', 'salida', 'Te saca al instante de la Zona Negativa.'],
-  2: ['Lanza telaraña', 'telarana', 'Le robas a un jugador su billete más grande.'],
-  3: ['Propulsor', 'guante', 'Si pierdes contra un villano, suma 2 puntos a tu tiro.'],
-  4: ['Nave', 'globo', 'Tiras un dado y cobras 200 por cada punto. Luego sigues desde Inicio.'],
-  5: ['Mjölnir', 'martillo', 'Un héroe tuyo tiene Poder Recargado gratis mientras nadie te quite el martillo.'],
-  6: ['Escudo', 'escudo', 'No pagas una renta.'],
+  1: ['Portal', 'salida', 'Te saca al instante de la Zona Negativa.', 'Guárdalo. Si caes en la Zona Negativa, ahí mismo te sale el botón.'],
+  2: ['Lanza telaraña', 'telarana', 'Le robas a un jugador su billete más grande.', 'Úsala cuando quieras. Conviene cuando un rival trae mucho dinero.'],
+  3: ['Propulsor', 'guante', 'Si pierdes contra un villano, suma 2 puntos a tu tiro.', 'Úsalo cuando pierdas una pelea por 2 puntos o menos.'],
+  4: ['Nave', 'globo', 'Tiras un dado y cobras 200 por cada punto. Luego sigues desde Inicio.', 'Úsala cuando quieras, con tu ficha en el tablero de Marvel.'],
+  5: ['Mjölnir', 'martillo', 'Un héroe tuyo tiene Poder Recargado gratis mientras nadie te quite el martillo.', 'Dáselo a un héroe tuyo del tablero de Marvel para cobrar más renta.'],
+  6: ['Escudo', 'escudo', 'No pagas una renta.', 'Guárdalo. Cuando te cobren renta, ahí mismo te sale el botón.'],
 };
 export const FISICO = {
   'm-tramposos': 'Las trampas, los dados, las cartas y las esposas se usan en la mesa. Si la app cobrara la renta sola o avisara qué carta salió, nadie podría hacer trampa. Aquí solo compras, pagas y cobras: tú escribes cuánto, y el rival decide si te cree.',

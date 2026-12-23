@@ -43,7 +43,7 @@ export const adapta = (t, f = (x) => `${t.sim}${Math.round(x).toLocaleString('es
   if (r.gana) l.push(['corona', 'Quién gana', 'Quien junte más dinero. Si es el único juego de la mesa, las tarjetas y los Poderes Recargados no cuentan al final.']);
   if (r.fin) l.push(['reloj', 'Cómo termina la caja', `${{ todo: 'Cuando ya no quedan propiedades libres', quiebra: 'Cuando alguien quiebra', pobre: 'Cuando alguien ya no puede pagar', meta: `Cuando alguien junta ${f(r.meta || 0)}` }[r.fin]}. Si es el único juego de la mesa, la app avisa. El administrador decide si terminan.`]);
   const m = MAZOS[t.ed] || []; l.push(['suerte', 'Cartas', m.length ? `${y(m.map((x) => x.n))}: la app las baraja y hace lo que digan.${m.some((x) => x.ej) ? ' Parte del mazo es de ejemplo. Si prefieres las de tu caja, saca la carta real y usa el botón Banco.' : ''}` : 'Usa las cartas de tu caja. Lo que ganes o pierdas, pásalo con el botón Banco.']);
-  if ((OBJETOS[t.ed] || []).some((o) => o[2])) l.push(['bolsa', 'Tarjeta de recompensa', `Escoge una en Tus cartas: ${y(OBJETOS[t.ed].filter((o) => o[2]).map((o) => o[0]))}.`]);
+  if ((OBJETOS[t.ed] || []).some((o) => o[2])) l.push(['bolsa', 'Tarjeta de recompensa', `Escoge una en Inicio, en Cartas: ${y(OBJETOS[t.ed].filter((o) => o[2]).map((o) => o[0]))}.`]);
   if (FISICO[t.ed]) l.push(['mesa', 'Se juega en la mesa', FISICO[t.ed]]);
   if (t.est) l.push(['escritura', 'Compara tus tarjetas', t.est > 1 ? 'De esta caja faltan datos: parte de los nombres o precios es de ejemplo. El administrador los corrige una sola vez.' : 'Algunos datos vienen de una sola fuente. Si tu tarjeta dice otra cosa, el administrador la corrige.']);
   return l.filter((x) => x[2]);
