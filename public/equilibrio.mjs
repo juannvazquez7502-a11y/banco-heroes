@@ -1,11 +1,11 @@
 // Equilibrio de la app: no se amarra a lo que dice cada caja. Lo leen el banco y la pantalla.
-export const ARRANQUE = [1500, 1500, 1700, 1900]; // con 1, 2, 3 y 4 tableros o más, en la escala de 1,500. Se reparte entre las tarjetas
-export const EXTRA_CASAS = 200, TIENDA = 1.2; // si hay varios tableros, se suma esto por cada uno donde se ponen casas, porque construir cuesta. Con Todo a la Venta se empieza con 20 % más
+export const ARRANQUE = [1800, 1800, 2200, 2400]; // con 1, 2, 3 y 4 tableros o más, en la escala de 1,500. Se reparte entre las tarjetas
+export const EXTRA_CASAS = 200, TIENDA = 1.2; // se suma esto por cada uno donde se ponen casas, porque construir cuesta. Con Todo a la Venta se empieza con 20 % más
 const conCasas = (t) => !!t.cat?.some((q) => q.hc > 0 && (q.hm ?? 5) > 1);
-export const arranque = (l, tienda) => Math.round(((ARRANQUE[Math.min(l.length, 4) - 1] + (l.length > 1 ? EXTRA_CASAS * Math.min(4, l.filter(conCasas).length) : 0)) * (tienda ? TIENDA : 1)) / 10) * 10;
+export const arranque = (l, tienda) => Math.round(((ARRANQUE[Math.min(l.length, 4) - 1] + EXTRA_CASAS * Math.min(4, l.filter(conCasas).length)) * (tienda ? TIENDA : 1)) / l.length / 50) * 50 * l.length;
 // Rentas muy altas: desde 20 % del dinero inicial crecen más despacio y nunca llegan a 50 %. Así una visita no te saca del juego, y cada casa siempre suma.
 export const SUAVE = 20, RENTA_MAX = 50, escala = (t) => (t.ini < 200 ? 0.5 : 10 ** Math.max(0, Math.round(Math.log10(t.ini / 1500))));
-export const suaviza = (x, inicio, t) => { const uno = (inicio * t.ini) / 1500 / 1e4, h = SUAVE * uno, w = (RENTA_MAX - SUAVE) * uno, u = t.ini < 200 ? 10 : 1 / escala(t); return x <= h ? x : Math.floor((h + (w * (x - h)) / (x - h + w)) * u) / u; }; // inicio va en centavos; x y el resultado, en billetes de esa caja
+export const suaviza = (x, inicio, t) => { const uno = (inicio * t.ini * (t.pod || 1)) / 1500 / 1e4, h = SUAVE * uno, w = (RENTA_MAX - SUAVE) * uno, u = t.ini < 200 ? 10 : 1 / escala(t); return x <= h ? x : Math.floor((h + (w * (x - h)) / (x - h + w)) * u) / u; }; // inicio va en centavos; x y el resultado, en billetes de esa caja
 export const CON_PARTE = 2; // casas que puedes poner donde mandas, si de las demás del color solo tienes una parte
 export const COLCHON = 10; // % del dinero inicial: a un socio no se le cobra una obra si quedaría con menos
 export const RINDE = 0.7; // lo que debe rendir en promedio una propiedad por visita, contra su precio
@@ -22,7 +22,16 @@ export const empareja = (t) => {
   const w = (i, q) => 1 + (f - 1) * ('fn'.includes(q.k) ? 1 : [1, 0.5, 0.25, 0.1][i] ?? 0);
   for (const q of t.cat) if ('cdfn'.includes(q.k) && q.rs?.[0] > 0) { const n = q.rs.length; q.rs = q.rs.map((r, i) => lindo(r * w(i, q), u)); if (q.g) q.g = lindo(q.g * f, u); for (let i = 1; i < n; i++) q.rs[i] = Math.max(q.rs[i], q.rs[i - 1]); if (n > 2 && 'cd'.includes(q.k)) for (let i = 1; i < n; i++) q.rs[i] = Math.max(q.rs[i], lindo(Math.max(q.g ?? 0, q.rs[0] * 2) * (1 + i * 0.25), u));
     // Cada casa que pagas sube la renta: si varias quedaron iguales, se reparten entre la de abajo y la de arriba.
-    if (n > 2 && 'cd'.includes(q.k)) for (let i = n - 2; i > 0; i--) if (q.rs[i] >= q.rs[i + 1]) { let j = i - 1; while (j > 0 && q.rs[j] >= q.rs[i + 1]) j--; q.rs[i] = lindo(q.rs[j] + ((q.rs[i + 1] - q.rs[j]) * (i - j)) / (i + 1 - j), u); } }
+    if (n > 2 && 'cd'.includes(q.k)) for (let i = n - 2; i > 0; i--) if (q.rs[i] >= q.rs[i + 1]) { let j = i - 1; while (j > 0 && q.rs[j] >= q.rs[i + 1]) j--; q.rs[i] = lindo(q.rs[j] + ((q.rs[i + 1] - q.rs[j]) * (i - j)) / (i + 1 - j), u); }
+    if (n > 2 && 'cd'.includes(q.k)) for (let i = 1; i < n; i++) if (q.rs[i - 1] > 200 * u) q.rs[i] = Math.max(q.rs[i], Math.ceil((q.rs[i - 1] * 1.035) / (5 * u)) * 5 * u); }
+};
+// Cuánto compra el dinero de cada caja: lo que cuesta en promedio una propiedad de su tablero contra la de referencia (204 en la escala de 1,500).
+// Si casi es igual, se queda en 1. También ajusta la Salida, para que dar una vuelta rinda parecido en todos.
+export const REFERENCIA = 204;
+export const mide = (t) => {
+  const l = (t.cat || []).filter((q) => q.price > 0 && 'cdfn'.includes(q.k)); if (l.length < 8 || t.mesa || t.ed === 'otra') return;
+  const x = ((l.reduce((a, q) => a + q.price, 0) / l.length) * 1500) / t.ini / REFERENCIA, k = Math.round(Math.max(0.5, Math.min(2, x)) * 10) / 10; if (Math.abs(k - 1) < 0.08) return;
+  t.pod = k; t.sm = 1; t.sal = lindo((t.ini * 2 * k) / 15, t.ini < 200 ? 1 : escala(t));
 };
 // Cada tarjeta de la mesa tiene su propio símbolo.
 export const SIMBOLOS = ['⚡', 'M', '$', '●', '▲', '■', '✦', '⬢', '✚'];

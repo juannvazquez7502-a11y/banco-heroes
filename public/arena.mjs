@@ -13,14 +13,14 @@ export const arena = (h) => {
   const ya = (r) => (r.ya || 0) + Date.now() - h.V().t0, cara = (id) => h.icono(h.J(id).h), n1 = (id) => (id === h.V().yo.id ? 'Tú' : h.esc(h.J(id).n));
   const caja = (e, k) => { const id = `${e.dataset.reto}/${k}`; if (cual === id && foro && $('.foro5', e)) return null; cierra(); cual = id; pone(e, 'caras', `<div class="foro5" data-k="${k}"></div>`); return $('.foro5', e); };
   const cada = (ms, f) => { clearInterval(mira); f(); mira = setInterval(() => { if (!$('#dlg[open] .juego4')) return cierra(); f(); }, ms); };
-  const yo = () => h.V().yo.id, base = () => ({ inicio: h.V().tope }), pone1 = () => h.pcI(FICHAS[0]), pobre = () => h.V().yo.bal < pone1();
+  const yo = () => h.V().yo.id, base = () => ({ inicio: h.V().tope }), pone1 = () => h.pcI(FICHAS[0], h.con()), pobre = () => h.V().yo.bal < pone1();
   // Lo que de verdad llega: si la casa puso la apuesta, esa parte no es tuya.
-  const gana = (b, m) => h.plata(Math.max(0, Math.round(b.c * m) - (b.casa ? b.c : 0)));
+  const gana = (b, m, r) => { const riv = r?.fase === 2 && b.mo && r.ap[yo() === r.tira ? r.para : r.tira]; if (!b.d) return h.plata(Math.max(0, Math.round(b.c * m) - (b.casa ? b.c : 0))); if (!riv?.d) return h.billes(b.d, b.casa ? m - 1 : m); const d = b.casa ? {} : { ...b.d }; for (const [k, n] of Object.entries(riv.d)) d[k] = (d[k] || 0) + n; return h.billes(d); };
   // Cuánto se apuesta: cuatro botones o la cantidad que quieras.
-  const fichas = () => (pobre() ? `<b class="dale4">La casa pone tu apuesta: ${h.plata(pone1())}</b>` : sel.otra ? `<div class="otr4"><input id="jux" inputmode="decimal" autocomplete="off" placeholder="Cantidad" aria-label="Cuánto apuestas"><button data-a="juOtra" data-v="0" aria-label="Volver">✕</button><small id="juz" aria-live="polite"></small></div>` : `<div class="dar4 fic5">${FICHAS.map((m) => `<button data-a="juM" data-v="${m}" aria-pressed="${sel.m === m}"${h.pcI(m) > h.V().yo.bal ? ' disabled' : ''}>${h.plata(h.pcI(m))}</button>`).join('')}<button data-a="juOtra" data-v="1">Otra cantidad</button></div>`);
+  const fichas = () => (pobre() ? `<b class="dale4">La casa pone tu apuesta: ${h.plata(pone1())}</b>` : h.monq() + (sel.otra ? `<div class="otr4"><input id="jux" inputmode="decimal" autocomplete="off" placeholder="Cantidad" aria-label="Cuánto apuestas"><button data-a="juOtra" data-v="0" aria-label="Volver">✕</button><small id="juz" aria-live="polite"></small></div>` : `<div class="dar4 fic5">${FICHAS.map((m) => `<button data-a="juM" data-v="${m}" aria-pressed="${sel.m === m}"${h.pcI(m) > h.V().yo.bal ? ' disabled' : ''}>${h.platk(h.pcI(m))}</button>`).join('')}<button data-a="juOtra" data-v="1">Otra cantidad</button></div>`));
   const cuanto = () => (pobre() ? pone1() : sel.otra ? 0 : h.pcI(sel.m)), boton = (listoYa) => `<button data-a="juVa" class="go5"${listoYa ? '' : ' disabled'}>${pobre() ? '¡Va!' : 'Apostar'}</button>`;
   const van = (r, i) => `<span class="van5">${Object.entries(r.ap).filter(([id, b]) => b.v === i && h.J(id)).map(([id]) => cara(id)).join('')}</span>`;
-  const espera = (r, t) => `<strong class="res4">Ya apostaste ${h.plata(r.ap[yo()].c)}</strong><small class="esp4">${t ? `${t}. ` : ''}${r.faltan.length ? 'Esperando a los demás' : '¡Ahí va!'}</small>`;
+  const espera = (r, t) => `<strong class="res4">Ya apostaste ${r.ap[yo()].d ? h.billes(r.ap[yo()].d) : h.plata(r.ap[yo()].c)}</strong><small class="esp4">${t ? `${t}. ` : ''}${r.faltan.length ? 'Esperando a los demás' : '¡Ahí va!'}</small>`;
   const campo = () => { const z = $('#jux'); if (z && !z.oninput) { const ve = () => { const e = $('#juz'), c = h.vista('jux'); if (e) e.textContent = c ? `Apuestas ${c}` : 'Escribe la cantidad completa'; }; z.value = sel.x || ''; z.oninput = () => { sel.x = z.value; ve(); }; ve(); z.onkeydown = (q) => { if (q.key === 'Enter') { q.preventDefault(); h.A().juVa(); } }; if (!sel.x) z.focus({ preventScroll: true }); } };
 
   const versus = (r, e) => {
@@ -28,7 +28,7 @@ export const arena = (h) => {
     if (r.fase === 2) {
       const c = caja(e, 'pelea'); if (c) foro = (G ? pelea : lucha)(c, { a: r.pe[0], b: r.pe[1], gana: r.gan, ms: DURA[r.k], ya: Math.max(0, ya(r)), sem: r.sem, suena: h.suena, quieto: quieto() });
       pone(e, 'meta', `<div class="mar5"><span${mio?.v === 0 ? ' class="mio"' : ''}><b>${nm(0)}</b><small>x${r.mo[0]}</small></span><i>VS</i><span${mio?.v === 1 ? ' class="mio"' : ''}><b>${nm(1)}</b><small>x${r.mo[1]}</small></span></div>`);
-      return pone(e, 'dado', mio ? `<strong class="res4">Le vas a ${nm(mio.v)}</strong><small class="esp4">Si gana, te dan ${gana(mio, mio.mo || r.mo[mio.v])}</small>` : '<strong class="res4">¡A ver quién gana!</strong>');
+      return pone(e, 'dado', mio ? `<strong class="res4">Le vas a ${nm(mio.v)}</strong><small class="esp4">Si gana, te dan ${gana(mio, mio.mo || r.mo[mio.v], r)}</small>` : '<strong class="res4">¡A ver quién gana!</strong>');
     }
     const mo = momios(base(), r); if (cual !== 'escoge' + r.id) { cierra(); cual = 'escoge' + r.id; }
     pone(e, 'meta', '<em class="num3">¿A quién le vas?</em>');
@@ -51,7 +51,7 @@ export const arena = (h) => {
   const tiro = (r, e) => {
     const y = yo(), mio = r.ap[y], soy = r.tira === y ? 0 : r.para === y ? 1 : -1, mo = r.mo || momios(base(), r);
     pone(e, 'meta', `<div class="mar5"><span class="${soy ? '' : 'mio'}">${cara(r.tira)}<b>Tira ${n1(r.tira)}</b><small>Gol x${soy ? mo[0] : DUELO[0]}</small></span><i>VS</i><span class="${soy === 1 ? 'mio' : ''}">${cara(r.para)}<b>Para ${n1(r.para)}</b><small>La para x${soy === 1 ? DUELO[1] : mo[1]}</small></span></div>`);
-    if (r.fase === 2) { const c = caja(e, 'penal'); if (c) foro = penal(c, { tira: r.lt, para: r.lp, ms: DURA.penales, ya: Math.max(0, ya(r)), sem: r.sem, suena: h.suena, quieto: quieto(), fichaTira: cara(r.tira), fichaPara: cara(r.para) }); return pone(e, 'dado', mio ? `<strong class="res4">${mio.v ? 'Dices que la para' : 'Dices que es gol'}</strong><small class="esp4">Si pasa, te dan ${gana(mio, mio.mo || r.mo[mio.v])}</small>` : '<strong class="res4">¡A ver qué pasa!</strong>'); }
+    if (r.fase === 2) { const c = caja(e, 'penal'); if (c) foro = penal(c, { tira: r.lt, para: r.lp, ms: DURA.penales, ya: Math.max(0, ya(r)), sem: r.sem, suena: h.suena, quieto: quieto(), fichaTira: cara(r.tira), fichaPara: cara(r.para) }); return pone(e, 'dado', mio ? `<strong class="res4">${mio.v ? 'Dices que la para' : 'Dices que es gol'}</strong><small class="esp4">Si pasa, te dan ${gana(mio, mio.mo || r.mo[mio.v], r)}</small>` : '<strong class="res4">¡A ver qué pasa!</strong>'); }
     if (cual !== 'escoge' + r.id) { cierra(); cual = 'escoge' + r.id; } pone(e, 'caras', `<div class="foro5">${una(r.id + '/p', porteria)}</div>`);
     if (mio) return pone(e, 'dado', espera(r, soy === 0 ? `Tiras a: ${LADOS[mio.l].toLowerCase()}` : soy === 1 ? `Te avientas a: ${LADOS[mio.l].toLowerCase()}` : mio.v ? 'Dices que la para' : 'Dices que es gol'));
     pone(e, 'dado', `<div class="trat4"><b class="dale4">${soy === 0 ? '¿A dónde tiras? Nadie lo ve' : soy === 1 ? '¿A dónde te avientas? Nadie lo ve' : '¿Qué va a pasar?'}</b><div class="esq5 n${soy < 0 ? 2 : 3}">${soy < 0 ? [['Es gol', 0], ['La para', 1]].map(([t, i]) => `<button data-a="juV" data-v="${i}" aria-pressed="${sel.v === i}">${t}<small data-mo="${i}"></small></button>`).join('') : LADOS.map((t, i) => `<button data-a="juL" data-v="${i}" aria-pressed="${sel.l === i}">${t}</button>`).join('')}</div>${fichas()}${boton(soy < 0 ? sel.v !== undefined : sel.l !== undefined)}</div>`); for (const z of e.querySelectorAll('[data-mo]')) { const x = `x${mo[z.dataset.mo]}`; if (z.textContent !== x) z.textContent = x; } campo();
@@ -88,7 +88,7 @@ export const arena = (h) => {
     cierra,
     pie: (r, plata) => ({ cohete: 'Si explota contigo adentro, pierdes lo que apostaste', cuerda: `Cada quien del equipo ganador cobra ${plata(r.c)}`, sillas: `Quien gane cobra ${plata(r.c)} y gira la ruleta de premios` , penales: [r.tira, r.para].includes(yo()) ? 'Apuestan entre ustedes dos. Si alguien puso de más, se le regresa' : '' }[r.k] || 'Entre menos le apuesten a un lado, más paga'),
     A: { juV(v) { sel.v = Number(v); h.otra(); }, juL(v) { sel.l = Number(v); h.otra(); }, juM(v) { sel.m = Number(v); h.otra(); }, juOtra(v) { sel.otra = Number(v); sel.x = ''; h.otra(); },
-      juVa() { const o = { t: 'juego', q: 'apuesta', v: sel.v, l: sel.l }; if (sel.otra && !pobre()) { const x = h.num('jux'); if (!(x > 0)) return h.falla('Escribe cuánto apuestas'); h.op({ ...o, x }); } else h.op({ ...o, m: sel.m || 1 }); },
+      juVa() { const o = { t: 'juego', q: 'apuesta', v: sel.v, l: sel.l, con: h.con() }; if (sel.otra && !pobre()) { const x = h.num('jux'); if (!(x > 0)) return h.falla('Escribe cuánto apuestas'); h.op({ ...o, x }); } else h.op({ ...o, m: sel.m || 1 }); },
       juBaja() { h.op({ t: 'juego', q: 'baja', ms: Math.round(foro?.ms ?? 0) }); } },
   };
 };

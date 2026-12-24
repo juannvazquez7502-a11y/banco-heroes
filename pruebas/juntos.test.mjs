@@ -1,6 +1,6 @@
 // Subasta por votación, préstamos, apuestas y medallas.
 import { test } from 'node:test'; import assert from 'node:assert/strict';
-import { mesa } from './mesa.mjs'; import { reloj, precios, operar } from '../src/juego.mjs'; import { deComun } from '../public/catalogo.mjs'; import { APUESTAS, atina, CONVENCE } from '../public/juntos.mjs'; import { jugables } from '../public/eventos.mjs';
+import { mesa } from './mesa.mjs'; import { reloj, precios, operar } from '../src/juego.mjs'; import { deComun, monto } from '../public/catalogo.mjs'; import { APUESTAS, atina, CONVENCE } from '../public/juntos.mjs'; import { jugables } from '../public/eventos.mjs';
 const T = [['t-mex', 'Mexicano', '$', 150000, 20000], ['m-super', 'Súper', 'M', 1500, 200], ['t-marvel3', 'Marvel', 'C', 1500, 200]].map(([ed, n, sim, ini, sal]) => ({ ed, n, sim, ini, sal }));
 const nueva = (n = 3) => { const S = mesa(n, { eq: 1 }, T); S.M.tiro = { p: S.p(0).id, n: 1, d: 0 }; return S; };
 const bal = (S) => S.M.pl.map((p) => p.bal), suma = (p) => Object.values(p.div).reduce((a, x) => a + x, 0), cuadra = (S) => S.M.pl.forEach((p) => assert.equal(suma(p), p.bal));
@@ -21,7 +21,7 @@ test('votación: convencer con dinero y con un giro', () => {
   no(() => S.crudo(1, { t: 'vota', q: 'ofrece', a: id(S, 3), m: 1 }), /dijiste que no/); no(() => S.crudo(0, { t: 'vota', q: 'ofrece', a: id(S, 2), m: 1 }), /ya contestó/); no(() => S.crudo(0, { t: 'vota', q: 'ofrece', a: id(S, 1), m: 77 }), /Escoge/); no(() => S.crudo(0, { t: 'vota', q: 'acepta' }), /no te toca/);
   S.crudo(0, { t: 'vota', q: 'ofrece', a: id(S, 1), m: 1 }); S.crudo(0, { t: 'vota', q: 'ofrece', a: id(S, 1), m: 5 }); S.crudo(2, { t: 'vota', q: 'ofrece', a: id(S, 1), m: 3 }); S.crudo(2, { t: 'vota', q: 'ofrece', a: id(S, 3), g: 1 }); assert.equal(S.M.sorp.r.of.length, 3, 'la oferta nueva cambia a la anterior');
   S.crudo(1, { t: 'vota', q: 'acepta' }); assert.deepEqual(bal(S), b, 'nadie paga hasta que todos quieran'); S.crudo(3, { t: 'vota', q: 'acepta' }); vence(S); assert.ok(S.M.sub?.ev);
-  const d = bal(S).map((x, i) => x - b[i]); assert.equal(d[0] + d[1] + d[2], d[3] - Math.round(u * 4 / 1000) * 1000); assert.equal(d[1], -d[0] + Math.round(u * 3 / 1000) * 1000); assert.deepEqual(S.p(3).rul, ['premio']); cuadra(S);
+  const d = bal(S).map((x, i) => x - b[i]); assert.equal(d[0] + d[1] + d[2], d[3] - monto(S.M.tab.find((t) => t.id === S.p(2).tab), S.M.inicio, 4)); assert.equal(d[1], -d[0] + monto(S.M.tab.find((t) => t.id === S.p(2).tab), S.M.inicio, 3)); assert.deepEqual(S.p(3).rul, ['premio']); cuadra(S);
   const c = S.p(3).bal; S.crudo(3, { t: 'girar' }); assert.equal(S.p(3).rul.length, 0); assert.ok(S.p(3).bal >= c, 'la ruleta de premios nunca quita');
 });
 test('votación: se puede dar nada o la cantidad que uno escriba', () => {

@@ -25,7 +25,7 @@ test('Entre menos le apuestan a un lado más paga, con tope, y los dos ganan igu
 test('Cantidad escrita, límites, y sin dinero juega la casa', () => {
   const { M, tk } = mesa(3), r = suelta(M, 'gallos'), t0 = M.tab.find((t) => t.id === M.pl[0].tab), de = (c) => c / (M.inicio / t0.ini); const x = (n) => op(M, tk[0], { q: 'apuesta', v: 0, x: n });
   for (const n of [-5, 0, 'hola', NaN, Infinity]) assert.throws(() => x(n)); const uno = M.inicio / 100; void de; void uno;
-  assert.throws(() => x(t0.ini * 5), /mucho/); x(t0.ini * 0.07); assert.ok(Math.abs(r.ap[M.pl[0].id].c / (M.inicio * 0.07) - 1) < 0.2, String(r.ap[M.pl[0].id].c));
+  assert.throws(() => x(t0.ini * 5), /mucho/); x(t0.ini * 0.07); assert.ok(Math.abs(r.ap[M.pl[0].id].c / (1.5e5 * 0.07) - 1) < 0.02, String(r.ap[M.pl[0].id].c));
   M.pl[1].bal = 200; op(M, tk[1], { q: 'apuesta', v: 1, m: 1 }); assert.equal(M.pl[1].bal, 200); assert.equal(r.ap[M.pl[1].id].casa, 1); M.pl[2].bal = pc(M, 3); assert.throws(() => op(M, tk[2], { q: 'apuesta', v: 1, m: 5 }), /No te alcanza/); vence(M); assert.ok(r.ap[M.pl[2].id], 'quien no apuesta juega con lo mínimo'); assert.equal(r.ap[M.pl[2].id].c, pc(M, 1)); vence(M); assert.ok(M.pl[1].bal >= 200); assert.ok(M.pl.every((p) => p.bal >= 0));
 });
 test('El cohete: cobra lo que viste, y si explota pierdes', () => {

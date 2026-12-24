@@ -1,5 +1,5 @@
 // Datos compartidos por el servidor y los celulares.
-// ini = dinero inicial, sal = cobro por Salida, en la moneda de esa caja. null = no hay dato confiable: se pregunta.
+// ini = dinero inicial, sal = cobro por Salida, en la moneda de esa caja. Con ok 0 no hay dato confiable: es la escala de sus precios, y la app decide con cuánto empiezan.
 // ok: 2 = instructivo o varias fuentes, 1 = una sola fuente, 0 = leer el instructivo.
 export const EDICIONES = [
   ['m-super', 'Monopoly', 'Súper Banco Electrónico', 'M', 1500, 200, 1, 'Hasbro E8978, tarjetas de recompensas'],
@@ -10,12 +10,12 @@ export const EDICIONES = [
   ['m-hoy15', 'Monopoly', 'Aquí y Ahora (millones)', '$', 15000000, 2000000, 1, 'Versión antigua, billetes de 10K a 5M'],
   ['m-hoy', 'Monopoly', 'Aquí y Ahora (nuevo)', '$', 1500, 200, 1, 'Billetes de $20, $100 y $500'],
   ['m-tramposos', 'Monopoly', 'Tramposos', '$', 1500, 200, 1, 'Billetes desde $10'],
-  ['m-millonario', 'Monopoly', 'Millonario', '$', 372000, 150000, 2, 'Billetes de $1,000 a $100,000. Sales de 150,000 y subes de nivel'],
+  ['m-millonario', 'Monopoly', 'Millonario', '$', 372000, 150000, 2, 'Billetes de $1,000 a $100,000. Subes de nivel y cobras más en Salida'],
   ['m-empire', 'Monopoly', 'Empire', '$', 1000000, 50000, 1, 'El instructivo lo escribe como 1000K'],
   ['m-junior', 'Monopoly', 'Junior', '$', 20, 2, 1, '20 con 2 jugadores, 18 con 3 y 16 con 4'],
   ['m-juniorb', 'Monopoly', 'Junior Banco Electrónico', '$', 18, 2, 1, 'Hasbro E1842'],
   ['m-mexico', 'Monopoly', 'México', '$', 1500, 200, 1, 'Edición de 2016'],
-  ['m-mex85', 'Monopoly', 'México, edición de 1985', '$', null, null, 0, 'De Calle Colón a Avenida Insurgentes'],
+  ['m-mex85', 'Monopoly', 'México, edición de 1985', '$', 150000, 20000, 0, 'De Calle Colón a Avenida Insurgentes'],
   ['m-marvel', 'Monopoly', 'Marvel 80 aniversario', '$', 1500, 200, 2, 'Las propiedades son portadas de cómics'],
   ['m-avengers', 'Monopoly', 'Marvel Avengers', '$', 1500, 200, 2, 'Con los hijos de Thanos'],
   ['m-spider', 'Monopoly', 'Marvel Spider-Man', '$', 30, 2, 1, 'Se juega con redes'],
@@ -28,12 +28,12 @@ export const EDICIONES = [
   ['t-fm150', 'Turista', 'Mundial de Fotorama ($150,000)', '$', 150000, 20000, 1, 'Billetes de $500 a $50,000'],
   ['t-fmele', 'Turista', 'Mundial Electrónico de Fotorama', '$', 150000, 20000, 1, 'Con sorpresas digitales'],
   ['t-monte', 'Turista', 'Mundial de Montecarlo', '$', 1500, 200, 1, 'Restaurantes, hoteles y aviones'],
-  ['t-novelty', 'Turista', 'Mundial de Novelty', '$', null, 20000, 0, 'Con followers y terminales de aeropuerto'],
+  ['t-novelty', 'Turista', 'Mundial de Novelty', '$', 150000, 20000, 0, 'Con followers y terminales de aeropuerto'],
   ['t-suerte', 'Turista', 'De la Suerte', '$', 50000000, 2000000, 1, 'Novelty. Aquí no hay propiedades'],
   ['t-lol', 'Turista', 'Fashion L.O.L. Surprise', '$', 1500, 200, 1, 'Novelty'],
   ['t-dbz', 'Turista', 'Mundial Dragon Ball Z', '$', 1500, 200, 1, 'Se juega con créditos Z'],
   ['t-mexch', 'Turista', 'Mexicano de Chateau', '$', 1500, 200, 1, 'De Puebla a Mazatlán'],
-  ['otra', 'Otro', 'Otro juego de propiedades', '$', null, null, 0, 'Bancopoly, Estanciero y similares'],
+  ['otra', 'Otro', 'Otro juego de propiedades', '$', 1500, 200, 0, 'Bancopoly, Estanciero y similares'],
 ].map(([id, marca, n, sim, ini, sal, ok, nota]) => ({ id, marca, n, sim, ini, sal, ok, nota }));
 
 // Los personajes y sus poderes tienen su propio archivo.
@@ -70,13 +70,16 @@ export const CARTAS = [
 // El saldo se guarda en centésimas de una moneda común: el dinero inicial de cualquier edición vale 150,000 centésimas.
 export const INICIO = 150000;
 // t.fx dice cuánto vale hoy su moneda: 1 es lo de siempre.
-export const aComun = (t, a) => Math.round((a * INICIO * (t.fx || 1)) / t.ini);
+// t.pod dice cuántos billetes de esa caja compran lo mismo que uno de referencia: donde todo cuesta más, hacen falta más billetes.
+export const aComun = (t, a) => Math.round((a * INICIO * (t.fx || 1)) / (t.ini * (t.pod || 1)));
 // Un porcentaje del dinero inicial en la moneda de un tablero. Aunque la moneda cambie de valor, la cantidad que se ve siempre es redonda.
-export const monto = (t, inicio, n) => aComun(t, (Math.round((inicio * n) / 100 / 1000) * 1000 * t.ini) / INICIO);
-export const deComun = (t, c) => (c * t.ini) / INICIO / (t.fx || 1);
+export const monto = (t, inicio, n) => aComun(t, (Math.round((inicio * n * (t.pod || 1)) / 100 / 1000) * 1000 * t.ini) / INICIO);
+export const deComun = (t, c) => (c * t.ini * (t.pod || 1)) / INICIO / (t.fx || 1);
 
+// La cantidad más redonda que vale exactamente esos centavos.
+export const limpia = (t, c) => { const v = deComun(t, c), u = t.ini / 1500; if (u < 1 || !Number.isInteger(c)) return v; for (const z of [100, 50, 10, 5, 1]) { const r = Math.round(v / (z * u)) * z * u; if (r && aComun(t, r) === c) return r; } return v; };
 export const dinero = (t, c) => {
-  const v = deComun(t, c), s = v < 0 ? '−' : '', x = Math.abs(v);
+  const v = limpia(t, c), s = v < 0 ? '−' : '', x = Math.abs(v);
   const f = (n, d) => n.toLocaleString('es-MX', { maximumFractionDigits: d });
   // M es el símbolo de moneda de Monopoly; los millones se escriben con palabra para no confundirlos.
   const pre = t.sg || (t.sim === 'C' ? '' : t.sim), pos = !t.sg && t.sim === 'C' ? ' créditos' : '';

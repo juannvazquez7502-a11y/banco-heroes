@@ -9,8 +9,8 @@ test('divisas: convertir cobra 2 %, se paga desde la moneda elegida y lo que fal
   const S = mesa(2), b = S.p(0).bal; assert.deepEqual(S.p(0).div, { t0: b });
   S.op(0, { t: 'cambiar', de: 't0', a: 't2', x: 800 }); S.op(0, { t: 'cambiar', de: 't0', a: 't1', x: 100 }); assert.deepEqual(S.p(0).div, { t0: b - 90000, t2: 78400, t1: 9800 }); assert.equal(S.p(0).bal, b - 1800);
   S.no(0, { t: 'cambiar', de: 't1', a: 't0', x: 5e6 }, /solo tienes 980 mil/); S.no(1, { t: 'cambiar', de: 't2', a: 't0', todo: 1 }, /No tienes/); S.no(0, { t: 'cambiar', de: 't0', a: 'int', x: 1 }, /./); S.no(0, { t: 'cambiar', de: 't0', a: 't0', x: 1 }, /distintas/); S.no(0, { t: 'cambiar', de: 't0', a: 't2', x: -5 }, /Revisa/);
-  S.op(0, { t: 'pagar', a: S.p(1).id, x: 200, tab: 't2' }); assert.equal(S.p(0).div.t2, 68400); assert.equal(S.p(1).div.t0, b + 10000);
-  assert.deepEqual(S.ver(0).tx[0].uso, [['t2', 10000]]); assert.ok(!('uso' in S.ver(1).tx[0]), 'quien recibe no ve tus monedas');
+  S.op(0, { t: 'pagar', a: S.p(1).id, x: 200, tab: 't2' }); assert.equal(S.p(0).div.t2, 68400); assert.equal(S.p(1).div.t0, b); assert.equal(S.p(1).div.t2, 10000, 'le llega la misma moneda');
+  assert.deepEqual(S.ver(0).tx[0].uso, [['t2', 10000]]); assert.deepEqual(S.ver(1).tx[0].uso, [['t2', 10000]], 'quien recibe ve en qué le llegó');
   const resto = S.p(0).bal; S.op(0, { t: 'pagar', a: S.p(1).id, x: resto / 100 - 50 }); assert.equal(S.p(0).bal, 5000); assert.equal(Object.values(S.p(0).div).reduce((a, x) => a + x, 0), 5000);
   S.op(0, { t: 'cambiar', de: Object.keys(S.p(0).div)[0], a: S.p(0).div.t1 ? 't0' : 't1', todo: 1 }); assert.deepEqual(Object.values(S.p(0).div), [4900]);
 });

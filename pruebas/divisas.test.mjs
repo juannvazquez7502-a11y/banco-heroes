@@ -15,7 +15,7 @@ test('las monedas suben y bajan solas, con límites, y el total siempre es la su
   const S = nueva(), un = S.p(0).div.t0; let cambio = 0, min = 9, max = 0;
   for (let k = 0; k < 40; k++) { corre(S, 10); for (const t of S.M.tab) { cambio += t.fx !== 1; min = Math.min(min, t.fx); max = Math.max(max, t.fx); assert.ok(t.fx >= FX.piso && t.fx <= FX.techo); } for (const p of S.M.pl) { assert.equal(suma(p), p.bal); assert.ok(Object.values(p.div).every((x) => Number.isInteger(x) && x > 0)); } }
   assert.ok(cambio > 100 && max > 1.03 && min < 0.97, [min, max].join()); assert.ok(S.M.fx.t0.h.length <= 60);
-  const p = S.p(0), [a, b, c] = p.fa.t0; assert.equal(c, p.div.t0); assert.equal(Math.round(deComun({ ...S.M.tab[0], fx: 1 }, a / b)), Math.round(un), 'los billetes que tienes no cambian');
+  const p = S.p(0), [a, b, c] = p.fa.t0; assert.equal(c, p.div.t0); assert.equal(Math.round(deComun({ ...S.M.tab[0], fx: 1 }, a / b)), Math.round(deComun({ ...S.M.tab[0], fx: 1 }, un)), 'los billetes que tienes no cambian');
 });
 
 test('a la larga ninguna moneda se va a un lado: en promedio vale lo de siempre', () => {
@@ -30,7 +30,7 @@ test('no se mueve antes del primer tiro, ni con un solo tablero, ni durante una 
 
 test('un precio se queda igual en su moneda; con otra moneda cuesta según el valor de hoy', () => {
   const S = nueva(), t = S.M.tab[0]; t.fx = 1.25; S.M.tab[1].fx = 0.8; assert.equal(dinero(t, aComun(t, 12000)), dinero({ ...t, fx: 1 }, aComun({ ...t, fx: 1 }, 12000)));
-  assert.equal(Math.round(deComun(S.M.tab[1], aComun(t, 12000))), Math.round((120 * 1.25) / 0.8));
+  assert.equal(Math.round(deComun(S.M.tab[1], aComun(t, 12000))), Math.round(((120 * 1.25) / 0.8 / (t.pod || 1)) * (S.M.tab[1].pod || 1)));
 });
 
 test('se paga con la moneda que escoges; si no alcanza, junta de las demás', () => {
@@ -58,7 +58,7 @@ test('el dinero internacional de mesas viejas se pasa a la tarjeta de tu tablero
 });
 
 test('el comprobante guarda el valor de ese momento y cada pulso baja los precios nuevos', () => {
-  const S = nueva(); S.M.tab[0].fx = 1.2; S.op(0, { t: 'pagar', a: S.p(1).id, x: 1000, tab: 't0' }); assert.equal(S.M.tx[0].r.t0, 1.2); assert.equal(S.M.tx[0].c, 1200); S.M.tab[0].fx = 0.9; assert.equal(S.ver(0).tx[0].r.t0, 1.2);
+  const S = nueva(); S.M.tab[0].fx = 1.2; S.op(0, { t: 'pagar', a: S.p(1).id, x: 1000, tab: 't0' }); assert.equal(S.M.tx[0].r.t0, 1.2); assert.equal(S.M.tx[0].c, aComun(S.M.tab[0], 1000)); S.M.tab[0].fx = 0.9; assert.equal(S.ver(0).tx[0].r.t0, 1.2);
   corre(S, 2); const r = precios(S.M, S.p(0).tok); assert.equal(r.yo.bal, S.p(0).bal); assert.equal(r.fx.t0.h.at(-1), S.M.tab[0].fx); assert.ok(!JSON.stringify(r).includes(S.p(1).tok)); assert.ok(!JSON.stringify(r).includes('"pin"'));
 });
 

@@ -2,13 +2,13 @@
 import { INTERES, PLAZOS, MONTOS, APUESTAS, MEDALLAS, atina } from '../public/juntos.mjs';
 import { PULSO } from '../public/economia.mjs';
 
-export const motorJuntos = ({ no, mov, vivos, jug, aviso, cantidad, fortuna, junta, tab, monto }) => {
+export const motorJuntos = ({ no, mov, vivos, jug, aviso, cantidad, fortuna, junta, tab, monto, mejorDe, billes, valen, sumaL }) => {
   const nota = (p) => (p.st ??= { cobro: 0, sal: 0, trato: 0, tm: '', apuesta: 0 });
   const fuera = (M, r) => { M.pres = M.pres.filter((x) => x !== r); };
   // Lo que ya se movió se cuenta aparte: así no se confunde con el aviso de otro pago.
   const calla = (M, g) => { const l = M.tmp?.mvs; if (M.tmp) M.tmp.mvs = []; g(); if (M.tmp) M.tmp.mvs = l || []; };
   const paga = (M, r, c) => { const a = jug(M, r.a), de = jug(M, r.de); mov(M, a, de, c, 'Pago de préstamo', { real: 1, callado: 1, seco: 1, a: r.k }); r.t -= c; if (r.t < 1) fuera(M, r); return [a, de]; };
-  const devuelve = (M, l, por) => { for (const b of l) { const p = vivos(M).find((x) => x.id === b.p); M.ap = M.ap.filter((x) => x !== b); if (!p) continue; calla(M, () => mov(M, null, p, b.c, 'Apuesta devuelta', { real: 1, callado: 1, seco: 1 })); if (por) aviso(M, `${p.n} recupera su apuesta: ${por}`, { c: b.c, de: p.id }); } };
+  const devuelve = (M, l, por) => { for (const b of l) { const p = vivos(M).find((x) => x.id === b.p); M.ap = M.ap.filter((x) => x !== b); if (!p) continue; if (b.d) { b.l = valen(M, b.d); b.c = sumaL(b.l); } calla(M, () => mov(M, null, p, b.c, 'Apuesta devuelta', { real: 1, callado: 1, seco: 1, d: b.l })); if (por) aviso(M, `${p.n} recupera su apuesta: ${por}`, { c: b.c, de: p.id }); } };
 
   return {
     nota,
@@ -41,7 +41,7 @@ export const motorJuntos = ({ no, mov, vivos, jug, aviso, cantidad, fortuna, jun
       apuesta(M, p, o) {
         const q = jug(M, o.a); if (q === p) no('No puedes apostar a tus propios dados'); if (!APUESTAS.some((x) => x[0] === o.k)) no('Escoge qué va a salir'); if (!MONTOS.includes(o.m)) no('Escoge cuánto apuestas');
         if (M.ap.some((b) => b.p === p.id)) no('Ya tienes una apuesta. Espera a que tiren'); if (tab(M, q.tab).mesa) no(`${q.n} está en un tablero que se juega con los dados de la caja`);
-        const c = monto(M, p, o.m); if (c > p.bal) no('No te alcanza para esa apuesta'); calla(M, () => mov(M, p, null, c, 'Apuesta', { real: 1, seco: 1 })); M.ap.push({ id: 'b' + M.seq++, p: p.id, a: q.id, k: o.k, c }); aviso(M, `${p.n} apostó {$} a los dados de ${q.n}`, { c, de: p.id });
+        const c = monto(M, p, o.m, o.con); if (c > p.bal) no('No te alcanza para esa apuesta'); calla(M, () => mov(M, p, null, c, 'Apuesta', { real: 1, seco: 1, de: o.con || mejorDe(M, p, c) })); M.ap.push({ id: 'b' + M.seq++, p: p.id, a: q.id, k: o.k, c, d: billes(M, M.tx[0].uso) }); aviso(M, `${p.n} apostó {$} a los dados de ${q.n}`, { c, de: p.id });
       },
       noapuesta(M, p) { const l = M.ap.filter((b) => b.p === p.id); if (!l.length) no('No tienes una apuesta'); devuelve(M, l); },
     },
@@ -53,7 +53,7 @@ export const motorJuntos = ({ no, mov, vivos, jug, aviso, cantidad, fortuna, jun
           if (blanco && ['avanza', 'regresa'].includes(b.k)) { devuelve(M, [b], 'los dados iban arreglados'); continue; }
           M.ap = M.ap.filter((z) => z !== b); const p = vivos(M).find((z) => z.id === b.p); if (!p) continue;
           if (!atina(b.k, d)) { nota(p).apuesta -= b.c; pierden.push(p.n); continue; }
-          const c = Math.round(b.c * APUESTAS.find((z) => z[0] === b.k)[3]); nota(p).apuesta += c - b.c; mov(M, null, p, c, 'Apuesta ganada', { real: 1, callado: 1 }); aviso(M, `${p.n} le atinó a los dados de ${q.n} y cobra {$}`, { k: 'pago', c, de: p.id });
+          const por = APUESTAS.find((z) => z[0] === b.k)[3], l = b.d && valen(M, b.d, por), c = l ? sumaL(l) : Math.round(b.c * por); nota(p).apuesta += c - b.c; mov(M, null, p, c, 'Apuesta ganada', { real: 1, callado: 1, d: l }); aviso(M, `${p.n} le atinó a los dados de ${q.n} y cobra {$}`, { k: 'pago', c, de: p.id });
         }
         if (pierden.length) aviso(M, `No le atinaron a los dados de ${q.n}: ${pierden.join(', ')}`);
       }

@@ -130,7 +130,7 @@ test('casillas y datos propios de otras cajas', () => {
 });
 
 test('lo escrito coincide con lo que cobra el banco', () => {
-  const de = (id) => adapta(deCaja(id)).map((x) => x.join(' ')).join(' '); assert.match(de('t-marvel'), /C400 si caes justo/); assert.match(de('t-marvel'), /dos dobles seguidos/); { const N = crear('ABCDE', [caja('t-marvel')], { eq: 1 }), r = N.tab[0].cat.find((q) => q.k === 'f').rs.map((x) => 'C' + x.toLocaleString('es-MX')); assert.ok(de('t-marvel').includes(`${r.slice(0, -1).join(', ')} y ${r.at(-1)}`), r.join()); } assert.doesNotMatch(de('t-marvel'), /aunque no tengas todo el color/); assert.match(de('m-super'), /subasta sola desde M10/); assert.match(de('m-super'), /no hay hipotecas/); assert.match(de('t-fm'), /quedas libre sin pagar/); for (const e of EDICIONES) assert.doesNotMatch(de(e.id), /undefined|NaN/, e.id);
+  const de = (id) => adapta(deCaja(id)).map((x) => x.join(' ')).join(' '); assert.match(de('t-marvel'), /C640 si caes justo/); assert.match(de('t-marvel'), /dos dobles seguidos/); { const N = crear('ABCDE', [caja('t-marvel')], { eq: 1 }), r = N.tab[0].cat.find((q) => q.k === 'f').rs.map((x) => 'C' + x.toLocaleString('es-MX')); assert.ok(de('t-marvel').includes(`${r.slice(0, -1).join(', ')} y ${r.at(-1)}`), r.join()); } assert.doesNotMatch(de('t-marvel'), /aunque no tengas todo el color/); assert.match(de('m-super'), /subasta sola desde M10/); assert.match(de('m-super'), /no hay hipotecas/); assert.match(de('t-fm'), /quedas libre sin pagar/); for (const e of EDICIONES) assert.doesNotMatch(de(e.id), /undefined|NaN/, e.id);
 });
 
 // --- Sinergias. Mesa del dueño: Súper Banco, Turista Marvel y Fotorama de 150,000.

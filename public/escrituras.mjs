@@ -51,6 +51,8 @@ const DE = { 'm-super': [SUPER, CAS32, 1], 'm-clasico': [CLASICO, CAS40, 0], 'm-
 // Ediciones donde hay que esconder o mentir: la app es solo banco. No tira dados, no cobra rentas sola ni anuncia dónde caíste.
 export const EN_MESA = ['m-tramposos'];
 export const escala = (ini, x) => { const f = ini / 1500, v = x * f; return Number.isInteger(Math.log10(f)) ? v : Number(v.toPrecision(2)); };
+// Una cantidad que no viene impresa en la caja (poderes, ruletas, cartas de la app), en billetes que valgan lo mismo en cualquier tablero.
+export const parejo = (t, x) => (t.pod ? Number((escala(t.ini, x) * t.pod).toPrecision(2)) : escala(t.ini, x));
 export const catalogo = (ed, ini) => {
   const TB = Object.hasOwn(TABLEROS, ed) && TABLEROS[ed], r = reglaDe({ ed }), dudosa = ed === 'm-mundo' || ed === 'm-hoy15'; if (TB) return { cas: TB.cas || null, esp: TB.esp || {}, est: TB.est, car: TB.car, mesa: 0, cat: TB.l.map(([n, col, k, price, hc, rs, x]) => ({ n, col, k, price, rs: [...rs], hc, ...(r.plano ? { g: rs[0] } : {}), ...(dudosa && k === 'c' && n !== 'París' ? { x: 1 } : {}), ...x })) };
   const [l, cas, est] = (Object.hasOwn(DE, ed) && DE[ed]) || [BASE, null, 2], z = (q, x) => (q.abs ? x : escala(ini, x));

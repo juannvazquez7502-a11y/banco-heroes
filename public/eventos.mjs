@@ -108,12 +108,13 @@ export const votaEv = (M, p, o, t, v) => {
   if (r.fase !== 2) return 'Todavía están votando'; if (r.firme) return 'Ya dijeron que no'; const duda = dudan(r, v), yo = duda.includes(p);
   if (o.q === 'ofrece') {
     const a = duda.find((q) => q.id === o.a); if (yo || r.vo[p.id] === 0) return 'Tú dijiste que no'; if (!a) return 'Esa persona ya contestó'; if (o.g && a.jail) return `${a.n} está en la cárcel y no puede girar`; if (!o.g && !o.c && o.m !== 0 && !CONVENCE.includes(o.m)) return 'Escoge cuánto das';
-    const l = r.of.filter((x) => x.de !== p.id || x.a !== a.id); if (!o.g && !o.c && o.m === 0) { r.of = l; return; } const c = o.g ? o.pg || pide2(M, GIRO) : o.c || o.pm || pide2(M, o.m); if (c > p.bal - prometido({ of: l }, p.id)) return 'No te alcanza'; r.of = [...l, { de: p.id, a: a.id, c, g: o.g ? 1 : 0, m: o.g || o.c ? 0 : o.m }]; return;
+    const l = r.of.filter((x) => x.de !== p.id || x.a !== a.id); if (!o.g && !o.c && o.m === 0) { r.of = l; return; } const c = o.g ? o.pg || pide2(M, GIRO) : o.c || o.pm || pide2(M, o.m); if (c > p.bal - prometido({ of: l }, p.id)) return 'No te alcanza'; r.of = [...l, { de: p.id, a: a.id, c, g: o.g ? 1 : 0, m: o.g || o.c ? 0 : o.m, ...(o.k ? { k: o.k, n: c / o.fx } : {}) }]; return;
   }
   if (!yo) return 'Eso no te toca a ti'; if (o.q === 'acepta') { const l = r.of.filter((x) => x.a === p.id); if (l.reduce((a, x) => a + (x.g ? 0 : x.c), 0) < o.vio || l.filter((x) => x.g).length < o.vg) return 'La oferta cambió. Mírala otra vez'; r.si[p.id] = 1; } else if (o.q === 'firme') r.firme = p.id; else return 'Acción desconocida'; apura(r, v, t);
 };
 const cuentaVotos = (M, x, t) => {
   const r = M.sorp.r, k = 'votacion', v = x.vivos.filter((p) => r.va.includes(p.id)), duda = dudan(r, v), q = r.q, no = (m, l) => { siguiente(M, x, t); di(M, k, 'nada', m, 0, l, { n: q.n, no: 1 }); return 1; };
+  if (x.vale) for (const o of r.of) if (o.n) o.c = x.vale({ [o.k]: o.n }); // la moneda pudo cambiar de valor mientras decidían
   if (r.fase === 1 && duda.length) {
     if (duda.length === v.length) return no(`Nadie quiso: no se subasta ${q.n}`, v); r.fase = 2; r.fin = t + CONVENCER * 1000; di(M, k, 'duda', `${nom(duda)} no ${s2(duda, 'quiere', 'quieren')}. Todavía se ${s2(duda, 'le', 'les')} puede convencer`, 0, duda, { n: q.n, ya: 1 }); return 1;
   }
@@ -121,7 +122,7 @@ const cuentaVotos = (M, x, t) => {
   const tratos = r.of.filter((o) => r.si[o.a]).map((o) => [v.find((p) => p.id === o.de), v.find((p) => p.id === o.a), o]).filter(([a, b]) => a && b), corto = v.find((p) => tratos.reduce((s, [a, , o]) => s + (a === p ? o.c : 0), 0) > Math.max(0, p.bal));
   if (corto) return no(`A ${corto.n} ya no le alcanza para lo que ofreció: no hay subasta`, [corto]);
   siguiente(M, x, t); if (!x.abre(q)) { di(M, k, 'nada', `${q.n} ya tiene dueño: no hay subasta`, 0, v, { n: q.n, no: 1 }); return 1; }
-  const cs = {}; for (const [a, b, o] of tratos) { x.convida(a, b, o.c, o.g); cs[a.id] = (cs[a.id] || 0) - o.c; if (!o.g) cs[b.id] = (cs[b.id] || 0) + o.c; } di(M, k, 'gana', `Todos quieren: se subasta ${q.n}`, 0, v, { n: q.n, modo: 'prop', ...(tratos.length ? { cs } : {}) }); return 1;
+  const cs = {}, ck = {}, de = (id, k) => { ck[id] = !(id in ck) || ck[id] === k ? k : ''; }; for (const [a, b, o] of tratos) { x.convida(a, b, o.c, o.g, o.k); de(a.id, o.k); if (!o.g) de(b.id, o.k); cs[a.id] = (cs[a.id] || 0) - o.c; if (!o.g) cs[b.id] = (cs[b.id] || 0) + o.c; } di(M, k, 'gana', `Todos quieren: se subasta ${q.n}`, 0, v, { n: q.n, modo: 'prop', ...(tratos.length ? { cs, ck } : {}) }); return 1;
 };
 const termina = (M, x, t) => {
   if (M.sorp.r.j) { const k = M.sorp.r.k; return sigueJuego(M, x, t, { nom, s2, sigue: () => siguiente(M, x, t), paga: (l) => paga(M, x, l, k), di: (fase, m, c, l, mas) => di(M, k, fase, m, c, l, mas) }); }

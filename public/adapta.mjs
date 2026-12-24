@@ -2,12 +2,14 @@
 import { EDICIONES } from './catalogo.mjs';
 import { catalogo, escala, fianza, nomCas } from './escrituras.mjs';
 import { MAZOS, OBJETOS, FISICO, ARTEFACTOS, cartaDeCaja } from './especiales.mjs';
-import { empareja } from './equilibrio.mjs';
+import { empareja, mide } from './equilibrio.mjs';
 import { reglaDe, celdaDe, devuelta } from './cajas.mjs';
 
 export const nomEd = (e) => (e.marca === 'Otro' ? '' : e.marca + ' ') + e.n;
 // Un tablero como los de la mesa, pero armado con los datos de fábrica de esa caja.
-export const deCaja = (id) => { const e = EDICIONES.find((x) => x.id === id); if (!e) return null; const ini = e.ini || 1500, t = { ed: id, n: nomEd(e), sim: e.sim, ini, sal: e.sal || (ini * 2) / 15, falta: !e.ini, ...catalogo(id, ini) }; empareja(t); return t; };
+export const deCaja = (id) => deCajaEn(id);
+// La misma caja con billetes de otro tamaño.
+export const deCajaEn = (id, mide1, mias) => { const e = EDICIONES.find((x) => x.id === id); if (!e) return null; const ini = mide1 || e.ini || 1500, t = { ed: id, n: nomEd(e), sim: e.sim, ini, sal: e.sal ? (e.sal * ini) / (e.ini || ini) : (ini * 2) / 15, falta: !e.ok, ...catalogo(id, ini) }; empareja(t); for (const [i, x] of Object.entries(mias || {})) if (t.cat[i] && x?.price > 0) t.cat[i].price = x.price; mide(t); return t; };
 const y = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + (/^h?i(?!e)/i.test(l.at(-1)) ? ' e ' : ' y ') + l.at(-1) : l[0] || '');
 const uno = (l) => [...new Set(l)];
 const COMUN = /^(Salida|Fortuna|Arca Comunal|Impuesto|Impuesto de lujo|Cárcel, de visita|Parada Libre|Ve a la cárcel|Casilla especial)$/;
@@ -21,7 +23,7 @@ const carcelDe = (t, z, r, f) => {
 };
 export const adapta = (t, f = (x) => `${t.sim}${Math.round(x).toLocaleString('es-MX')}`, exp = {}) => {
   const r = reglaDe(t), z = celdaDe(t), l = [], de = (k) => t.cat.filter((q) => q.k === k), tipo = (k) => de(k).length > 0, obra = t.cat.filter((q) => q.hc > 0);
-  l.push(['moneda', 'Dinero', `${t.falta ? 'No sabemos cuánto reparte esta caja: el administrador lo copia del instructivo. ' : `Esta caja reparte ${f(t.ini)}. Si juegan con varios tableros, la app reparte menos en cada uno. Al empezar, todas tus tarjetas valen lo mismo. `}${t.falta ? '' : r.torre ? `En Salida cobras lo que marca tu torre: ${f(r.torre[0])} como mínimo.` : r.estrellas ? `En Salida cobras ${y(r.estrellas.map((x) => f(x)))}, según tus estrellas. Cuando cobras, puedes subir de estrellas si pagas ${f(r.subir)}.` : `Cada vez que pasas por Salida cobras ${f(t.sal)}${r.exacta ? `, y ${f(t.sal * r.exacta)} si caes justo` : ''}.`}`]);
+  l.push(['moneda', 'Dinero', `La app decide con cuánto dinero empiezan, para que sea parejo. Al empezar, todas tus tarjetas valen lo mismo. ${t.pod > 1 ? 'Aquí las propiedades cuestan más, por eso te toca más dinero. ' : t.pod ? 'Aquí las propiedades cuestan menos, por eso te toca menos dinero. ' : ''}${r.torre ? `En Salida cobras lo que marca tu torre: ${f(r.torre[0])} como mínimo.` : r.estrellas ? `En Salida cobras ${y(r.estrellas.map((x) => f(x)))}, según tus estrellas. Cuando cobras, puedes subir de estrellas si pagas ${f(r.subir)}.` : `Cada vez que pasas por Salida cobras ${f(t.sal)}${r.exacta ? `, y ${f(t.sal * r.exacta)} si caes justo` : ''}.`}`]);
   if (t.mesa) return [...l, ['dados', 'La app solo es el banco', FISICO[t.ed]]];
   l.push(['dados', 'Tablero', t.cas ? `Tiene ${t.cas.length} casillas. La app sabe dónde caíste. Tú mueves tu ficha en la mesa.` : 'La app no conoce las casillas de este tablero. Tiras aquí, mueves tu ficha en la mesa y le dices a la app dónde caíste. También puedes escanear la casilla.']);
   if (t.cat.length) l.push(['trato', 'Comprar', `${r.fuerza ? 'Si caes en una propiedad sin dueño y te alcanza el dinero, la compras. La app no te pregunta.' : `Solo se compra donde está tu ficha. La compras toda o solo una parte.${r.sub ? ` Si no la compras, sale a subasta sola desde ${f(r.sub[0])}.` : ' Si no la quieres, se queda sin dueño.'}`}${r.primera === 2 ? ' En la primera vuelta nadie compra ni paga renta y las casillas especiales no hacen nada.' : r.primera ? ' En la primera vuelta nadie compra. Primero tienes que cobrar en Salida.' : ''}`]);

@@ -46,8 +46,11 @@ export const AHORRO = 8; // % por cada Salida
 export const FX = { piso: 0.6, techo: 1.6, jala: 0.01, paso: 0.004, ruido: 0.005, pico: 0.02 };
 export const CUOTA = 2; // % que cobra el banco por cambiar. Pagar con cualquier dinero no cobra nada.
 export const FXSUBE = ['llegaron muchos turistas', 'el banco compró muchas', 'hubo buenas noticias del tablero', 'todos la andan buscando'], FXBAJA = ['el banco imprimió billetes de más', 'corrió un rumor feo', 'mucha gente la cambió por otra', 'hubo malas noticias del tablero'];
+// Con cuál conviene pagar c: el que hoy vale más y alcanza solo. Si casi empatan, el de donde estás. Lo usan el banco y la pantalla.
+export const conviene = (ids, div, fx, aqui, c) => { const hay = ids.filter((k) => div[k] > 0), ok = hay.filter((k) => div[k] >= c), l = ok.length ? ok : hay.length ? hay : [aqui], m = Math.max(...l.map(fx)); return l.includes(aqui) && fx(aqui) > m - 0.01 ? aqui : l.find((k) => fx(k) === m); };
 export const CAMBIO = [
-  'Cada tablero usa su propio dinero.', 'Puedes pagar con el que quieras. La app hace la cuenta.', 'Cada dinero sube y baja de valor solo, al azar.', 'Flecha verde: ese dinero sube. Con él alcanza para más.', 'Flecha roja: ese dinero baja. Con él alcanza para menos.', 'Donde dice «Te conviene», ese es el mejor para pagar.', `Cambiar un dinero por otro cuesta ${CUOTA} %. Pagar no cuesta nada extra.`,
+  'Cada dinero vale según lo que compra en su tablero. Por eso el número no es igual en todas tus tarjetas, pero todas compran lo mismo.',
+  'Cada tablero usa su propio dinero.', 'Puedes pagar con el que quieras. La app hace la cuenta.', 'Cada dinero sube y baja de valor solo, al azar.', 'Flecha verde: ese dinero sube. Con él alcanza para más.', 'Flecha roja: ese dinero baja. Con él alcanza para menos.', 'Donde dice «Te conviene», ese es el mejor para pagar.', 'En los eventos también escoges con cuál apuestas o pagas.', 'Quien cobra recibe el mismo dinero con el que le pagaron.', `Cambiar un dinero por otro cuesta ${CUOTA} %. Pagar no cuesta nada extra.`,
 ];
 
 // --- Cómo se mueve la bolsa. Fiebre: de -1 (todos con miedo) a 1 (burbuja). r = brinco máximo del fondo o la gema.

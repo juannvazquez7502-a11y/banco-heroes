@@ -20,7 +20,7 @@ export const CAJA = {
   'm-ultimate': { sub: [20, 20], hip: 0, entrega: 'precio', cel: { ...NOEL, p: 100 }, fin: 'quiebra' },
   'm-hoy': { sub: [20, 20], hip: 0, entrega: 'total', cel: { ...NOEL, p: 100 }, vuelo: 100 },
   'm-tramposos': { sub: [10, 10], hip: 0, vende: 'f' },
-  'm-millonario': { sub: [1000, 1000], lib: 0.5, cel: { p: 50000, d: 1 }, estrellas: [150000, 200000, 250000], subir: 50000, fin: 'meta', meta: 1000000 },
+  'm-millonario': { sub: [1000, 1000], lib: 0.5, cel: { p: 50000, d: 1 }, estrellas: [150000, 200000, 250000], subir: 50000, par: { estrellas: [80000, 105000, 130000], subir: 25000, meta: 2000000 }, fin: 'meta', meta: 1000000 },
   'm-empire': { sub: [50000, 50000], hip: 0, entrega: 'total', cel: { p: 100000, d: 1, c: 1, m: 50000 }, torre: [50000, 800000], vuelo: 100000, anda: 1 },
   'm-junior': JR, 'm-juniorb': JR,
   'm-mario': { sub: [1, 1], hip: 0, vende: 'f', cel: { p: 1, d: 1 } },
@@ -37,7 +37,9 @@ export const CAJA = {
   't-lol': { exacta: 2, hip: 0, vende: 'p', dev: 1, cel: { p: 0, d: 0, t: 1, n: 'libre', c: 1 }, primera: 1, lugar: 1 },
   't-suerte': { fin: 'meta', meta: 1000000000 },
 };
-export const reglaDe = (t) => (Object.hasOwn(CAJA, t.ed) ? CAJA[t.ed] : {});
+// En una mesa pareja, lo que paga su Salida se ajusta a lo que rinde en los demás tableros.
+const PAREJA = Object.fromEntries(Object.entries(CAJA).filter(([, r]) => r.par).map(([k, r]) => [k, { ...r, ...r.par }]));
+export const reglaDe = (t) => (t.sm && PAREJA[t.ed]) || (Object.hasOwn(CAJA, t.ed) ? CAJA[t.ed] : {});
 // Cómo se sale de donde está preso este jugador. Con la expansión de cárcel mandan sus reglas.
 export const celdaDe = (t, p = {}) => { const r = reglaDe(t); return { d: 1, t: 3, n: 'paga', ...((p.sitio && r.sitios?.[p.sitio]) || r.cel) }; };
 export const NOMSITIO = { oceania: 'Oceanía', marias: 'Islas Marías' };
