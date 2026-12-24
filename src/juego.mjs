@@ -1207,6 +1207,9 @@ export const foto = (M, tok, id, img) => {
   admin(M, p); if (typeof img !== 'string' || img.length > 110000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(img)) no('Esa foto no se puede guardar'); M.fotos[id] = M.v + 1; return 1;
 };
 
+// Borrar una mesa del servidor: solo quien la creó.
+export const borrable = (M, tok) => { admin(M, M.pl.find((x) => x.tok === tok) || no('Vuelve a entrar a la mesa')); };
+
 // Si la única caja de la mesa dice que gana quien junte más dinero, las propiedades no cuentan al final.
 const soloDinero = (M) => !M.eq && M.tab.length === 1 && reglaDe(M.tab[0]).gana === 'dinero';
 // Lo único que sale hacia cada celular. Los saldos ajenos no se mandan hasta terminar.

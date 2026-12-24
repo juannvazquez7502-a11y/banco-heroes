@@ -7,6 +7,7 @@ const almacen = {
   guardar: async (c: string, M: any, marca: number | null) => (marca === null
     ? await sql`insert into banco_heroes.mesas (code, v, m) values (${c}, ${M.v}, ${sql.json(M)}) on conflict do nothing`
     : await sql`update banco_heroes.mesas set v = ${M.v}, m = ${sql.json(M)} where code = ${c} and v = ${marca}`).count === 1,
+  borrar: async (c: string) => { await sql`delete from banco_heroes.mesas where code = ${c}`; },
   leeFoto: async (k: string) => (await sql`select img from banco_heroes.fotos where clave = ${k}`)[0]?.img || '',
   ponFoto: async (k: string, x: string) => { await sql`insert into banco_heroes.fotos (clave, code, img) values (${k}, ${k.slice(0, 5)}, ${x}) on conflict (clave) do update set img = excluded.img`; },
   cabe: async () => { await sql`delete from banco_heroes.mesas where creada < now() - interval '14 days'`; const [r] = await sql`select count(*)::int as n from banco_heroes.mesas where creada > now() - interval '1 day'`; return r.n < 60; },
