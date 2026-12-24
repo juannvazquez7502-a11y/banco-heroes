@@ -9,6 +9,7 @@ import { reglaDe, celdaDe, devuelta, NOMSITIO } from '../public/cajas.mjs';
 import { MULTIVERSO, TAJADA, DIGNO, TESORO, personaje, paisDe, esPais, aerolinea } from '../public/sinergias.mjs';
 import { INTER, FONDOS, GEMAS, JOYAS, sirveJoya, ARREBATO, EMPENO, PASO, OFRECE, REMATE, CHASQUIDO, BOTE, COMISION, AHORRO, CASAS, HOTELES, PULSO, LOTE, PISO, TECHO, picoDe, cuestan, dejan, partesDe, sacas, JALON, NOTAS } from '../public/economia.mjs';
 import { EMOTES } from '../public/emotes.mjs';
+import { DADO, RULETA } from '../public/estilos.mjs';
 import { motorPoderes } from './poderes.mjs';
 
 export class Falla extends Error {}
@@ -1192,6 +1193,12 @@ export const operar = (M, tok, op, key) => {
   return r;
 };
 
+// Diseño de dados y de ruleta. Puro adorno: solo se guarda el nombre del diseño.
+export const estilo = (M, tok, d) => {
+  const p = M.pl.find((x) => x.tok === tok) || no('Vuelve a entrar a la mesa'), hay = (o, k) => (k === undefined || (typeof k === 'string' && Object.hasOwn(o, k)) ? k : no('Ese diseño no existe')), sd = hay(DADO, d.sd), sr = hay(RULETA, d.sr); let r = 0;
+  if (sd && sd !== p.sd) { p.sd = sd; r = 1; } if (sr && sr !== p.sr) { p.sr = sr; r = 1; } return r;
+};
+
 // Emotes: no son jugadas. No piden turno, no mueven dinero y no esperan a nadie. Solo hay un ratito entre uno y otro.
 export const emote = (M, tok, k, t = Date.now()) => {
   const p = M.pl.find((x) => x.tok === tok) || no('Vuelve a entrar a la mesa'); if (!EMOTES.some((e) => e[0] === k)) no('Ese emote no existe');
@@ -1225,7 +1232,7 @@ export const ver = (M, tok) => {
     // Tus partes en vaquitas y, de cada propiedad, cuánto vale completa y cuánto puedes comprar.
     partes: M.props.filter((q) => q.s?.[p.id]).map((q) => ({ id: q.id, b: q.b, i: q.i, n: q.n, col: q.col, k: q.k, o: q.o, h: q.h, hm: q.hm, mort: q.mort, pct: q.s[p.id], venta: q.v?.[p.id] || 0, v: Math.floor((valor(M, q) * q.s[p.id]) / 100), renta: renta(M, q) })),
     mercado: M.props.filter((q) => typeof q.i === 'number').map((q) => ({ id: q.id, v: valor(M, q), hay: disponible(q, p) })), vaca: M.vaca || null, tope: M.inicio, reserva: Object.fromEntries(M.tab.map((t) => [t.id, reserva(M, t.id)])), mazo: M.deck.length, fin: M.fin, tiro: M.tiro || null, b: M.rel?.n || 0, notas: M.notas || [], toca: leToca(M), orden: enOrden(M).filter((q) => !q.out).map((q) => q.id), sorteo: M.orden ? 1 : 0, espera: resolviendo(M),
-    pl: M.pl.map((x) => ({ id: x.id, n: x.n, h: x.h, tab: x.tab, jail: x.jail, out: x.out, pos: x.pos, cel: x.cel ? 1 : 0, tar: x.tar, pow: x.pow })),
+    pl: M.pl.map((x) => ({ id: x.id, n: x.n, h: x.h, tab: x.tab, jail: x.jail, out: x.out, pos: x.pos, cel: x.cel ? 1 : 0, tar: x.tar, pow: x.pow, sd: x.sd, sr: x.sr })),
     // Quién es dueño de qué es público, como en la mesa; rentas, casas e hipotecas no.
     duenos: M.props.map((q) => ({ id: q.id, b: q.b, i: q.i, n: q.n, col: q.col, o: q.o, s: q.s, v: q.v })),
     ev: M.ev && M.hasta > Date.now() ? { ...M.ev, lin: M.ev.lin.map((l) => (l.e?.k === 'reparto' && l.e.cs ? { ...l, e: { ...l.e, cs: { [p.id]: l.e.cs[p.id] } } } : l)), falta: M.ev.t - Date.now() } : null,
