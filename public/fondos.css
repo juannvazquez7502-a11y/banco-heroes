@@ -1,0 +1,31 @@
+/* Los fondos de cada tablero, en capas: arriba, listón, adornos de abajo. En pantallas anchas se quedan las olas de siempre. */
+.fo{display:none}
+@media(max-width:640px){
+html:is([data-tema=mex],[data-tema=com],[data-tema=fut]) #olas>.ot{display:none}
+.fo{display:block;position:absolute;inset:0;pointer-events:none}.fo b,.fo i,.fo s{position:absolute;display:block}
+.fa{left:0;right:0;bottom:81px;height:max(var(--oh),58.2vw);background:linear-gradient(var(--velo,#0000),var(--velo,#0000)),var(--fa) 50% 100%/100% 100% no-repeat}
+.fb{left:0;right:0;top:calc(var(--oh) - 1px);height:clamp(54px,17.5vw,78px);background:var(--fb) 0 0/100% 100% no-repeat;transform-origin:50% 0;filter:drop-shadow(0 5px 5px #0004)}
+.fr{inset:0;overflow:hidden;-webkit-mask:var(--fb) 0 0/100% 100% no-repeat;mask:var(--fb) 0 0/100% 100% no-repeat}.fr i{inset:-10px 0;background:linear-gradient(105deg,transparent 38%,#ffffff66 50%,transparent 62%);transform:translateX(-100%)}
+[data-tema=mex]{--fa:url(ic/fo-mexa.webp);--fb:url(ic/fo-mexb.webp);--fc:url(ic/fo-mexc.webp);--ca:light-dark(#d9b87a70,#f3d59a1f)}
+[data-tema=com]{--fa:url(ic/fo-coma.webp);--fb:url(ic/fo-comb.webp);--fc:url(ic/fo-comc.webp);--ca:light-dark(#c9b98a59,#ffffff17);--velo:#6a000a42}
+[data-tema=fut]{--fa:url(ic/fo-futa.webp);--fb:url(ic/fo-futb.webp);--velo:#020a1c47}
+html:is([data-tema=mex],[data-tema=com],[data-tema=fut]) #olas>.o1{height:calc(var(--oh) + 56px)}html:is([data-tema=mex],[data-tema=com],[data-tema=fut]) #olas>.o2{height:calc(var(--oh) + 68px)}html:is([data-tema=mex],[data-tema=com],[data-tema=fut]) #olas>.o3{height:calc(var(--oh) + 79px)}
+html[data-tema=fut] #olas>:is(.o1,.o2,.o3){filter:brightness(.62)}
+:is([data-tema=mex],[data-tema=fut]) .fr,html:not(:has(.tarj.lana)) .fo s{display:none}
+/* El encabezado deja ver el fondo; al bajar se pone liso para que se lea. */
+html:is([data-tema=mex],[data-tema=com],[data-tema=fut]):not([data-baja]) :is(.top,.top.app){background:none}html:is([data-tema=mex],[data-tema=com],[data-tema=fut]):not([data-baja]) #app>.top.app::after{display:none}
+html:is([data-tema=mex],[data-tema=com],[data-tema=fut]) .marca .quien,html:is([data-tema=mex],[data-tema=com],[data-tema=fut]) .tarj.lana .fila>div>span{text-shadow:0 1px 3px #0009}
+/* Adornos de abajo, quietos y muy suaves */
+[data-tema] body::before{content:"";position:fixed;left:0;right:0;bottom:62px;height:84.6vw;z-index:-1;pointer-events:none}
+[data-tema=mex] body::before,[data-tema=com] body::before{background:var(--ca);-webkit-mask:var(--fc) 50% 100%/100% 100% no-repeat;mask:var(--fc) 50% 100%/100% 100% no-repeat}
+[data-tema=fut] body::before{height:58.8vw;background:url(ic/fo-futc.webp) 50% 100%/100% 100% no-repeat;opacity:.8}[data-tema=via] body::before{display:none}
+[data-tema=mex] body,[data-tema=fut] body{background:var(--bg)}
+/* Banderitas de papel picado */
+[data-tema=mex] .pp b{background:url(ic/fo-papel.webp) calc(var(--k)*-46px) 0/276px 46px no-repeat;width:46px;height:46px;top:-6px}[data-tema=mex] .pp b svg{display:none}[data-tema=mex] .pp{height:46px}
+[data-tema=com] .ado .pt{display:none}[data-tema=com] .ado .ry{opacity:.55}[data-tema=fut] .ado .ci{background:none;opacity:.8}
+/* Destellos y luces */
+.fo s{left:calc(var(--x)*1%);bottom:calc(81px + var(--y)*.582vw);width:16px;height:16px;margin:0 0 -8px -8px;background:#ffe9a0;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%)}
+[data-tema=fut] .fo s{clip-path:none;border-radius:50%;width:22px;height:22px;margin:0 0 -11px -11px;background:radial-gradient(circle,#e6fbff 0 2px,var(--c,#3fd8ff) 3px,transparent 70%)}
+}
+@media(max-width:640px) and (prefers-color-scheme:dark){[data-tema=mex] .fa,[data-tema=com] .fa,[data-tema=mex] .fr,[data-tema=com] .fr{filter:brightness(.8)}[data-tema=mex] .fb,[data-tema=com] .fb{filter:brightness(.8)}}
+@media(prefers-reduced-motion:no-preference){.fb{animation:foOla 5s ease-in-out infinite alternate}.fr i{animation:foLuz 7s ease-in-out infinite}.fo s{animation:foChispa 2.6s calc(var(--i)*-.71s) ease-in-out infinite}[data-tema=com] .ry{animation:foRayo 90s linear infinite;transform-origin:62% 58%}@keyframes foOla{to{transform:scaleY(1.13)}}@keyframes foLuz{0%,35%{transform:translateX(-100%)}85%,100%{transform:translateX(100%)}}@keyframes foChispa{0%,100%{transform:scale(.25);opacity:.2}50%{transform:scale(1.15);opacity:1}}@keyframes foRayo{to{transform:rotate(360deg)}}}

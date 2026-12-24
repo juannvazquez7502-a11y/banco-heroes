@@ -71,6 +71,8 @@ export const CARTAS = [
 export const INICIO = 150000;
 // t.fx dice cuánto vale hoy su moneda: 1 es lo de siempre.
 export const aComun = (t, a) => Math.round((a * INICIO * (t.fx || 1)) / t.ini);
+// Un porcentaje del dinero inicial en la moneda de un tablero. Aunque la moneda cambie de valor, la cantidad que se ve siempre es redonda.
+export const monto = (t, inicio, n) => aComun(t, (Math.round((inicio * n) / 100 / 1000) * 1000 * t.ini) / INICIO);
 export const deComun = (t, c) => (c * t.ini) / INICIO / (t.fx || 1);
 
 export const dinero = (t, c) => {

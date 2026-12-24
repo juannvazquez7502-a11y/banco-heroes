@@ -33,6 +33,16 @@ const S = {
   'em-susto'() { voz(0, 0.12, 392, 440, 'u'); voz(0.16, 0.95, 660, 1050); nota(1400, 0.16, 0.9, 'sine', 0.1, 1900); },
   'em-rico'() { golpe(0, 0.04, 3200, 0.6); golpe(0.08, 0.05, 2400, 0.6); [1976, 2637].forEach((f, i) => nota(f, 0.14 + i * 0.09, 0.5, 'sine', 0.34)); for (let i = 0; i < 9; i++) { nota(2349 + (i % 4) * 330, 0.55 + i * 0.1, 0.14, 'triangle', 0.2); golpe(0.55 + i * 0.1, 0.03, 4200, 0.18); } },
   'em-sueno'() { [0, 1.35].forEach((t) => { for (let i = 0; i < 9; i++) golpe(t + i * 0.065, 0.06, 260 + i * 12, 0.9); nota(72, t, 0.6, 'sawtooth', 0.16, 88); nota(880, t + 0.7, 0.5, 'sine', 0.14, 520); }); },
+  tic(v = 0) { golpe(0, 0.022, 2300 + v * 1500, 0.55 + v * 0.4); nota(760 + v * 760, 0, 0.05, 'square', 0.09 + v * 0.1); }, // el reloj de la bomba: más agudo y fuerte cuando ya casi
+  golpe() { golpe(0, 0.09, 260, 1); golpe(0, 0.04, 1500, 0.7); nota(150, 0, 0.12, 'sine', 0.6, 60); },
+  uy() { voz(0, 0.5, 300, 220, 'u', 0.5); voz(0.04, 0.5, 380, 260, 'u', 0.4); golpe(0, 0.5, 700, 0.12); },
+  campana() { [0, 0.2].forEach((t) => { nota(1480, t, 0.7, 'sine', 0.4); nota(2217, t, 0.5, 'sine', 0.22); nota(3340, t, 0.3, 'sine', 0.1); golpe(t, 0.02, 3000, 0.5); }); },
+  aplauso() { for (let i = 0; i < 34; i++) golpe(Math.random() * 1.3, 0.035, 1300 + Math.random() * 1300, 0.45); [0, 0.08].forEach((t) => voz(t, 0.7, 420 + t * 900, 620, 'e', 0.3)); },
+  jalon() { golpe(0, 0.03, 900, 0.5); nota(210, 0, 0.06, 'triangle', 0.35, 150); },
+  compas(i = 0) { const m = [659, 0, 784, 659, 880, 784, 659, 587, 523, 0, 659, 523, 784, 659, 587, 0][i % 16], b = [131, 0, 196, 0, 175, 0, 196, 0][i % 8]; if (m) { nota(m, 0, 0.15, 'triangle', 0.34); nota(m * 2, 0, 0.08, 'sine', 0.1); } if (b) nota(b, 0, 0.17, 'sine', 0.5); golpe(0, 0.025, i % 2 ? 5200 : 3000, i % 2 ? 0.18 : 0.3); },
+  mecha() { for (let i = 0; i < 9; i++) golpe(i * 0.05, 0.05, 4200 + (i % 3) * 900, 0.3); [880, 1175, 880, 1175].forEach((f, i) => nota(f, i * 0.11, 0.1, 'square', 0.14)); }, // te cayó la bomba
+  pasa() { nota(520, 0, 0.16, 'sine', 0.28, 980); golpe(0.13, 0.04, 1500, 0.4); }, // la bomba cambió de manos
+  boom() { golpe(0, 0.9, 130, 1); golpe(0, 0.5, 420, 0.9); golpe(0.03, 1.1, 900, 0.45); nota(120, 0, 0.8, 'sine', 0.8, 32); nota(70, 0.05, 1, 'triangle', 0.5, 28); for (let i = 0; i < 8; i++) golpe(0.5 + i * 0.09, 0.04, 1500 + (i % 4) * 500, 0.22); },
   entra() { nota(1047, 0, 0.16, 'sine', 0.5); nota(1568, 0.1, 0.4, 'sine', 0.5); nota(3136, 0.1, 0.25, 'sine', 0.1); }, // cayó lana
   sale() { nota(880, 0, 0.14, 'sine', 0.45); nota(587, 0.11, 0.3, 'sine', 0.45); }, // salió una transferencia
   paga() { nota(392, 0, 0.24, 'triangle', 0.5); nota(330, 0.2, 0.26, 'triangle', 0.5); nota(262, 0.42, 0.6, 'triangle', 0.5, 233); }, // toca pagar
@@ -60,11 +70,21 @@ const S = {
   subasta() { golpe(0, 0.09, 500, 1); golpe(0.24, 0.09, 500, 1); },
   carcel() { golpe(0, 0.2, 700, 1); nota(110, 0, 0.7, 'sawtooth', 0.24, 65); golpe(0.24, 0.12, 1900, 0.5); },
 };
-export const SONIDOS = Object.keys(S);
-export const suena = (k, x) => { if (mudo || !S[k]) return false; despierta(); if (!ctx || ctx.state === 'suspended') return false; try { S[k](x); return true; } catch { return false; } };
+// Cada tema suena a lo suyo cuando entra o sale dinero y cuando llegas a su tablero.
+const rasga = (l, t = 0, v = 0.3, d = 0.7) => l.forEach((x, i) => { nota(x, t + i * 0.018, d, 'triangle', v); nota(x * 2, t + i * 0.018, d * 0.4, 'sine', v * 0.35); golpe(t + i * 0.018, 0.012, 2600, 0.12); }), trompeta = (x, t, d = 0.16) => { nota(x, t, d, 'sawtooth', 0.13); nota(x * 1.26, t, d, 'sawtooth', 0.09); nota(x, t, d, 'triangle', 0.2); };
+const TS = {
+  mex: { entra() { rasga([196, 247, 294, 392, 494]); trompeta(784, 0.14, 0.13); trompeta(988, 0.28, 0.34); }, sale() { rasga([392, 311, 262, 196], 0, 0.28, 0.6); }, llega() { trompeta(587, 0, 0.12); trompeta(587, 0.14, 0.12); trompeta(784, 0.28, 0.2); trompeta(988, 0.5, 0.5); rasga([196, 247, 294, 392, 494, 587], 0.5, 0.26, 1); } },
+  fut: { entra() { [880, 1175, 1760, 2349].forEach((x, i) => nota(x, i * 0.055, 0.09, 'square', 0.12)); nota(3520, 0.24, 0.3, 'sine', 0.16); }, sale() { [1760, 1175, 784].forEach((x, i) => nota(x, i * 0.07, 0.1, 'square', 0.11)); }, llega() { nota(110, 0, 0.55, 'sawtooth', 0.14, 880); [659, 988, 1319, 1976].forEach((x, i) => nota(x, 0.45 + i * 0.07, 0.2, 'square', 0.1)); nota(2637, 0.76, 0.5, 'sine', 0.16); } },
+  com: { entra() { golpe(0, 0.16, 180, 1); nota(150, 0, 0.22, 'sine', 0.6, 55); golpe(0.02, 0.08, 1500, 0.6); [784, 1175].forEach((x, i) => nota(x, 0.13 + i * 0.07, 0.3, 'triangle', 0.4)); }, sale() { nota(900, 0, 0.26, 'sine', 0.3, 170); golpe(0.2, 0.1, 240, 0.8); }, llega() { golpe(0, 0.4, 2600, 0.35); nota(120, 0.3, 0.4, 'sine', 0.7, 45); golpe(0.3, 0.25, 160, 1); [392, 523, 784].forEach((x) => nota(x, 0.36, 0.7, 'sawtooth', 0.09)); } },
+  via: { entra() { nota(1319, 0, 0.3, 'sine', 0.4); nota(1047, 0.13, 0.45, 'sine', 0.4); golpe(0.3, 0.07, 420, 0.9); }, sale() { nota(1047, 0, 0.25, 'sine', 0.35); nota(784, 0.13, 0.4, 'sine', 0.35); }, llega() { [784, 988, 1175, 1568].forEach((x, i) => nota(x, i * 0.17, 0.6, 'sine', 0.34)); golpe(0, 0.8, 900, 0.18); } },
+};
+let tema = ''; export const ambiente = (k) => { tema = k; };
+export const SONIDOS = Object.keys(S), POR_TEMA = Object.fromEntries(Object.entries(TS).map(([k, l]) => [k, Object.keys(l)]));
+export const suena = (k, x) => { const f = TS[tema]?.[k] || S[k]; if (mudo || !f) return false; despierta(); if (!ctx || ctx.state === 'suspended') return false; try { f(x); return true; } catch { return false; } };
 
 // Qué suena para mí al ver el resultado. dif: cuánto cambió mi saldo. triste: me cobraron o me descontaron.
 export const cualSuena = (ev, yo, dif, triste) => {
+  if (ev.lin.some((x) => x.e?.k === 'papa' && x.e.fase === 'pierde')) return 'boom';
   const l = ev.lin || [], k = l.map((x) => x.k); if (ev.rueda?.k === 'loteria' && ev.rueda.i === 7) return 'bote';
   if (l.some((x) => / va a la (Súper )?[Cc]árcel/.test(x.m))) return 'carcel';
   if (k.includes('crisis') && dif <= 0) return 'malo'; if (k.includes('auge') && dif >= 0) return 'bueno';

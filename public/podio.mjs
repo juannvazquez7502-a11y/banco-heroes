@@ -6,7 +6,7 @@ export const COLOR = [['bal', 'Dinero', 'billetes'], ['props', 'Propiedades', 'h
 // Con el mismo total comparten lugar. Quien ganó con una carta de victoria va primero aunque tenga menos.
 export const lugares = (l, gano, sinProps) => l.reduce((a, r, i) => { const t = r.bal + (sinProps ? 0 : r.props) + r.inv, b = a[i - 1]; a.push({ ...r, t, lugar: b && b.t === t && b.id !== gano && !b.out === !r.out ? b.lugar : i + 1 }); return a; }, []).slice(0, 3);
 export const barra = (r) => { const s = COLOR.reduce((a, [k]) => a + Math.max(0, r[k]), 0) || 1; return COLOR.map(([k], i) => (r[k] > 0 ? `<i class="p${i}" style="flex:${(r[k] / s).toFixed(4)}"></i>` : '')).join(''); };
-export const partes3 = (r, f) => COLOR.map(([k, n, i]) => `<div>${D[i]}<b>${f(r[k])}</b><small>${n}</small></div>`).join('');
+export const partes3 = (r, f) => COLOR.map(([k, n, i]) => `<div>${D[i]}<b style="--n:${f(r[k]).length}">${f(r[k])}</b><small>${n}</small></div>`).join('');
 
 // d: { dinero(c), icono(id), nombre(id), yo }
 export const podio = (caja, l, d) => {

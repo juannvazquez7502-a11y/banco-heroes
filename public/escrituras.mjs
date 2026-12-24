@@ -89,6 +89,7 @@ export const RUEDAS = {
   escape: { n: 'Ruleta de escape', s: [['Policía', 'x', 0, NE, 42], ['1 corrupta', 'k', 1, NA, 32], ['2 corruptas', 'k', 2, VE, 16, 1], ['3 corruptas', 'k', 3, AZ, 7, 1], ['Súper corrupta', 'z', 1, AM, 3, 1]] },
   robo: { n: 'Ruleta de robo', s: [['Policía', 'x', 0, NE, 36], ['Robas 50', 'm', 50, NA, 30], ['Robas 100', 'm', 100, VE, 20], ['Robas 200', 'm', 200, AZ, 10, 1], ['Robas 500', 'm', 500, AM, 4, 1]] },
   venta: { n: 'Ruleta de la tienda', s: [['Compra común', 'o', 8, VE, 34], ['Tienda cerrada', 'n', 0, NE, 18], ['Compra rara', 'o', 4, AZ, 17, 1], ['Pierdes una', 'q', 0, RO, 15], ['Quitas una', 't', 0, NA, 8, 1], ['Compra épica', 'o', 2, MO, 6, 1], ['Legendaria', 'o', 1, AM, 2, 1]] },
+  premio: { n: 'Ruleta de premios', s: [['Ganas 25', 'm', 25, VE, 30], ['Poder listo', 'r', 0, NA, 10, 1], ['Ganas 50', 'm', 50, AZ, 30], ['Casa gratis', 'h', 0, MO, 8, 1], ['Ganas 100', 'm', 100, RO, 18], ['Ganas 200', 'm', 200, AM, 4, 1]] },
   // Aquí los montos van en moneda internacional.
   loteria: { n: 'Lotería Mexicana', s: [['La Muerte: nada', 'n', 0, NE, 45], ['El Gallo: 100', 'm', 100, VE, 20], ['El Borracho: pones 100', 'b', 100, RO, 16], ['La Luna: casa gratis', 'h', 0, AZ, 9], ['El Catrín: 500', 'm', 500, NA, 5], ['La Sirena: propiedad gratis', 'g', 0, '#0f8f8a', 2], ['El Mundo: 1000', 'm', 1000, MO, 2], ['La Corona: el bote', 'c', 0, AM, 1]] },
 };

@@ -1,4 +1,4 @@
-# Banco de héroes
+# Puro Billete
 
 Banco para juntar tableros de Turista y Monopoly en una sola partida. Cada quien lleva su dinero, sus propiedades y sus cartas en su celular.
 

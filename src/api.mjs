@@ -1,6 +1,6 @@
 // Atiende las peticiones de los celulares. "almacen" guarda mesas: leer(code) -> {M, marca} | null, y guardar(code, M, marca) -> bool. borrar(code) quita la mesa y sus fotos.
 import { randomInt } from 'node:crypto';
-import { crear, unir, operar, ver, foto, emote, emotes, estilo, borrable, reloj, precios, Falla } from './juego.mjs';
+import { crear, unir, operar, ver, foto, emote, emotes, tictac, vivoEv, jalon, estilo, borrable, reloj, precios, Falla } from './juego.mjs';
 
 import { FISICAS } from '../public/poderes.mjs';
 // Quien ya estaba en una mesa vieja con otra ficha sí puede volver a entrar.
@@ -28,8 +28,10 @@ export const atender = async (almacen, d) => {
       if (d.a === 'ver') {
         // El reloj avanza con quien pregunta. Los precios nuevos no cuentan como jugada: solo bajan ellos.
         const r = reloj(M); if (r > 1) M.v++; if (r && !(await almacen.guardar(code, M, g.marca))) continue;
-        const r2 = M.v !== d.v ? ver(M, d.tok) : d.b === undefined || d.b === (M.rel?.n || 0) ? { igual: 1 } : { igual: 1, ...precios(M, d.tok) }, em = emotes(M); return [200, em.length ? { ...r2, em } : r2];
+        const r2 = M.v !== d.v ? ver(M, d.tok) : d.b === undefined || d.b === (M.rel?.n || 0) ? { igual: 1 } : { igual: 1, ...precios(M, d.tok) }, em = emotes(M), rit = tictac(M), viv = vivoEv(M); return [200, { ...r2, ...(em.length ? { em } : {}), ...(rit === undefined ? {} : { rit }), ...(viv ? { viv } : {}) }];
       }
+      // Los jalones de la cuerda no cuentan como jugada: van sumados y, si dos chocan, el siguiente envío lo arregla.
+      if (d.a === 'jala') { if (jalon(M, d.tok, d.n) && !(await almacen.guardar(code, M, g.marca))) continue; return [200, { ok: 1 }]; }
       if (d.a === 'emote') { if (emote(M, d.tok, d.k) && !(await almacen.guardar(code, M, g.marca))) continue; return [200, { ok: 1 }]; }
       if (d.a === 'estilo') { if (estilo(M, d.tok, d)) { M.v++; if (!(await almacen.guardar(code, M, g.marca))) continue; } return [200, { ok: 1 }]; }
       if (d.a === 'foto') {
