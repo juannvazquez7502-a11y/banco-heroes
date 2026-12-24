@@ -2,6 +2,9 @@
 import { randomInt } from 'node:crypto';
 import { crear, unir, operar, ver, foto, emote, emotes, estilo, borrable, reloj, precios, Falla } from './juego.mjs';
 
+import { FISICAS } from '../public/poderes.mjs';
+// Quien ya estaba en una mesa vieja con otra ficha sí puede volver a entrar.
+const deCaja = (d, M) => { if (!FISICAS.includes(d.h) && !M?.pl.some((p) => p.h === d.h)) throw new Falla('Elige una ficha de tus cajas'); };
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const codigo = () => Array.from({ length: 5 }, () => LETRAS[randomInt(LETRAS.length)]).join('');
 
@@ -9,7 +12,7 @@ export const atender = async (almacen, d) => {
   try {
     if (d?.a === 'crear') {
       for (let i = 0; i < 5; i++) {
-        const code = codigo(), M = crear(code, d.tableros, d.exp), r = unir(M, d);
+        deCaja(d); const code = codigo(), M = crear(code, d.tableros, d.exp), r = unir(M, d);
         if (await almacen.guardar(code, M, null)) return [200, { ...r, code }];
       }
       return [503, { error: 'No se pudo crear la mesa. Intenta otra vez' }];
@@ -34,7 +37,7 @@ export const atender = async (almacen, d) => {
         M.v++; await almacen.ponFoto(clave, d.img); if (await almacen.guardar(code, M, g.marca)) return [200, { vista: ver(M, d.tok) }]; continue;
       }
       let r;
-      if (d.a === 'unir') r = unir(M, d);
+      if (d.a === 'unir') { deCaja(d, M); r = unir(M, d); }
       else if (d.a === 'op') r = (reloj(M, Date.now(), 1), operar(M, d.tok, d.op, d.k));
       else throw new Falla('Petición desconocida');
       M.v++;

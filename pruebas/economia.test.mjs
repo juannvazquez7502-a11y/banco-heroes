@@ -5,14 +5,14 @@ import { mesa } from './mesa.mjs';
 import { FONDOS, GEMAS, LOTE } from '../public/economia.mjs';
 import { RUEDAS } from '../public/escrituras.mjs';
 
-test('divisas: convertir no crea dinero, se paga desde la moneda elegida y lo que falta se cambia solo', () => {
+test('divisas: convertir cobra 2 %, se paga desde la moneda elegida y lo que falta se cambia solo', () => {
   const S = mesa(2), b = S.p(0).bal; assert.deepEqual(S.p(0).div, { t0: b });
-  S.op(0, { t: 'cambiar', de: 't0', a: 'int', x: 400 }); S.op(0, { t: 'cambiar', de: 't0', a: 't1', x: 100 }); assert.deepEqual(S.p(0).div, { t0: b - 50000, int: 40000, t1: 10000 }); assert.equal(S.p(0).bal, b);
-  S.no(0, { t: 'cambiar', de: 't1', a: 'int', x: 5e6 }, /solo tienes 1 millón/); S.no(0, { t: 'cambiar', de: 't2', a: 'int', todo: 1 }, /No tienes/); S.no(0, { t: 'cambiar', de: 't0', a: 't0', x: 1 }, /distintas/); S.no(0, { t: 'cambiar', de: 't0', a: 'int', x: -5 }, /Revisa/);
-  S.op(0, { t: 'pagar', a: S.p(1).id, x: 100, tab: 'int' }); assert.equal(S.p(0).div.int, 30000); assert.equal(S.p(1).div.int, 10000);
-  assert.deepEqual(S.ver(0).tx[0].uso, [['int', 10000]]); assert.ok(!('uso' in S.ver(1).tx[0]), 'quien recibe no ve tus monedas');
+  S.op(0, { t: 'cambiar', de: 't0', a: 't2', x: 800 }); S.op(0, { t: 'cambiar', de: 't0', a: 't1', x: 100 }); assert.deepEqual(S.p(0).div, { t0: b - 90000, t2: 78400, t1: 9800 }); assert.equal(S.p(0).bal, b - 1800);
+  S.no(0, { t: 'cambiar', de: 't1', a: 't0', x: 5e6 }, /solo tienes 980 mil/); S.no(1, { t: 'cambiar', de: 't2', a: 't0', todo: 1 }, /No tienes/); S.no(0, { t: 'cambiar', de: 't0', a: 'int', x: 1 }, /./); S.no(0, { t: 'cambiar', de: 't0', a: 't0', x: 1 }, /distintas/); S.no(0, { t: 'cambiar', de: 't0', a: 't2', x: -5 }, /Revisa/);
+  S.op(0, { t: 'pagar', a: S.p(1).id, x: 200, tab: 't2' }); assert.equal(S.p(0).div.t2, 68400); assert.equal(S.p(1).div.t0, b + 10000);
+  assert.deepEqual(S.ver(0).tx[0].uso, [['t2', 10000]]); assert.ok(!('uso' in S.ver(1).tx[0]), 'quien recibe no ve tus monedas');
   const resto = S.p(0).bal; S.op(0, { t: 'pagar', a: S.p(1).id, x: resto / 100 - 50 }); assert.equal(S.p(0).bal, 5000); assert.equal(Object.values(S.p(0).div).reduce((a, x) => a + x, 0), 5000);
-  S.op(0, { t: 'cambiar', de: Object.keys(S.p(0).div)[0], a: 't2', todo: 1 }); assert.deepEqual(S.p(0).div, { t2: 5000 });
+  S.op(0, { t: 'cambiar', de: Object.keys(S.p(0).div)[0], a: S.p(0).div.t1 ? 't0' : 't1', todo: 1 }); assert.deepEqual(Object.values(S.p(0).div), [4900]);
 });
 
 test('inversiones: privadas, con tope, comisión al retirar y no alimentan el pozo', () => {
@@ -22,16 +22,15 @@ test('inversiones: privadas, con tope, comisión al retirar y no alimentan el po
   S.p(0).ofe.push('f03'); const d = S.p(0).bal; S.op(0, { t: 'invertir', f: 'ahorro', x: 100 }); assert.equal(S.p(0).bal, d - 10000, 'El banco no paga tus inversiones');
 });
 
-test('casas y hoteles: color completo, parejo, piezas del banco y todo un color de una vez', () => {
+test('casas y hoteles: color completo, parejo, sin límite de piezas y todo un color de una vez', () => {
   const S = mesa(2, {}, [{ ed: 'm-clasico', n: 'S', sim: 'M', ini: 1500, sal: 200 }]); S.p(0).bal = 9e6; S.op(0, { t: 'comprar', i: 0 }); S.no(0, { t: 'casas', b: 't0', col: S.M.props[0].col }, /completa/); S.op(0, { t: 'comprar', i: 1 });
   const [a, b] = S.M.props.map((q) => q.id), col = S.M.props[0].col; S.op(0, { t: 'casa', id: a }); S.no(0, { t: 'casa', id: a }, /parejo: primero en/); assert.equal(S.M.ev.cartas[0].h, 1);
-  S.op(0, { t: 'casa', id: b }); for (let i = 0; i < 4; i++) S.op(0, { t: 'casas', b: 't0', col }); assert.deepEqual(S.M.props.map((q) => q.h), [5, 5]); assert.deepEqual(S.ver(1).reserva.t0, [32, 10]); assert.match(S.M.news[0].m, /puso un hotel/); S.no(0, { t: 'casas', b: 't0', col }, /no se puede/);
+  S.op(0, { t: 'casa', id: b }); for (let i = 0; i < 4; i++) S.op(0, { t: 'casas', b: 't0', col }); assert.deepEqual(S.M.props.map((q) => q.h), [5, 5]); assert.match(S.M.news[0].m, /puso un hotel/); S.no(0, { t: 'casas', b: 't0', col }, /no se puede/);
   S.op(0, { t: 'casa', id: a, vende: 1 }); S.no(0, { t: 'casa', id: a, vende: 1 }, /Vende parejo/); S.op(0, { t: 'casas', b: 't0', col, vende: 1 }); assert.deepEqual(S.M.props.map((q) => q.h), [4, 4]);
-  const z = S.M.props[0]; S.M.props.push({ ...z, id: 'zz', i: 9, h: 24, o: S.p(1).id, col: 77 }); S.M.props.at(-1).h = 4; for (let i = 0; i < 6; i++) S.M.props.push({ ...S.M.props.at(-1), id: 'y' + i, i: 20 + i }); S.M.props[0].h = 0; S.M.props[1].h = 4; S.no(0, { t: 'casa', id: a }, /sin casas/);
 });
 
 test('gemas y Lotería: un giro por tiro, la casa gana en promedio y el bote crece', () => {
-  const S = mesa(2), g = (f) => S.p(0).inv[f]?.v || 0; S.op(0, { t: 'cambiar', de: 't0', a: 'int', todo: 1 }); const b = S.p(0).bal; S.op(0, { t: 'gema', f: 'espacio', n: 1 }); assert.equal(g('espacio'), 1); assert.equal(S.p(0).bal, b - 25000); assert.equal(S.ver(0).enInv, Math.floor(S.M.inv.espacio.p * 100));
+  const S = mesa(2), g = (f) => S.p(0).inv[f]?.v || 0; const b = S.p(0).bal; S.op(0, { t: 'gema', f: 'espacio', n: 1 }); assert.equal(g('espacio'), 1); assert.equal(S.p(0).bal, b - 25000); assert.equal(S.ver(0).enInv, Math.floor(S.M.inv.espacio.p * 100));
   const bote = S.M.bote, d = S.p(0).bal; assert.ok(GEMAS.every((x) => x[2] > LOTE)); S.op(0, { t: 'loteria' }); assert.equal(S.M.tx.find((x) => /Boleto/.test(x.por)).c, LOTE * 100); assert.equal(S.M.ev.rueda.k, 'loteria'); assert.ok(S.M.bote > bote || S.M.ev.rueda.i === 7); assert.equal(g('espacio'), 1, 'ya no gasta gemas'); assert.ok(d); S.no(0, { t: 'loteria' }, /Ya jugaste/);
   const c = S.p(0).bal; S.op(0, { t: 'gema', f: 'espacio', n: 1, vende: 1 }); assert.ok(S.p(0).bal > c && Object.values(S.M.inv).length === 9); S.no(0, { t: 'gema', f: 'espacio', n: 1, vende: 1 }, /tantas/);
   let suma = 0; const N = 6000; for (let i = 0; i < N; i++) { Object.assign(S.p(0), { lot: 0, bal: 1e8, div: null, obra: 0, gratis: 0 }); S.M.bote = 200000; S.op(0, { t: 'loteria' }); suma += S.p(0).bal - 1e8 + LOTE * 100 + S.p(0).obra * 10000 + S.p(0).gratis * 22000; } assert.ok(suma / N / 100 < LOTE && suma / N / 100 > 55, 'un boleto regresa ' + suma / N / 100);
@@ -60,7 +59,7 @@ test('vaquita: el único socio que cae le paga al banco lo que no es suyo; la hi
 
 test('vaquita: ocho celulares compran el mismo 60 % al mismo instante y solo gana uno', async () => {
   let G = null; const alm = { leer: async () => { await new Promise((r) => setTimeout(r, Math.random() * 6)); return { M: structuredClone(G), marca: G.v }; }, guardar: async (c, M, m) => { await new Promise((r) => setTimeout(r, Math.random() * 6)); if ((G?.v ?? null) !== m) return false; G = M; return true; } };
-  const H = ['spider', 'hulk', 'iron', 'thor', 'cap', 'strange', 'panther', 'widow'].slice(0, 8), pide = async (d) => (await atender(alm, d))[1], a = await pide({ a: 'crear', tableros: CL, exp: {}, n: 'J0', h: H[0], pin: '1111' }), t = [a.tok]; for (let i = 1; i < 6; i++) { const r = await pide({ a: 'unir', code: a.code, n: 'J' + i, h: H[i], pin: '1111' }); if (r.tok) t.push(r.tok); } assert.ok(t.length > 3);
+  const H = ['spider', 'coche', 'iron', 'maleta', 'boleto', 'jean', 'panther', 'widow'].slice(0, 8), pide = async (d) => (await atender(alm, d))[1], a = await pide({ a: 'crear', tableros: CL, exp: {}, n: 'J0', h: H[0], pin: '1111' }), t = [a.tok]; for (let i = 1; i < 6; i++) { const r = await pide({ a: 'unir', code: a.code, n: 'J' + i, h: H[i], pin: '1111' }); if (r.tok) t.push(r.tok); } assert.ok(t.length > 3);
   Object.assign(G.pl[0], { usa: 1, pos: G.tab[0].cas.indexOf(21) }); await pide({ a: 'op', code: a.code, tok: t[0], op: { t: 'comprar', i: 21, pct: 40 }, k: 'a' }); assert.equal(G.props.length, 1); G.hasta = 0; const antes = G.pl.map((p) => p.bal), rs = await Promise.all(t.slice(1).map((tok, i) => pide({ a: 'op', code: a.code, tok, op: { t: 'entrarle', id: G.props[0].id, pct: 60 }, k: 'z' + i })));
   const ok = rs.filter((r) => r.vista); assert.equal(ok.length, 1); assert.ok(rs.filter((r) => r.error).every((r) => /Te ganaron/.test(r.error)), JSON.stringify(rs.map((r) => r.error))); assert.deepEqual(Object.values(G.props[0].s), [40, 60]); assert.equal(G.pl.filter((p, i) => p.bal !== antes[i]).length, 1);
 });

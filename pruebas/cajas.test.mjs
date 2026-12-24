@@ -72,10 +72,10 @@ test('hipotecas: 10 % al recibir, sin hipoteca donde no hay y se vende al banco'
   const F = M1('t-fm'), f = dale(F, 0, 0), b = F.p(0).bal; f.mort = 1; F.op(0, { t: 'alBanco', id: f.id }); assert.equal(F.p(0).bal - b, f.price * 50); const C = M1('m-clasico'); C.no(0, { t: 'alBanco', id: dale(C, 0, 0).id }, /hipotécala/);
 });
 
-test('no se vende, cambia ni hipoteca si otra del color tiene casas; el hotel se vende aunque no haya 4 casas', () => {
+test('no se vende, cambia ni hipoteca si otra del color tiene casas; el hotel se vende y quedan 4 casas', () => {
   const S = M1('m-clasico'), a = dale(S, 0, 0), b = dale(S, 0, 1); a.h = 1; S.no(0, { t: 'hipoteca', id: b.id }, /construcciones de/); S.no(0, { t: 'subasta', prop: b.id }, /construcciones de/); S.no(0, { t: 'trato', a: S.p(1).id, doy: [b.id] }, /construcciones de/);
-  a.h = 5; b.h = 5; let k = 0; for (const i of [2, 3, 4, 5, 6, 7, 8]) { const z = dale(S, 1, i); if (z.k === 'c' && k < 30) { z.h = Math.min(4, 30 - k); k += z.h; } } for (const i of [9, 10, 11, 12]) { const z = dale(S, 1, i); if (z.k === 'c' && k < 30) { z.h = Math.min(4, 30 - k); k += z.h; } } assert.equal(S.ver(0).reserva.t0[0], 2);
-  const v = S.p(0).bal; S.op(0, { t: 'casa', id: a.id, vende: 1 }); assert.equal(S.M.props[0].h, 2); assert.equal(S.ver(0).reserva.t0[0], 0); assert.equal(S.p(0).bal - v, 3 * a.hc * 50);
+  a.h = 5; b.h = 5;
+  const v = S.p(0).bal; S.op(0, { t: 'casa', id: a.id, vende: 1 }); assert.equal(S.M.props[0].h, 4); assert.equal(S.p(0).bal - v, a.hc * 50);
 });
 
 test('liberar una vaquita incompleta solo cobra lo que tiene dueño', () => {
@@ -137,7 +137,7 @@ test('lo escrito coincide con lo que cobra el banco', () => {
 const DUEÑO = ['m-super', 't-marvel', 't-fm150'].map(caja), tres = (n = 3) => mesa(n, {}, DUEÑO), limpia = (S) => S.M.pl.forEach((p, i) => { p.h = ['hulk', 'panther', 'strange', 'thor'][i]; });
 
 test('sinergias: qué se activa en cada mesa', () => {
-  assert.ok(SINERGIAS.length >= 6 && SINERGIAS.length <= 8); const k = (l) => activas(l.map((ed) => deCaja(ed))).map((s) => s[0]);
+  assert.ok(SINERGIAS.length >= 6 && SINERGIAS.length <= 10); const k = (l) => activas(l.map((ed) => deCaja(ed))).map((s) => s[0]);
   for (const f of ['t-fm', 't-fm150']) assert.ok(k(['m-super', 't-marvel', f]).length >= 6, f); assert.ok(!k(['m-clasico']).includes('gemas')); assert.ok(!k(['m-empire', 't-fm150']).includes('aerolinea'));
   for (const h of ['cap', 'spider', 'thor', 'strange', 'iron']) assert.ok(deCaja('t-marvel').cat.some((q) => personaje('t-marvel', q.n) === h), h); for (const id of ['t-fm', 't-fm150', 't-monte']) assert.ok(deCaja(id).cat.some((q) => aerolinea(id, q)) && deCaja(id).cat.some((q) => esPais(id, q.n, 'Estados Unidos')), id);
 });

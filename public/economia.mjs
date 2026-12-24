@@ -1,6 +1,6 @@
 // Divisas, inversiones y Lotería: lo que comparten el banco y la pantalla.
-// La moneda internacional vale igual en toda la mesa: 1,500 es el dinero inicial de cualquier caja.
-export const INTER = { id: 'int', n: 'Dinero para todos los tableros', sim: '◆', ini: 1500, ed: '' };
+// INTER ya no se usa en el juego: solo queda para leer movimientos de mesas viejas.
+export const INTER = { id: 'int', n: 'Dinero de antes', sim: '◆', ini: 1500, ed: '' };
 
 // Fondos: [clave, nombre, qué lo mueve, riesgo, qué tan brava es, de 0 a 22, color]
 export const FONDOS = [
@@ -9,7 +9,7 @@ export const FONDOS = [
   ['trenes', 'Fondo Transportes', 'Vale más cuando alguien paga renta en un tren, una aerolínea u otro transporte.', 'Se mueve', 6, '#5b6675'],
   ['hoteles', 'Fondo Hoteles', 'Sube mucho cuando alguien pone un hotel. Si quien lo pone tiene de este fondo, no sube. Baja cuando alguien vende un hotel.', 'Arriesgado', 10, '#d6131c'],
 ];
-// Gemas: [clave, nombre, precio base en moneda internacional, qué tan brava es, de 0 a 22, color]
+// Gemas: [clave, nombre, precio base en escala de 1,500, qué tan brava es, de 0 a 22, color]
 export const GEMAS = [
   ['espacio', 'Gema del Espacio', 250, 7, '#2467d1'], ['mente', 'Gema de la Mente', 300, 9, '#e0ae00'], ['tiempo', 'Gema del Tiempo', 350, 11, '#17803d'],
   ['realidad', 'Gema de la Realidad', 400, 14, '#d6131c'], ['poder', 'Gema del Poder', 500, 17, '#7b3fa0'], ['alma', 'Gema del Alma', 600, 22, '#e2700f'],
@@ -30,7 +30,7 @@ export const JOYAS = [
   ['cubo', 'Cubo cósmico', 500, 45, 'Cuando cobras Salida, se tira un dado. El banco te da {45} por cada punto.'],
   ['reactor', 'Reactor de energía', 600, 175, 'Cuando cobras Salida, el banco te da {175}.'],
 ];
-export const queHace = (j, f = (x) => '◆' + x) => j[4].replace(/\{(\d+)\}/g, (_, x) => f(Number(x)));
+export const queHace = (j, f = (x) => 'M' + x) => j[4].replace(/\{(\d+)\}/g, (_, x) => f(Number(x)));
 // Hay tesoros que no sirven en todas las mesas: sin construcciones, los puños no hacen nada; si los dados se tiran en la mesa, nadie va para atrás.
 export const sirveJoya = (k, tabs, exp = {}) => (k === 'punos' ? tabs.some((t) => devuelta(t) <= 0.5 && t.cat?.some((q) => q.hc > 0)) : k === 'garras' ? !!exp.carcel || tabs.some((t) => reglaDe(t).cel?.p !== 0) : k === 'reloj' ? tabs.some((t) => !t.mesa) : true);
 export const ARREBATO = 30; // % que sube el precio cada vez que alguien lo arrebata
@@ -42,7 +42,13 @@ export const COMISION = 2; // % al sacar dinero de lo que sube y baja
 export const CHASQUIDO = 10; // % de su dinero que cada rival le da a quien junta las seis gemas
 export const BOTE = 2000; // premio mayor con el que arranca La Corona
 export const AHORRO = 8; // % por cada Salida
-export const CASAS = 32, HOTELES = 12; // piezas del banco por tablero
+// --- Mercado de divisas. 1 es lo que valía cada moneda al empezar. Se mueve con el reloj y al azar, y poco a poco jala hacia 1.
+export const FX = { piso: 0.6, techo: 1.6, jala: 0.01, paso: 0.004, ruido: 0.005, pico: 0.02 };
+export const CUOTA = 2; // % que cobra el banco por cambiar. Pagar con cualquier dinero no cobra nada.
+export const FXSUBE = ['llegaron muchos turistas', 'el banco compró muchas', 'hubo buenas noticias del tablero', 'todos la andan buscando'], FXBAJA = ['el banco imprimió billetes de más', 'corrió un rumor feo', 'mucha gente la cambió por otra', 'hubo malas noticias del tablero'];
+export const CAMBIO = [
+  'Cada tablero usa su propio dinero.', 'Puedes pagar con el que quieras. La app hace la cuenta.', 'Cada dinero sube y baja de valor solo, al azar.', 'Flecha verde: ese dinero sube. Con él alcanza para más.', 'Flecha roja: ese dinero baja. Con él alcanza para menos.', 'Donde dice «Te conviene», ese es el mejor para pagar.', `Cambiar un dinero por otro cuesta ${CUOTA} %. Pagar no cuesta nada extra.`,
+];
 
 // --- Cómo se mueve la bolsa. Fiebre: de -1 (todos con miedo) a 1 (burbuja). r = brinco máximo del fondo o la gema.
 export const JALON = 2; // % que sube el precio con cada gema comprada, y baja con cada una vendida. En los fondos, 2 % por cada fortuna inicial metida.

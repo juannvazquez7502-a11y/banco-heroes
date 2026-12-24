@@ -15,7 +15,7 @@ export const motorPoderes = ({ no, mov, anda, u, tab, vivos, rival, aviso, viaje
   const suma = (q) => Object.values(partes(q)).reduce((a, b) => a + b, 0);
   const EX = {
     banco: da, cocho, rico: (M, p, x) => quita(M, p, otros(M, p).sort((a, b) => b.bal - a.bal)[0], x), azar: (M, p, x) => { const l = otros(M, p); return l.length ? quita(M, p, l[randomInt(l.length)], x) : 0; },
-    divisas: (M, p, x) => da(M, p, porDivisa(x, M.tab.length + 1)),
+    divisas: (M, p, x) => da(M, p, porDivisa(x, M.tab.length)),
     tesoro: (M, p, x) => da(M, p, conTope(x, JOYAS.filter(([k]) => M.joya[k]?.o === p.id).length)), gemas: (M, p, x) => da(M, p, conTope(x, GEMAS.reduce((a, [g]) => a + (p.inv[g]?.v || 0), 0))),
     mas: (M, p, x) => { p.mas += 1; return da(M, p, x); },
     bote: (M, p, x) => { const c = Math.round(u(M, p, x)); if (M.bote - c >= 100000) M.bote -= c; return da(M, p, x); }, // con el bote bajo, lo pone el banco

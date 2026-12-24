@@ -1,7 +1,6 @@
-// Portada de cada caja. Aquí solo van dibujos propios; cada quien puede poner la foto de su caja. DIBUJO = [fondo, franja, tinta, icono] para las demás.
-export const CAJA = {};
+// Portada de cada caja. CAJA = foto de la caja; DIBUJO = [fondo, franja, tinta, icono] para las demás.
+export const CAJA = { 'm-super': 'cajasuper', 't-marvel3': 'cajamarvel', 't-fm': 'cajamundial', 't-mex': 'cajamexicano' };
 export const DIBUJO = {
-  'm-super': ['#0b2f6b', '#e8b93a', '#14161f', 'banco'], 't-marvel3': ['#0a5aa8', '#e5342c', '#ffffff', 'escudo'], 't-fm': ['#0b4fa5', '#ffdf2b', '#14161f', 'globo'],
   'm-clasico': ['#c8141c', '#ffffff', '#c8141c', 'sombrero'], 'm-banco15': ['#0b5fa5', '#ffdf2b', '#14161f', 'banco'], 'm-mundo': ['#0a7a6b', '#ffffff', '#075247', 'globo'], 'm-ultimate': ['#14161f', '#e8b93a', '#14161f', 'rayo'],
   'm-hoy15': ['#5b2a86', '#ffdf2b', '#14161f', 'hotel'], 'm-hoy': ['#17803d', '#ffffff', '#0d5427', 'casa'], 'm-tramposos': ['#1f1f26', '#e5342c', '#ffffff', 'candado'], 'm-millonario': ['#0f6b3a', '#f2c94c', '#14161f', 'billetes'],
   'm-empire': ['#8a1020', '#f2c94c', '#14161f', 'corona'], 'm-junior': ['#f28a1c', '#ffffff', '#8a3d00', 'coche'], 'm-juniorb': ['#e4568b', '#ffffff', '#8a1746', 'alcancia'], 'm-mexico': ['#0b6b3c', '#ffffff', '#c8141c', 'inicio'],

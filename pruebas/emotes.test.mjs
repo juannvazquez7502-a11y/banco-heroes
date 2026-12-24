@@ -6,7 +6,7 @@ import { EMOTES, EMO_ESPERA } from '../public/emotes.mjs';
 import { SONIDOS } from '../public/sonidos.mjs';
 const nueva = async () => {
   const G = new Map(), al = { leer: async (c) => (G.has(c) ? { M: structuredClone(G.get(c)), marca: G.get(c).v } : null), guardar: async (c, M, m) => { if (m !== null && G.get(c)?.v !== m) return false; G.set(c, structuredClone(M)); return true; } };
-  const pide = async (d) => (await atender(al, d)), a = (await pide({ a: 'crear', h: 'spider', n: 'Leo', pin: '1111', exp: {}, tableros: [{ ed: 'm-clasico', n: 'Clásico', sim: 'M', ini: 1500, sal: 200 }] }))[1], b = (await pide({ a: 'unir', code: a.code, h: 'thor', n: 'Mía', pin: '1111' }))[1];
+  const pide = async (d) => (await atender(al, d)), a = (await pide({ a: 'crear', h: 'spider', n: 'Leo', pin: '1111', exp: {}, tableros: [{ ed: 'm-clasico', n: 'Clásico', sim: 'M', ini: 1500, sal: 200 }] }))[1], b = (await pide({ a: 'unir', code: a.code, h: 'panther', n: 'Mía', pin: '1111' }))[1];
   return { G, pide, a, b, code: a.code };
 };
 test('emotes: ocho, sin repetir, cada uno con dibujo y sonido', () => {

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { atender } from '../src/api.mjs';
-import { EDICIONES, CARTAS, HEROES, aComun, deComun, dinero } from '../public/catalogo.mjs';
+import { FISICAS } from '../public/poderes.mjs';
+import { EDICIONES, CARTAS, aComun, deComun, dinero } from '../public/catalogo.mjs';
 
 const nuevo = () => { const m = new Map(); return { m,
   leer: async (c) => (m.has(c) ? { M: structuredClone(m.get(c)), marca: m.get(c).v } : null),
@@ -9,7 +10,7 @@ const nuevo = () => { const m = new Map(); return { m,
 const T = [{ n: 'Súper', sim: 'M', ini: 1500, sal: 200 }, { n: 'Millones', sim: 'M', ini: 15e6, sal: 2e6 }, { n: 'Junior', sim: '$', ini: 20, sal: 2 }];
 let k = 0;
 const mesa = async (n = 3) => {
-  const S = nuevo(), hs = Object.keys(HEROES), J = [];
+  const S = nuevo(), hs = FISICAS, J = [];
   const [, c] = await atender(S, { a: 'crear', tableros: T, n: 'J0', h: hs[0], pin: '1111' });
   J.push(c.tok);
   for (let i = 1; i < n; i++) J.push((await atender(S, { a: 'unir', code: c.code, n: 'J' + i, h: hs[i], pin: '1111' }))[1].tok);

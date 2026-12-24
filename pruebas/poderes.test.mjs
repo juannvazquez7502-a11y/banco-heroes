@@ -20,7 +20,7 @@ const cobra = (S, de, a, x, prop, id = 'r1') => S.M.req.push({ id, de: S.p(de).i
 
 test('personajes: 26 en tres familias, textos sin huecos y claves de siempre', () => {
   assert.deepEqual(Object.keys(HEROES).slice(0, 8).sort(), ['cap', 'hulk', 'iron', 'marvel', 'panther', 'spider', 'strange', 'thor']);
-  const n = (f) => Object.values(PODERES).filter((p) => p.f === f).length; assert.equal(n('V'), 13); assert.deepEqual(Object.keys(PODERES).filter((k) => PODERES[k].caja).sort(), ['iron', 'jean', 'panther', 'spider', 'starlord', 'wanda', 'widow', 'wolverine']); assert.ok(n('M') >= 6 && n('T') >= 6);
+  const n = (f) => Object.values(PODERES).filter((p) => p.f === f).length; assert.equal(n('V'), 13); assert.deepEqual(Object.keys(PODERES).filter((k) => PODERES[k].caja).sort(), ['iron', 'jean', 'panther', 'spider', 'starlord', 'wanda', 'widow', 'wolverine']); assert.ok(n('M') >= 4 && n('T') >= 4);
   assert.equal(new Set(Object.values(PODERES).map((p) => p.t)).size, Object.keys(PODERES).length); assert.equal(new Set(Object.values(PODERES).map((p) => p.d)).size, Object.keys(PODERES).length);
   for (const [k, p] of Object.entries(PODERES)) {
     assert.match(k, /^[a-z]+$/); assert.ok(cuando(k)); for (const f of Object.keys(FAMILIAS)) assert.doesNotMatch(textoFamilia(k, f), /undefined|NaN/);
@@ -57,7 +57,7 @@ test('Marvel: Columpio, Vibranio, Martillazo, Vuelo cósmico y Aplasta', () => {
   let S = con(['spider', 'iron', 'cap']); S.op(0, { t: 'poder' }); assert.equal(S.p(0).mas, PODERES.spider.v[0]); assert.equal(S.p(0).vale.compra, 30); cuadra(S);
   S = con(['thor', 'iron']); S.p(1).usa = 1; S.p(1).pos = 10; S.op(0, { t: 'poder', a: S.p(1).id }); assert.equal(S.p(1).pos, 7); S.no(1, { t: 'poder' }, /botón/);
   S = con(['thor', 'iron']); S.no(0, { t: 'poder' }, /rival/); S.p(1).jail = 1; S.no(0, { t: 'poder', a: S.p(1).id }, /cárcel/); assert.equal(S.p(0).pow, 1);
-  S = con(['marvel', 'iron']); S.no(0, { t: 'poder', tab: 't2' }, /primero cobra Salida/); S.p(0).vuelta = 1; const b = S.p(0).bal; S.op(0, { t: 'poder', tab: 't2' }); assert.equal(S.p(0).tab, 't2'); assert.equal(S.p(0).pos, 0); const [e, x] = extraEn('marvel', S.M.tab[2]); assert.equal(e, 'divisas'); assert.equal(S.p(0).bal - b, c(PODERES.marvel.v[1] + Math.min(40, x * 4))); cuadra(S);
+  S = con(['marvel', 'iron']); S.no(0, { t: 'poder', tab: 't2' }, /primero cobra Salida/); S.p(0).vuelta = 1; const b = S.p(0).bal; S.op(0, { t: 'poder', tab: 't2' }); assert.equal(S.p(0).tab, 't2'); assert.equal(S.p(0).pos, 0); const [e, x] = extraEn('marvel', S.M.tab[2]); assert.equal(e, 'divisas'); assert.equal(S.p(0).bal - b, c(PODERES.marvel.v[1] + Math.min(40, x * 3))); cuadra(S);
   S = con(['marvel', 'iron']); S.p(0).jail = 1; S.no(0, { t: 'poder', tab: 't2' }, /cárcel/);
   // Hulk tira otra vez: paga los destrozos y no gira ruletas en ese tiro.
   for (let i = 0; i < 60; i++) { S = con(['hulk', 'iron', 'cap'], TRES, { parada: 1, carcel: 1, venta: 1 }); S.p(0).usa = 1; S.p(0).pos = 12; S.p(0).dob = 1; S.op(0, { t: 'poder' }); assert.equal(S.p(0).rul.length, 0); assert.equal(S.p(0).quieta, 0); if (!S.p(0).jail) assert.equal(S.p(0).dob, 1); assert.equal(S.M.tx.filter((z) => z.a === S.p(0).id && z.b && z.por === 'Poder: ¡Aplasta!').length, 2); cuadra(S); }

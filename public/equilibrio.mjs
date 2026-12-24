@@ -24,6 +24,6 @@ export const empareja = (t) => {
     // Cada casa que pagas sube la renta: si varias quedaron iguales, se reparten entre la de abajo y la de arriba.
     if (n > 2 && 'cd'.includes(q.k)) for (let i = n - 2; i > 0; i--) if (q.rs[i] >= q.rs[i + 1]) { let j = i - 1; while (j > 0 && q.rs[j] >= q.rs[i + 1]) j--; q.rs[i] = lindo(q.rs[j] + ((q.rs[i + 1] - q.rs[j]) * (i - j)) / (i + 1 - j), u); } }
 };
-// Cada tarjeta de la mesa tiene su propio símbolo. ◆ es la internacional.
+// Cada tarjeta de la mesa tiene su propio símbolo.
 export const SIMBOLOS = ['★', 'M', '$', '●', '▲', '■', '✦', '⬢', '✚'];
 export const simbolo = (t, usados) => { const a = t.sim === 'C' || /marvel|aveng/.test(t.ed || t.id || '') ? '★' : t.sim; return usados.includes(a) ? SIMBOLOS.find((s) => !usados.includes(s) && !'★M$'.includes(s)) : a; };

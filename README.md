@@ -2,7 +2,7 @@
 
 Banco para juntar tableros de Turista y Monopoly en una sola partida. Cada quien lleva su dinero, sus propiedades y sus cartas en su celular.
 
-Proyecto casero, sin fines de lucro. No está afiliado a Hasbro, Marvel, Fotorama, Novelty ni Montecarlo, y no incluye sus ilustraciones.
+Proyecto casero, sin fines de lucro. No está afiliado a Hasbro, Marvel, Fotorama, Novelty ni Montecarlo. Las fotos de cajas son de los juegos del autor y solo sirven para reconocerlos. Las imágenes de las fichas las hizo el autor con Gemini.
 
 - `public/`: la app, en GitHub Pages
 - `src/`: las reglas del banco

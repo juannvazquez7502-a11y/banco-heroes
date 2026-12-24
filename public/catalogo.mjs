@@ -24,6 +24,7 @@ export const EDICIONES = [
   ['t-marvel3', 'Turista', 'Marvel holográfico', 'C', 1500, 200, 1, 'Universo de Super Héroes, la caja con casillas VS y artefactos'],
   ['t-marvel', 'Turista', 'Marvel, Universo de Super Héroes', 'C', 1500, 200, 1, 'La caja anterior, con casillas POW y gemas'],
   ['t-fm', 'Turista', 'Mundial de Fotorama ($1,500)', '$', 1500, 200, 1, 'Caja con 200 billetes, de $5 a $500'],
+  ['t-mex', 'Turista', 'Mexicano de Fotorama', '$', 150000, 20000, 2, 'Estados de la República. Caja con 200 billetes, de $500 a $50,000'],
   ['t-fm150', 'Turista', 'Mundial de Fotorama ($150,000)', '$', 150000, 20000, 1, 'Billetes de $500 a $50,000'],
   ['t-fmele', 'Turista', 'Mundial Electrónico de Fotorama', '$', 150000, 20000, 1, 'Con sorpresas digitales'],
   ['t-monte', 'Turista', 'Mundial de Montecarlo', '$', 1500, 200, 1, 'Restaurantes, hoteles y aviones'],
@@ -31,7 +32,6 @@ export const EDICIONES = [
   ['t-suerte', 'Turista', 'De la Suerte', '$', 50000000, 2000000, 1, 'Novelty. Aquí no hay propiedades'],
   ['t-lol', 'Turista', 'Fashion L.O.L. Surprise', '$', 1500, 200, 1, 'Novelty'],
   ['t-dbz', 'Turista', 'Mundial Dragon Ball Z', '$', 1500, 200, 1, 'Se juega con créditos Z'],
-  ['t-mex', 'Turista', 'Mexicano de Fotorama', '$', 150000, 20000, 2, 'Estados de la República'],
   ['t-mexch', 'Turista', 'Mexicano de Chateau', '$', 1500, 200, 1, 'De Puebla a Mazatlán'],
   ['otra', 'Otro', 'Otro juego de propiedades', '$', null, null, 0, 'Bancopoly, Estanciero y similares'],
 ].map(([id, marca, n, sim, ini, sal, ok, nota]) => ({ id, marca, n, sim, ini, sal, ok, nota }));
@@ -69,8 +69,9 @@ export const CARTAS = [
 
 // El saldo se guarda en centésimas de una moneda común: el dinero inicial de cualquier edición vale 150,000 centésimas.
 export const INICIO = 150000;
-export const aComun = (t, a) => Math.round((a * INICIO) / t.ini);
-export const deComun = (t, c) => (c * t.ini) / INICIO;
+// t.fx dice cuánto vale hoy su moneda: 1 es lo de siempre.
+export const aComun = (t, a) => Math.round((a * INICIO * (t.fx || 1)) / t.ini);
+export const deComun = (t, c) => (c * t.ini) / INICIO / (t.fx || 1);
 
 export const dinero = (t, c) => {
   const v = deComun(t, c), s = v < 0 ? '−' : '', x = Math.abs(v);
