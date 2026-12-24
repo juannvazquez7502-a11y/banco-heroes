@@ -17,7 +17,22 @@ const golpe = (t = 0, d = 0.05, f = 1800, v = 0.5) => {
   const n = Math.ceil(ctx.sampleRate * d), b = ctx.createBuffer(1, n, ctx.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
   const s = ctx.createBufferSource(), q = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; q.type = 'bandpass'; q.frequency.value = f; g.gain.value = v; s.connect(q).connect(g).connect(sale); s.start(ctx.currentTime + t + 0.01);
 };
+// Una voz de caricatura: un zumbido que pasa por los tonos de una vocal.
+const VOCAL = { a: [[820, 1], [1250, 0.7], [2700, 0.3]], e: [[480, 1], [1900, 0.6], [2600, 0.3]], u: [[340, 1], [820, 0.5]] };
+const voz = (t, d, f, a, l = 'a', v = 0.9) => {
+  const T = ctx.currentTime + t + 0.01, w = ctx.createOscillator(), g = ctx.createGain(); w.type = 'sawtooth'; w.frequency.setValueAtTime(f, T); w.frequency.exponentialRampToValueAtTime(a, T + d);
+  g.gain.setValueAtTime(0.0001, T); g.gain.exponentialRampToValueAtTime(v, T + Math.min(0.03, d / 4)); g.gain.setValueAtTime(v, T + d * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, T + d);
+  for (const [q, k] of VOCAL[l]) { const b = ctx.createBiquadFilter(), z = ctx.createGain(); b.type = 'bandpass'; b.frequency.value = q; b.Q.value = 5; z.gain.value = k; w.connect(b).connect(z).connect(g); } g.connect(sale); w.start(T); w.stop(T + d + 0.02);
+};
 const S = {
+  'em-risa'() { [440, 494, 466, 440, 415, 392, 349, 330].forEach((f, i) => { golpe(i * 0.15, 0.05, 1700, 0.35); voz(i * 0.15 + 0.035, 0.105, f * 1.08, f * 0.9); }); },
+  'em-llora'() { voz(0, 0.75, 520, 392); voz(0.85, 0.16, 466, 523, 'u'); voz(1.05, 0.8, 494, 330); [1.95, 2.15].forEach((t) => { golpe(t, 0.05, 1200, 0.3); voz(t + 0.03, 0.09, 440, 494, 'u'); }); },
+  'em-enojo'() { [0, 0.05].forEach((x) => voz(x, 0.9, 118 + x * 200, 92, 'e', 1)); golpe(0.7, 0.6, 5200, 0.7); golpe(0.72, 0.6, 3400, 0.5); golpe(0.7, 0.12, 160, 1); },
+  'em-burla'() { [[392, 0], [392, 0.2], [330, 0.4], [440, 0.6], [392, 0.8], [330, 1]].forEach(([f, t], i) => voz(t, i > 4 ? 0.34 : 0.17, f, f, 'e')); golpe(1.42, 0.3, 420, 0.9); nota(150, 1.42, 0.3, 'sawtooth', 0.22, 95); },
+  'em-aplauso'() { for (let i = 0; i < 46; i++) { const t = i < 6 ? i * 0.17 : 1 + Math.random() * 1.1; golpe(t, 0.035, 1300 + Math.random() * 1200, i < 6 ? 0.9 : 0.5); } },
+  'em-susto'() { voz(0, 0.12, 392, 440, 'u'); voz(0.16, 0.95, 660, 1050); nota(1400, 0.16, 0.9, 'sine', 0.1, 1900); },
+  'em-rico'() { golpe(0, 0.04, 3200, 0.6); golpe(0.08, 0.05, 2400, 0.6); [1976, 2637].forEach((f, i) => nota(f, 0.14 + i * 0.09, 0.5, 'sine', 0.34)); for (let i = 0; i < 9; i++) { nota(2349 + (i % 4) * 330, 0.55 + i * 0.1, 0.14, 'triangle', 0.2); golpe(0.55 + i * 0.1, 0.03, 4200, 0.18); } },
+  'em-sueno'() { [0, 1.35].forEach((t) => { for (let i = 0; i < 9; i++) golpe(t + i * 0.065, 0.06, 260 + i * 12, 0.9); nota(72, t, 0.6, 'sawtooth', 0.16, 88); nota(880, t + 0.7, 0.5, 'sine', 0.14, 520); }); },
   entra() { nota(1047, 0, 0.16, 'sine', 0.5); nota(1568, 0.1, 0.4, 'sine', 0.5); nota(3136, 0.1, 0.25, 'sine', 0.1); }, // cayó lana
   sale() { nota(880, 0, 0.14, 'sine', 0.45); nota(587, 0.11, 0.3, 'sine', 0.45); }, // salió una transferencia
   paga() { nota(392, 0, 0.24, 'triangle', 0.5); nota(330, 0.2, 0.26, 'triangle', 0.5); nota(262, 0.42, 0.6, 'triangle', 0.5, 233); }, // toca pagar

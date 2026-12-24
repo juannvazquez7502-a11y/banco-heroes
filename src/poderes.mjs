@@ -4,7 +4,7 @@ import { randomInt } from 'node:crypto';
 import { PODERES, ESPERA, EN_MESA, VUELTA, MINUTOS, extraEn, conTope, porDivisa } from '../public/poderes.mjs';
 import { GEMAS, JOYAS } from '../public/economia.mjs';
 
-export const motorPoderes = ({ no, mov, anda, u, tab, vivos, rival, aviso, viaje, valor, partes, parte, arregla, nivel, suelta, tirar, alcanza }) => {
+export const motorPoderes = ({ no, mov, anda, u, tab, vivos, rival, aviso, viaje, valor, partes, parte, arregla, nivel, suelta, tirar, alcanza, alUsar }) => {
   const P = (p) => PODERES[p.h], por = (p) => 'Poder: ' + P(p).t, libra = (p) => p.ofe.includes('f03'); // con El banco no pagas nada: ahí no hay qué ahorrar
   const listo = (p, ...h) => Boolean(h.includes(p.h) && p.pow && !p.out);
   const da = (M, p, x) => { const c = Math.round(u(M, p, x)); if (c > 0) mov(M, null, p, c, por(p)); return Math.max(0, c); };
@@ -31,7 +31,7 @@ export const motorPoderes = ({ no, mov, anda, u, tab, vivos, rival, aviso, viaje
   // Gasta el poder y suma el extra del tablero donde está la ficha. c es lo que ya dio el poder.
   const gasta = (M, p, c, que = '', mas = {}) => {
     p.pow = 0; const [e, x, y] = extraEn(p.h, tab(M, p.tab)), t = c + EX[e](M, p, x, y);
-    aviso(M, `${p.n} usó ${P(p).t}${que}${t ? ': {$}' : ''}`, { k: 'turno', c: t, de: p.id, ...mas });
+    aviso(M, `${p.n} usó ${P(p).t}${que}${t ? ': {$}' : ''}`, { k: 'turno', c: t, de: p.id, ...mas }); alUsar(M, p);
   };
 
   const BOTON = {

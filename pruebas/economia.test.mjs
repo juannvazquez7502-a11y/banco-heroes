@@ -67,7 +67,7 @@ test('vaquita: ocho celulares compran el mismo 60 % al mismo instante y solo gan
 
 test('objetos: uno solo de cada uno, se arrebata pagando 30 % más y paga en cada Salida', () => {
   const S = mesa(2), b = S.p(0).bal; S.op(0, { t: 'joya', k: 'escudo' }); assert.equal(S.p(0).bal, b - 20000); S.no(0, { t: 'joya', k: 'escudo' }, /Ya es tuyo/); S.no(1, { t: 'joya', k: 'escudo' }, /siguiente tiro/); S.M.tiros++; const c = S.p(1).bal; S.op(1, { t: 'joya', k: 'escudo' }); assert.equal(S.p(0).bal, b + 6000); assert.equal(S.p(1).bal, c - 26000);
-  S.op(1, { t: 'salida', tab: 't0' }); assert.ok(S.M.tx.some((x) => x.c === 5000 && /te paga/.test(x.por))); S.no(0, { t: 'joya', k: 'escudo', vende: 1 }, /no es tuyo/); const d = S.p(1).bal; S.op(1, { t: 'joya', k: 'escudo', vende: 1 }); assert.equal(S.p(1).bal, d + 12000); assert.ok(!S.M.joya.escudo);
+  S.M.joya.reactor = { o: S.p(1).id, p: 60000, t: -1 }; S.op(1, { t: 'salida', tab: 't0' }); assert.ok(S.M.tx.some((x) => x.c === 17500 && x.por === 'Reactor de energía')); S.no(0, { t: 'joya', k: 'escudo', vende: 1 }, /no es tuyo/); const d = S.p(1).bal; S.op(1, { t: 'joya', k: 'escudo', vende: 1 }); assert.equal(S.p(1).bal, d + 12000); assert.ok(!S.M.joya.escudo);
 });
 
 test('fallas de la revisión: renta doble, deuda, casas gratis, preso y administrador en bancarrota', () => {

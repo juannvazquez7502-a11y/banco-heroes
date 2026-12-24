@@ -6,6 +6,8 @@ export const arranque = (l, tienda) => Math.round(((ARRANQUE[Math.min(l.length, 
 // Rentas muy altas: desde 20 % del dinero inicial crecen más despacio y nunca llegan a 50 %. Así una visita no te saca del juego, y cada casa siempre suma.
 export const SUAVE = 20, RENTA_MAX = 50, escala = (t) => (t.ini < 200 ? 0.5 : 10 ** Math.max(0, Math.round(Math.log10(t.ini / 1500))));
 export const suaviza = (x, inicio, t) => { const uno = (inicio * t.ini) / 1500 / 1e4, h = SUAVE * uno, w = (RENTA_MAX - SUAVE) * uno, u = t.ini < 200 ? 10 : 1 / escala(t); return x <= h ? x : Math.floor((h + (w * (x - h)) / (x - h + w)) * u) / u; }; // inicio va en centavos; x y el resultado, en billetes de esa caja
+export const CON_PARTE = 2; // casas que puedes poner donde mandas, si de las demás del color solo tienes una parte
+export const COLCHON = 10; // % del dinero inicial: a un socio no se le cobra una obra si quedaría con menos
 export const RINDE = 0.7; // lo que debe rendir en promedio una propiedad por visita, contra su precio
 export const CADA = 0.7, PASO = 0.5, TOPE = 4; // cada tantas Salidas por jugador, las rentas suben medio tanto
 export const REMONTA = 2; // quien va en último lugar cobra doble su Salida y paga las rentas sin la subida

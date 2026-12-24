@@ -14,11 +14,25 @@ export const GEMAS = [
   ['espacio', 'Gema del Espacio', 250, 7, '#2467d1'], ['mente', 'Gema de la Mente', 300, 9, '#e0ae00'], ['tiempo', 'Gema del Tiempo', 350, 11, '#17803d'],
   ['realidad', 'Gema de la Realidad', 400, 14, '#d6131c'], ['poder', 'Gema del Poder', 500, 17, '#7b3fa0'], ['alma', 'Gema del Alma', 600, 22, '#e2700f'],
 ];
-// Objetos únicos: [clave, nombre, precio base, lo que paga en cada Salida, icono]
+import { reglaDe, devuelta } from './cajas.mjs';
+// Tesoros, uno de cada uno: [clave, nombre, precio base, su número, qué hace]. {} es dinero. Cada uno hace algo distinto.
 export const JOYAS = [
-  ['escudo', 'Escudo de vibranio', 200, 50, 'candado'], ['telarana', 'Lanzatelarañas', 250, 65, 'zapato'], ['martillo', 'Martillo del trueno', 350, 95, 'martillo'],
-  ['ojo', 'Ojo místico', 450, 125, 'globo'], ['reactor', 'Reactor de energía', 600, 175, 'servicio'],
+  ['garras', 'Garras de acero', 60, 100, 'El banco te regresa lo que pagas por salir de la cárcel.'],
+  ['escudo', 'Escudo de vibranio', 200, 20, 'Cuando pagas una renta, el banco te regresa 20 %.'],
+  ['reloj', 'Reloj al revés', 200, 30, 'Cuando los dados te mandan para atrás, el banco te da {30}.'],
+  ['telarana', 'Lanzatelarañas', 250, 25, 'Cuando otro jugador cobra Salida, te da {25} de su dinero.'],
+  ['suertudo', 'Dado de la suerte', 250, 35, 'Cuando sacas dobles, el banco te da {35}.'],
+  ['varita', 'Varita escarlata', 250, 50, 'Cuando un evento te hace pagarle al banco, pagas la mitad.'],
+  ['punos', 'Puños gigantes', 300, 20, 'Cuando construyes, el banco te regresa 20 % de lo que le pagaste. No sirve en los juegos donde el banco te regresa todo al vender.'],
+  ['collar', 'Collar de pantera', 300, 80, 'Cuando usas tu poder, el banco te da {80}.'],
+  ['ojo', 'Ojo místico', 300, 50, 'Si una carta te quita dinero, el banco te regresa la mitad. Si una carta te da dinero, el banco te da la mitad más.'],
+  ['martillo', 'Martillo del trueno', 350, 20, 'Cuando te pagan una renta, el banco te da 20 % más.'],
+  ['cubo', 'Cubo cósmico', 500, 45, 'Cuando cobras Salida, se tira un dado. El banco te da {45} por cada punto.'],
+  ['reactor', 'Reactor de energía', 600, 175, 'Cuando cobras Salida, el banco te da {175}.'],
 ];
+export const queHace = (j, f = (x) => '◆' + x) => j[4].replace(/\{(\d+)\}/g, (_, x) => f(Number(x)));
+// Hay tesoros que no sirven en todas las mesas: sin construcciones, los puños no hacen nada; si los dados se tiran en la mesa, nadie va para atrás.
+export const sirveJoya = (k, tabs, exp = {}) => (k === 'punos' ? tabs.some((t) => devuelta(t) <= 0.5 && t.cat?.some((q) => q.hc > 0)) : k === 'garras' ? !!exp.carcel || tabs.some((t) => reglaDe(t).cel?.p !== 0) : k === 'reloj' ? tabs.some((t) => !t.mesa) : true);
 export const ARREBATO = 30; // % que sube el precio cada vez que alguien lo arrebata
 export const EMPENO = 60; // % del precio base que da la casa de empeño
 export const PASO = 10; // una propiedad se compra completa o en partes de 10 en 10 %

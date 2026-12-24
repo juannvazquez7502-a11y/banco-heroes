@@ -1,6 +1,6 @@
 // Atiende las peticiones de los celulares. "almacen" guarda mesas: leer(code) -> {M, marca} | null, y guardar(code, M, marca) -> bool.
 import { randomInt } from 'node:crypto';
-import { crear, unir, operar, ver, foto, reloj, precios, Falla } from './juego.mjs';
+import { crear, unir, operar, ver, foto, emote, emotes, reloj, precios, Falla } from './juego.mjs';
 
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const codigo = () => Array.from({ length: 5 }, () => LETRAS[randomInt(LETRAS.length)]).join('');
@@ -24,8 +24,9 @@ export const atender = async (almacen, d) => {
       if (d.a === 'ver') {
         // El reloj avanza con quien pregunta. Los precios nuevos no cuentan como jugada: solo bajan ellos.
         const r = reloj(M); if (r > 1) M.v++; if (r && !(await almacen.guardar(code, M, g.marca))) continue;
-        return [200, M.v !== d.v ? ver(M, d.tok) : d.b === undefined || d.b === (M.rel?.n || 0) ? { igual: 1 } : { igual: 1, ...precios(M, d.tok) }];
+        const r2 = M.v !== d.v ? ver(M, d.tok) : d.b === undefined || d.b === (M.rel?.n || 0) ? { igual: 1 } : { igual: 1, ...precios(M, d.tok) }, em = emotes(M); return [200, em.length ? { ...r2, em } : r2];
       }
+      if (d.a === 'emote') { if (emote(M, d.tok, d.k) && !(await almacen.guardar(code, M, g.marca))) continue; return [200, { ok: 1 }]; }
       if (d.a === 'foto') {
         const clave = `${code}-${d.id}`; foto(M, d.tok, String(d.id), d.img); if (d.img === undefined) return [200, { img: await almacen.leeFoto(clave) }];
         M.v++; await almacen.ponFoto(clave, d.img); if (await almacen.guardar(code, M, g.marca)) return [200, { vista: ver(M, d.tok) }]; continue;

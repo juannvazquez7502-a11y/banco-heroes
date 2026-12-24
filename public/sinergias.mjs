@@ -13,7 +13,7 @@ const QUIEN = {
 };
 const PERSONAJE = new Map(Object.entries(QUIEN).flatMap(([k, l]) => l.map((n) => [n, k]))), MARVEL = ['t-marvel', 't-marvel3', 'm-marvel', 'm-avengers'];
 export const personaje = (ed, n) => (MARVEL.includes(ed) && !(ed === 't-marvel3' && n === 'Ms. Marvel') ? PERSONAJE.get(n) : undefined);
-export const TESORO = { escudo: 'cap', telarana: 'spider', martillo: 'thor', ojo: 'strange', reactor: 'iron' };
+export const TESORO = { garras: 'wolverine', escudo: 'cap', reloj: 'widow', telarana: 'spider', suertudo: 'starlord', varita: 'wanda', punos: 'hulk', collar: 'panther', ojo: 'strange', martillo: 'thor', cubo: 'marvel', reactor: 'iron' };
 
 // Las calles del Monopoly clásico están en Atlantic City, así que cuentan como Estados Unidos.
 const CIUDAD = { Tokio: 'Japón', Barcelona: 'España', Madrid: 'España', Estambul: 'Turquía', Toronto: 'Canadá', Vancouver: 'Canadá', Montreal: 'Canadá', Roma: 'Italia', 'Shanghái': 'China', 'Pekín': 'China', 'Hong Kong': 'China', 'Sídney': 'Australia', 'Nueva York': 'Estados Unidos', Londres: 'Inglaterra', 'Jerusalén': 'Israel', 'París': 'Francia', 'Ciudad del Cabo': 'Sudáfrica', 'Moscú': 'Rusia', Santiago: 'Chile', 'Ciudad de México': 'México', Lima: 'Perú', 'Ámsterdam': 'Holanda', Giethoorn: 'Holanda' };
@@ -28,7 +28,7 @@ export const SINERGIAS = [
   ['multiverso', 'rayo', 'Multiverso', `Si juegas con un héroe y también tienes su tarjeta, esa tarjeta cobra ${MULTIVERSO} % más de renta. También pasa si tienes al mismo personaje en dos juegos de Marvel. Solo sube una vez.`, (l) => hay(l, MARVEL)],
   ['recarga', 'rayo', 'Doble recarga', 'Cuando compras Poder Recargado para un personaje, tu poder también vuelve a estar listo. Solo una vez por vuelta.', (l) => hay(l, ['t-marvel', 't-marvel3'])],
   ['gemas', 'cofre', 'Gemas de verdad', 'Si en el tablero te sale la gema del Espacio o la de la Realidad, también la tienes en la app. Sirve para juntar las seis o la puedes vender. La del Espacio te saca de la cárcel en cualquier juego.', (l) => hay(l, ['t-marvel'])],
-  ['digno', 'trueno', 'Eres digno', `Cada tesoro tiene su héroe. Si juegas con ese héroe o tienes su tarjeta, quitártelo cuesta más: ${DIGNO} % extra en lugar de 30 %. El martillo es de Thor. El escudo es de Capitán América. El lanzatelarañas es de Spider-Man. El ojo es de Doctor Strange. El reactor es de Iron Man.`, () => true],
+  ['digno', 'trueno', 'Eres digno', `Cada tesoro tiene su héroe. Si juegas con ese héroe o tienes su tarjeta, quitártelo cuesta más: ${DIGNO} % extra en lugar de 30 %. La lista de Tesoros dice cuál es el héroe de cada uno.`, () => true],
   ['aerolinea', 'globo', 'Vuelas con mi aerolínea', 'Cuando alguien paga un vuelo, el dinero es para quien tenga más aerolíneas de Turista. Si eres tú, vuelas gratis. Si hay empate, el dinero es para el banco.', (l) => l.some(vuela) && hay(l, MUNDIAL)],
   ['tajada', 'moneda', 'Tajada del país', `Si tienes un país en Turista, te dan ${TAJADA} % de la renta de sus ciudades en Monopoly. Lo paga el dueño de la ciudad, no quien cayó. Las calles del Monopoly clásico cuentan como Estados Unidos.`, (l) => hay(l, MUNDIAL) && hay(l, [...GRINGAS, 'm-mundo', 'm-hoy'])],
   ['mundo', 'salida', 'Vuelta al mundo', 'El primero que cobre Salida en todos los tableros gana gratis una propiedad sin dueño. Solo cuentan los tableros donde la app mueve tu ficha. Solo gana una persona por partida.', (l) => l.filter((t) => t.cas).length > 1],

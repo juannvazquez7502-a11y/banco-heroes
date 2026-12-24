@@ -139,7 +139,7 @@ const DUEÑO = ['m-super', 't-marvel', 't-fm150'].map(caja), tres = (n = 3) => m
 test('sinergias: qué se activa en cada mesa', () => {
   assert.ok(SINERGIAS.length >= 6 && SINERGIAS.length <= 8); const k = (l) => activas(l.map((ed) => deCaja(ed))).map((s) => s[0]);
   for (const f of ['t-fm', 't-fm150']) assert.ok(k(['m-super', 't-marvel', f]).length >= 6, f); assert.ok(!k(['m-clasico']).includes('gemas')); assert.ok(!k(['m-empire', 't-fm150']).includes('aerolinea'));
-  for (const h of Object.values(TESORO)) assert.ok(deCaja('t-marvel').cat.some((q) => personaje('t-marvel', q.n) === h), h); for (const id of ['t-fm', 't-fm150', 't-monte']) assert.ok(deCaja(id).cat.some((q) => aerolinea(id, q)) && deCaja(id).cat.some((q) => esPais(id, q.n, 'Estados Unidos')), id);
+  for (const h of ['cap', 'spider', 'thor', 'strange', 'iron']) assert.ok(deCaja('t-marvel').cat.some((q) => personaje('t-marvel', q.n) === h), h); for (const id of ['t-fm', 't-fm150', 't-monte']) assert.ok(deCaja(id).cat.some((q) => aerolinea(id, q)) && deCaja(id).cat.some((q) => esPais(id, q.n, 'Estados Unidos')), id);
 });
 
 test('Multiverso: tu héroe y su tarjeta suben la renta 50 %, sin acumular, y el cobro usa lo mismo', () => {
