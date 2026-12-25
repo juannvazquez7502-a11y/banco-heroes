@@ -47,13 +47,6 @@ test('Lo que cobra un evento se puede cambiar de moneda, solo un ratito y sin qu
   operar(S.M, S.tk[0], { t: 'cambiaPago', con: 't2' }, 'z' + k++); assert.ok(S.M.ev && S.M.hasta > Date.now(), 'no quita la pantalla de los demás'); assert.equal(p.bal, 3e6 - c); assert.equal(p.div.t0, 1e6); assert.equal(p.div.t2, 1e6 - c); assert.deepEqual(S.M.tx[0].uso, [['t2', c]]);
   assert.throws(() => S.op(1, { t: 'cambiaPago', con: 't2' }), /Ya pasó/); assert.throws(() => S.op(0, { t: 'cambiaPago' }), /Escoge/); p.paga.fin = Date.now() - 5000; assert.throws(() => S.op(0, { t: 'cambiaPago', con: 't1' }), /Ya pasó/); assert.equal(ver(S.M, S.tk[0]).yo.paga, null);
 });
-test('En el cumpleaños, si cambias de moneda también le cambia a quien cobró', () => {
-  for (let i = 0; i < 4000; i++) {
-    const S = mesa(3); S.M.sorp = { t: 0, k: '', r: null }; reloj(S.M, Date.now()); const l = S.M.ev?.lin.find((x) => ['cumple', 'invita'].includes(x.e?.k)); if (!l) continue; const f = l.e.ids[0], fest = S.M.pl.find((p) => p.id === f), otro = S.M.pl.findIndex((p) => (l.e.k === 'cumple' ? p.id !== f : p.id === f)), cobra = l.e.k === 'cumple' ? fest : S.M.pl.find((p) => p.id !== f), paga = S.M.pl[otro], total = S.M.pl.map((p) => p.bal);
-    operar(S.M, S.tk[otro], { t: 'cambiaPago', con: 't1' }, 'c' + k++); assert.deepEqual(S.M.pl.map((p) => p.bal), total); assert.equal(paga.div.t0, 1e6); assert.ok(paga.div.t1 < 1e6); assert.ok(cobra.div.t1 > 1e6);
-    cobra.div = { t0: cobra.bal }; const d = JSON.stringify(paga.div); if (l.e.k === 'cumple') { assert.throws(() => S.op(otro, { t: 'cambiaPago', con: 't2' }), /Ya se gastaron/); assert.equal(JSON.stringify(paga.div), d); } if (l.e.k === 'cumple') return;
-  } assert.fail('no salió');
-});
 test('Votación: lo que ofreces le llega a la otra persona en la moneda que escogiste', () => {
   const S = mesa(3, undefined, [1, 1, 0.9]); evento(S, { k: 'votacion', c: 0, pena: 0, vo: { [S.id[0]]: 1, [S.id[1]]: 0, [S.id[2]]: 1 }, si: {}, of: [], fase: 2, faltan: [], q: { b: 't0', i: 0, n: S.M.tab[0].cat[0].n } }); S.op(0, { t: 'vota', q: 'ofrece', a: S.id[1], m: 5, con: 't2' }); S.op(2, { t: 'vota', q: 'ofrece', a: S.id[1], x: 40, con: 't1' }); const c = monto(S.M.tab[2], S.M.inicio, 5);
   assert.equal(S.M.sorp.r.of[0].c, c); S.op(1, { t: 'vota', q: 'acepta', vio: c + aComun(S.M.tab[1], 40), vg: 0 }); vence(S); const [a, b, d] = S.M.pl; assert.equal(a.div.t2, 1e6 - c); assert.equal(b.div.t2, 1e6 + c); assert.equal(b.div.t1, 1e6 + aComun(S.M.tab[1], 40)); assert.equal(d.div.t1, 1e6 - aComun(S.M.tab[1], 40)); assert.ok(S.M.sub?.ev); assert.ok(!S.M.pl.some((p) => p.paga), 'ya había escogido: no se le vuelve a preguntar');

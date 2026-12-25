@@ -1,39 +1,37 @@
 // Eventos sorpresa: salen por reloj, no por turnos. Hay buenos, malos y retos: si pierdes un reto o no lo haces, te cuesta.
 import { CONVENCE, GIRO } from './juntos.mjs';
-import { JUEGOS, armaJuego, sigueJuego, revisaJ, deshaz } from './juegos.mjs';
+import { JUEGOS, CONAPUESTA, armaJuego, sigueJuego, revisaJ, deshaz } from './juegos.mjs';
 // [clave, para quién, nombre, icono, qué pasa, premio, castigo]. Premio y castigo en % del dinero con el que empezó cada jugador.
 export const EVENTOS = [
-  ['lluvia', 'todos', 'Lluvia de billetes', 'billetes', 'El banco le da dinero a todos.', 3, 0],
-  ['energia', 'todos', 'Energía para todos', 'rayo', 'El poder de todos vuelve a estar listo. Si el tuyo ya estaba listo, recibes dinero.', 2, 0],
+  ['energia', 'todos', 'Energía para todos', 'rayo', 'El poder de todos vuelve a estar listo.', 0, 0],
   ['auge', 'todos', 'Fiebre en la bolsa', 'auge', 'Todas las gemas y las acciones valen más de repente.', 0, 0],
   ['meta', 'todos', 'Todos juntos', 'dados', 'Cada quien toca su dado y todo se suma. Si juntos llegan al número que pide la app, todos cobran. Si no llegan, todos pagan.', 5, 3],
   ['rapido', 'todos', '¡El más rápido!', 'reloj', 'Sale un botón en todos los celulares. El primero que lo toca cobra. Quien no lo toca a tiempo paga.', 6, 3],
   ['equipos', 'algunos', 'Duelo de equipos', 'trato', 'La app hace dos equipos. Cada quien toca su dado. El equipo que saca más cobra y el otro paga. Si un equipo tiene más personas, la app hace la cuenta para que sea parejo.', 6, 4],
-  ['mundo', 'algunos', 'Mundo premiado', 'globo', 'Sale un tablero al azar. Cobran los que están en ese tablero.', 4, 0],
-  ['apoyo', 'algunos', 'La banda al rescate', 'cofre', 'La mitad de los jugadores recibe dinero. Salen al azar.', 5, 0],
-  ['suerte', 'uno', 'La suerte te escoge', 'suerte', 'La app escoge a una persona al azar y le da dinero.', 8, 0],
   ['mayor', 'uno', 'El tiro más alto', 'corona', 'Cada quien toca su dado. Quien saca más cobra. Quien saca menos recibe un castigo.', 8, 5],
   ['regalo', 'uno', 'Propiedad de regalo', 'casa', 'La app escoge a una persona al azar. Esa persona se queda gratis una propiedad sin dueño, la que quiera.', 0, 0],
   ['mision', 'uno', 'Misión con reloj', 'martillo', 'A una persona le toca sacar 7 o más con su dado. Todos lo ven. Si lo logra, cobra. Si no, recibe un castigo.', 8, 5],
-  ['rentas', 'todos', 'Día de rentas', 'casa', 'El banco te da dinero por tus propiedades: 1 % por cada una, hasta 8 %. Si no tienes, te da 1 %.', 1, 0],
-  ['amnistia', 'todos', 'Puertas abiertas', 'candado', 'Todos los que están en la cárcel salen gratis. Los demás reciben dinero.', 2, 0],
+  ['amnistia', 'todos', 'Puertas abiertas', 'candado', 'Todos los que están en la cárcel salen gratis.', 0, 0],
   ['gema', 'uno', 'Te cae una gema', 'guante', 'Una persona recibe gratis una gema del infinito. Sale al azar.', 0, 0],
-  ['sobre', 'todos', 'Sobre sorpresa', 'cobrar', 'A cada quien le toca un sobre con dinero. Trae del 1 al 6 % y sale al azar.', 1, 0],
-  ['cumple', 'uno', '¡Feliz cumpleaños!', 'corona', 'Es el cumpleaños de una persona, al azar. Todos los demás le dan dinero.', 2, 0],
-  ['pareja', 'algunos', 'Pareja con suerte', 'trato', 'La app escoge a dos personas al azar y les da dinero.', 6, 0],
-  ['reparto', 'todos', 'Reparto de ganancias', 'grafica', 'Ganas 10 % de lo que tienes invertido. A todos les toca algo: por lo menos 1 % y nunca más de 8 % del dinero con el que empezaste.', 1, 0],
-  ['alivio', 'todos', 'Borrón y cuenta nueva', 'hipoteca', 'Si tienes hipotecas, una se borra gratis y esa propiedad vuelve a cobrar renta. Si no tienes, recibes dinero.', 2, 0],
+  ['alivio', 'todos', 'Borrón y cuenta nueva', 'hipoteca', 'A quien tiene hipotecas se le borra una gratis. Esa propiedad vuelve a cobrar renta.', 0, 0],
   ['bajo', 'todos', 'El tiro más bajo', 'zapato', 'Cada quien toca su dado. Quien saca menos cobra. Quien saca más paga.', 7, 4],
   ['dobles', 'todos', 'Caza dobles', 'dados', 'Cada quien toca su dado. Si te salen dos números iguales, cobras mucho. Si no, pagas poquito.', 10, 1],
-  ['pares', 'todos', 'Par o non', 'dados', 'Cada quien toca su dado. Si la suma es par (2, 4, 6, 8, 10 o 12), cobras. Si no, pagas.', 4, 3],
   ['cerca', 'todos', 'Tiro al blanco', 'ojo', 'La app dice un número y cada quien toca su dado. Quien queda más cerca cobra. Quien queda más lejos paga.', 7, 4],
-  ['moneda', 'todos', 'Águila o sol', 'moneda', 'Escoges águila o sol y se lanza la moneda. Si le atinas, cobras. Si no, pagas.', 4, 3],
   ['cofres', 'todos', 'Tres cofres', 'cofre', 'Escoges un cofre. Uno tiene premio, uno está vacío y uno tiene una trampa que te cobra.', 7, 5],
   ['unico', 'todos', 'Número único', 'regla', 'Escoges un número en secreto. Si nadie más lo escogió, cobras. Si alguien escogió el mismo, pagas.', 5, 3],
   ['robar', 'todos', '¿Compartes o robas?', 'bolsa', 'Escoges en secreto: compartir o robar. Si todos comparten, todos cobran. Si solo una persona roba, cobra el doble y los demás pagan. Si roban dos o más, todos pagan.', 4, 3],
   ['papa', 'todos', 'Papa caliente', 'bomba', 'Una bomba empieza con una persona al azar. Si la tienes tú, se la pasas a quien quieras. El tic-tac va cada vez más rápido hasta que explota. Quien la tenga en ese momento paga.', 0, 6],
   ['gallos', 'todos', 'Pelea de gallos', 'gallo', 'Salen dos gallos y le apuestas a uno, mucho o poco. Entre menos le apuesten, más paga.', 0, 0],
   ['lucha', 'todos', 'Lucha libre', 'mascara', 'Salen dos luchadores y le apuestas a uno, mucho o poco. Entre menos le apuesten, más paga.', 0, 0],
+  ['caballos', 'todos', 'Carrera de caballos', 'caballo', 'Corren cuatro caballos y le apuestas a uno, mucho o poco. Entre menos le apuesten, más paga.', 0, 0],
+  ['ajolotes', 'todos', 'Carrera de ajolotes', 'ajolote', 'Nadan cuatro ajolotes y le apuestas a uno, mucho o poco. Entre menos le apuesten, más paga.', 0, 0],
+  ['bolita', 'todos', '¿Dónde quedó la bolita?', 'vaso', 'Tres vasos se revuelven y uno esconde la bolita. Apuestas al lugar donde va a quedar.', 0, 0],
+  ['corre', 'todos', '¡Corre y se va!', 'baraja', 'Se cantan cartas de lotería. Apuestas a cuál de cuatro sale primero.', 0, 0],
+  ['pinata', 'todos', 'La piñata', 'pinata', 'Le pegan a la piñata. Apuestas con cuántos golpes se rompe.', 0, 0],
+  ['toro', 'todos', 'El jaripeo', 'toro', 'Un jinete se sube a un toro. Apuestas si aguanta 8 segundos o se cae.', 0, 0],
+  ['volado', 'todos', 'Águila o sol', 'moneda', 'Se lanza una moneda. Apuestas a qué lado cae.', 0, 0],
+  ['pares', 'todos', 'Par o non', 'dados', 'Se tiran dos dados. Apuestas si la suma sale par o non.', 0, 0],
+  ['palo', 'todos', 'El palo encebado', 'palo', 'Apuestas y una persona sube un palo resbaloso. Mientras más sube, más ganas. Si se resbala antes de que te bajes, pierdes tu apuesta.', 0, 0],
   ['cohete', 'todos', 'El cohete', 'cohete', 'Apuestas y el cohete sube. Mientras más sube, más ganas. Si explota antes de que te bajes, pierdes tu apuesta.', 0, 0],
   ['penales', 'todos', 'Penales', 'balon', 'Una persona tira y otra para. Las dos escogen un lado en secreto y todos apuestan si es gol.', 0, 0],
   ['cuerda', 'todos', 'Jalar la cuerda', 'cuerda', 'Dos equipos tocan lo más rápido que puedan. El que jale más cobra. El otro no paga.', 5, 0],
@@ -41,27 +39,20 @@ export const EVENTOS = [
   ['cable', 'todos', 'Corta el cable', 'rayo', 'Escoges uno de cuatro cables. Uno explota. Si el tuyo no explota, cobras. Si explota, pagas.', 3, 6],
   ['ultimo', 'todos', 'El último paga', 'reloj', 'Sale un botón en todos los celulares. Tócalo rápido. Todos los que lo tocan cobran, menos el último, que paga. Si alguien no lo toca a tiempo, paga esa persona y los demás cobran.', 3, 5],
   ['votacion', 'todos', '¿La subastamos?', 'martillo', 'La app escoge una propiedad sin dueño y todos votan si se subasta. Con una sola persona que no quiera, no hay subasta. Los demás la pueden convencer con dinero o con un giro de ruleta. Quien no contesta a tiempo cuenta como sí.', 0, 0],
-  ['predial', 'todos', 'Llegó el predial', 'escritura', 'Pagas por tus propiedades: 1 % por cada una, hasta 8 %.', 0, 1],
-  ['arreglos', 'algunos', 'Se tapó la tubería', 'servicio', 'Pagas por lo que construiste: 1 % por cada casa y 3 % por cada hotel, hasta 8 %.', 0, 1],
-  ['recibo', 'todos', 'Recibo sorpresa', 'enviar', 'A cada quien le toca pagar algo. Es del 1 al 6 % y sale al azar.', 0, 1],
   ['redada', 'uno', 'Redada', 'cadena', 'Una persona se va a la cárcel. Sale al azar.', 0, 0],
   ['dormido', 'uno', 'Se quedó dormido', 'reloj', 'Una persona pierde su siguiente turno. Sale al azar.', 0, 0],
   ['apagon', 'todos', 'Apagón', 'rayo', 'Nadie puede usar su poder. Vuelve a estar listo cuando cobras Salida.', 0, 0],
-  ['invita', 'uno', 'Te toca invitar', 'mesa', 'Una persona le da dinero a cada uno de los demás. Sale al azar.', 0, 2],
   ['rompe', 'uno', 'Se rompió una gema', 'alma', 'A una persona que tiene gemas se le rompe una. Sale al azar.', 0, 0],
-  ['mira', 'algunos', 'Dos en la mira', 'ojo', 'La app escoge a dos personas al azar y las dos pagan.', 0, 5],
-  ['pagos', 'todos', 'Día de pagos', 'impuesto', 'Todos le pagan al banco.', 0, 3],
   ['desplome', 'todos', 'Truena la bolsa', 'crisis', 'Todas las gemas y las acciones valen menos de repente.', 0, 0],
-  ['hacienda', 'algunos', 'Cayó Hacienda', 'banco', 'Paga la mitad de los jugadores. Salen al azar.', 0, 5],
-  ['tormenta', 'algunos', 'Tormenta', 'globo', 'Sale un tablero al azar. Pagan los que están en ese tablero.', 0, 4],
-  ['ratero', 'uno', 'Cayó el ratero', 'carcel', 'A una persona le roban dinero. Sale al azar.', 0, 6],
   ['embargo', 'uno', 'Embargo', 'martillo', 'A una persona le ponen en subasta una propiedad o una parte. Sale al azar. El dinero que ofrezcan es para esa persona.', 0, 5],
 ];
-const MALOS = ['pagos', 'desplome', 'hacienda', 'tormenta', 'ratero', 'embargo', 'predial', 'arreglos', 'recibo', 'redada', 'dormido', 'apagon', 'invita', 'rompe', 'mira'];
+const MALOS = ['desplome', 'embargo', 'redada', 'dormido', 'apagon', 'rompe'];
+// Los datos de un evento. Si la mesa trae uno que ya no existe, no se cae nada.
+export const evento = (k) => EVENTOS.find((e) => e[0] === k) || [k, 'todos', 'Evento sorpresa', 'regla', '', 0, 0];
 // Cómo se juega cada reto: apretando el dado, escogiendo algo en secreto o tocando un botón.
-export const DADO = ['meta', 'equipos', 'mayor', 'bajo', 'dobles', 'pares', 'cerca'], BOTON = ['rapido', 'ultimo'];
-export const ELIGE = { moneda: () => ['Águila', 'Sol'], cofres: () => ['Izquierda', 'Centro', 'Derecha'], unico: (n) => Array.from({ length: Math.max(3, n) }, (_, i) => String(i + 1)), robar: () => ['Compartir', 'Robar'], cable: () => ['Rojo', 'Azul', 'Verde', 'Amarillo'] };
-export const PISTA = { papa: '¡Pásala rápido!', votacion: '¿Quieres que se subaste?', mision: 'Saca 7 o más', mayor: 'El más alto gana', equipos: 'Gana el equipo más alto', bajo: 'El más bajo gana', dobles: 'Saca dos iguales', pares: 'Par cobra, non paga', moneda: '¿Qué va a caer?', cofres: 'Premio, vacío o trampa', unico: 'Que nadie más lo escoja', robar: '¿Qué haces?', cable: 'Uno explota' };
+export const DADO = ['meta', 'equipos', 'mayor', 'bajo', 'dobles', 'cerca'], BOTON = ['rapido', 'ultimo'];
+export const ELIGE = { cofres: () => ['Izquierda', 'Centro', 'Derecha'], unico: (n) => Array.from({ length: Math.max(3, n) }, (_, i) => String(i + 1)), robar: () => ['Compartir', 'Robar'], cable: () => ['Rojo', 'Azul', 'Verde', 'Amarillo'] };
+export const PISTA = { papa: '¡Pásala rápido!', votacion: '¿Quieres que se subaste?', mision: 'Saca 7 o más', mayor: 'El más alto gana', equipos: 'Gana el equipo más alto', bajo: 'El más bajo gana', dobles: 'Saca dos iguales', cofres: 'Premio, vacío o trampa', unico: 'Que nadie más lo escoja', robar: '¿Qué haces?', cable: 'Uno explota' };
 const RETOS = [...JUEGOS, 'votacion', 'papa', 'mision', ...DADO, ...BOTON, ...Object.keys(ELIGE)];
 export const tono = (k) => (RETOS.includes(k) ? 'reto' : MALOS.includes(k) ? 'malo' : 'bueno');
 export const TONOS = { bueno: 'Evento bueno', malo: 'Evento malo', reto: 'Reto' };
@@ -141,7 +132,6 @@ const termina = (M, x, t) => {
   }
   if (r.el) {
     const e = (p) => r.el[p.id], si = v.filter((p) => e(p) !== undefined), no = v.filter((p) => e(p) === undefined), op = r.op; let g = [], b = [], res = '', doble = 0;
-    if (k === 'moneda') { const s = x.azar(2); res = `Cayó ${op[s].toLowerCase()}`; g = si.filter((p) => e(p) === s); b = si.filter((p) => e(p) !== s); }
     if (k === 'cofres') { const q = x.mezcla([0, 1, 2]); res = `Premio: ${op[q[0]].toLowerCase()}. Trampa: ${op[q[1]].toLowerCase()}`; g = si.filter((p) => e(p) === q[0]); b = si.filter((p) => e(p) === q[1]); }
     if (k === 'cable') { const s = x.azar(4); res = `Explotó el ${op[s].toLowerCase()}`; g = si.filter((p) => e(p) !== s); b = si.filter((p) => e(p) === s); }
     if (k === 'unico') { const veces = (n) => si.filter((p) => e(p) === n).length; g = si.filter((p) => veces(e(p)) === 1); b = si.filter((p) => veces(e(p)) > 1); res = si.map((p) => op[e(p)]).sort((a, c) => a - c).join(' · '); }
@@ -162,45 +152,35 @@ const termina = (M, x, t) => {
     const g = eq.filter((_, i) => prom[i] === alto).flat(), pd = eq.flat().filter((p) => !g.includes(p));
     di(M, k, 'gana', pd.length ? `Ganó el equipo de ${nom(g)}: {$} para cada quien` : '¡Empate! Los dos equipos cobran {$} por persona', paga(M, x, g, k), g); if (pd.length) pierden(M, x, pd, k, `${nom(pd)} ${s2(pd, 'pierde y paga', 'pierden y pagan')} {$}`); return 1;
   }
-  if (['bajo', 'dobles', 'pares', 'cerca'].includes(k)) {
+  if (['bajo', 'dobles', 'cerca'].includes(k)) {
     const si = v.filter((p) => r.dd[p.id]), no = v.filter((p) => !r.dd[p.id]), dif = (p) => Math.abs(pt(p) - r.num), mide = k === 'cerca' ? dif : pt, z = si.map(mide), m1 = Math.min(...z), m2 = Math.max(...z); let g, b;
-    if (k === 'dobles') g = si.filter((p) => r.dd[p.id][0] === r.dd[p.id][1]); else if (k === 'pares') g = si.filter((p) => pt(p) % 2 === 0); else g = si.filter((p) => mide(p) === m1);
-    b = k === 'dobles' || k === 'pares' ? v.filter((p) => !g.includes(p)) : [...(m2 > m1 ? si.filter((p) => mide(p) === m2) : []), ...no];
+    if (k === 'dobles') g = si.filter((p) => r.dd[p.id][0] === r.dd[p.id][1]); else g = si.filter((p) => mide(p) === m1);
+    b = k === 'dobles' ? v.filter((p) => !g.includes(p)) : [...(m2 > m1 ? si.filter((p) => mide(p) === m2) : []), ...no];
     const res = k === 'cerca' ? `El número era ${r.num}` : k === 'bajo' && si.length ? `Sacó ${m1}` : '', q = { bajo: 'más bajo', cerca: 'más cerca' }[k];
-    if (g.length) di(M, k, 'gana', `${nom(g)} ${k === 'dobles' ? s2(g, 'sacó dobles', 'sacaron dobles') : k === 'pares' ? s2(g, 'sacó par', 'sacaron par') : s2(g, 'quedó ', 'quedaron ') + q} y ${s2(g, 'cobra', 'cobran')} {$}`, paga(M, x, g, k), g, { res }); if (b.length) pierden(M, x, b, k, `${nom(b)} ${s2(b, 'paga', 'pagan')} {$}`); return 1;
+    if (g.length) di(M, k, 'gana', `${nom(g)} ${k === 'dobles' ? s2(g, 'sacó dobles', 'sacaron dobles') : s2(g, 'quedó ', 'quedaron ') + q} y ${s2(g, 'cobra', 'cobran')} {$}`, paga(M, x, g, k), g, { res }); if (b.length) pierden(M, x, b, k, `${nom(b)} ${s2(b, 'paga', 'pagan')} {$}`); return 1;
   }
   const alto = Math.max(...cuentan.map(pt)), bajo = Math.min(...cuentan.map(pt)), g = cuentan.filter((p) => pt(p) === alto), b = cuentan.filter((p) => pt(p) === bajo);
   if (alto) di(M, k, 'gana', `${nom(g)} ${s2(g, 'sacó', 'sacaron')} el tiro más alto, ${alto}, y ${s2(g, 'cobra', 'cobran')} {$}`, paga(M, x, g, k), g, { s: alto });
   if (bajo < alto || !alto) castigo(M, x, b[x.azar(b.length)], k); return 1;
 };
 
-// Un porcentaje del dinero inicial, redondeado. Los montos distintos por persona van en cs.
-const pc = (M, n) => Math.round((M.inicio * n) / 100 / 1000) * 1000;
-const varios = (M, x, k, l, m, mas) => { const cs = {}; for (const [p, n] of l) if (n > 0) { x.paga(p, pc(M, n), 'Evento: ' + EVENTOS.find((e) => e[0] === k)[2]); cs[p.id] = pc(M, n); } else if (n < 0) cs[p.id] = -x.cobra(p, pc(M, -n)); di(M, k, 'ya', m, 0, l.map((z) => z[0]), { cs, ...mas }); };
-// Los que tienen sentido en este momento: no hay redada si no se puede encerrar a nadie, ni predial si nadie tiene propiedades.
+// Los que tienen sentido en este momento: no hay redada si no se puede encerrar a nadie, ni hipotecas que borrar si nadie tiene.
 export const jugables = (M, x) => {
-  const v = x.vivos, n = v.length, hay = (g) => v.some((p) => x[g](p) > 0), con = new Set(v.map((p) => p.tab)).size > 1;
-  const sirve = { votacion: n > 1 && (x.rifables?.() || 0) > 0, mundo: con, tormenta: con, equipos: n > 3, apoyo: n > 3, hacienda: n > 2, pareja: n > 2, mira: n > 2, embargo: v.some((p) => x.tiene(p)), regalo: x.libres > n, amnistia: hay('preso'), reparto: hay('invertido'), alivio: hay('hipotecas'), predial: hay('props'), arreglos: hay('casas'), redada: hay('encerrable'), apagon: v.some((p) => p.pow), rompe: hay('gemas') };
+  const v = x.vivos, n = v.length, hay = (g) => v.some((p) => x[g](p) > 0);
+  const sirve = { votacion: n > 1 && (x.rifables?.() || 0) > 0, equipos: n > 3, energia: v.some((p) => !p.pow), embargo: v.some((p) => x.tiene(p)), regalo: x.libres > n, amnistia: hay('preso'), alivio: hay('hipotecas'), redada: hay('encerrable'), apagon: v.some((p) => p.pow), rompe: hay('gemas') };
   return EVENTOS.map((e) => e[0]).filter((k) => sirve[k] !== false);
 };
+// Primero se sortea de qué tipo es y luego cuál sale. La mitad son de apostar. No importa cuál salió antes ni quién va ganando.
+export const TIPOS = [['apuesta', 50], ['reto', 35], ['otro', 15]], tipoEv = (k) => (CONAPUESTA.includes(k) ? 'apuesta' : tono(k) === 'reto' ? 'reto' : 'otro');
+const sortea = (M, x) => { const van = jugables(M, x), l = TIPOS.map(([z, w]) => [w, van.filter((k) => tipoEv(k) === z)]).filter((z) => z[1].length); let n = x.azar(l.reduce((a, z) => a + z[0], 0)); const g = l.find((z) => (n -= z[0]) < 0)[1]; return g[x.azar(g.length)]; };
 const lanza = (M, x, t) => {
-  const v = x.vivos, S = M.sorp, n = v.length, cuenta = M.tab.map((z) => v.filter((p) => p.tab === z.id)), con = cuenta.map((l, i) => (l.length ? i : -1)).filter((i) => i >= 0);
-  const van = jugables(M, x);
-  // Todos los eventos que se pueden jugar en ese momento tienen la misma probabilidad. No importa cuál salió antes ni quién va ganando.
-  const k = van[x.azar(van.length)], c = cuanto(M, k, 5), pena = cuanto(M, k, 6); siguiente(M, x, t); S.k = k;
+  const v = x.vivos, S = M.sorp, n = v.length;
+  const k = sortea(M, x), c = cuanto(M, k, 5), pena = cuanto(M, k, 6); siguiente(M, x, t); S.k = k;
   const reto = (seg, mas) => { S.r = { id: M.seq++, k, c, pena, fin: t + seg * 1000, faltan: v.map((p) => p.id), va: v.map((p) => p.id), pts: {}, ...mas }; }, uno = () => v[x.azar(n)];
-  const menos = n > 5 ? 1 : 2, escoge = (g) => { const l = v.filter((p) => x[g](p) > 0); return l[x.azar(l.length)]; };
-  if (k === 'rentas') return varios(M, x, k, v.map((p) => [p, Math.min(8, Math.max(1, x.props(p)))]), 'Día de rentas: el banco le da a cada quien según sus propiedades');
-  if (k === 'predial') return varios(M, x, k, v.filter((p) => x.props(p)).map((p) => [p, -Math.min(8, x.props(p))]), 'Llegó el predial: cada quien paga según sus propiedades');
-  if (k === 'arreglos') return varios(M, x, k, v.filter((p) => x.casas(p)).map((p) => [p, -Math.min(8, x.casas(p))]), 'Se tapó la tubería: cada quien paga según sus casas y hoteles');
-  if (k === 'reparto') return varios(M, x, k, v.map((p) => [p, Math.min(8, Math.max(1, Math.round((x.invertido(p) * 10) / M.inicio)))]), 'Reparto de ganancias: cada quien recibe según lo que tiene invertido');
-  if (k === 'sobre') return varios(M, x, k, v.map((p) => [p, 1 + x.azar(6)]), 'Sobre sorpresa: a cada quien le tocó un monto distinto');
-  if (k === 'recibo') return varios(M, x, k, v.map((p) => [p, -1 - x.azar(6)]), 'Recibo sorpresa: a cada quien le llegó uno distinto');
-  if (k === 'amnistia') { const l = v.filter((p) => x.preso(p)), o = v.filter((p) => !l.includes(p)); l.forEach((p) => x.suelta(p)); return varios(M, x, k, [...l.map((p) => [p, 0]), ...o.map((p) => [p, 2])], `Puertas abiertas: ${nom(l)} ${s2(l, 'sale libre', 'salen libres')}`); }
-  if (k === 'alivio') { const l = v.filter((p) => x.hipotecas(p) > 0), o = v.filter((p) => !l.includes(p)); l.forEach((p) => x.alivia(p)); return varios(M, x, k, [...l.map((p) => [p, 0]), ...o.map((p) => [p, 2])], `Borrón y cuenta nueva: a ${nom(l)} se le borró una hipoteca`); }
-  if (k === 'cumple' || k === 'invita') { const p = uno(), cs = {}; let s = 0; for (const q of v) if (q !== p) { const z = k === 'cumple' ? x.pasa(q, p, pc(M, menos)) : x.pasa(p, q, pc(M, menos)); s += z; cs[q.id] = k === 'cumple' ? -z : z; } cs[p.id] = k === 'cumple' ? s : -s; return di(M, k, 'ya', k === 'cumple' ? `¡Es cumpleaños de ${p.n}! Entre todos le dan {$}` : `${p.n} invita a todos y paga {$}`, s, [p], { cs }); }
-  if (k === 'pareja') { const l = x.mezcla(v).slice(0, 2); return di(M, k, 'ya', `Pareja con suerte: ${nom(l)} cobran {$}`, paga(M, x, l, k), l); }
-  if (k === 'mira') { const l = x.mezcla(v).slice(0, 2); return pierden(M, x, l, k, `Dos en la mira: ${nom(l)} pagan {$}`); }
+  const escoge = (g) => { const l = v.filter((p) => x[g](p) > 0); return l[x.azar(l.length)]; };
+  if (k === 'amnistia') { const l = v.filter((p) => x.preso(p)); l.forEach((p) => x.suelta(p)); return di(M, k, 'ya', `Puertas abiertas: ${nom(l)} ${s2(l, 'sale libre', 'salen libres')}`, 0, l); }
+  if (k === 'alivio') { const l = v.filter((p) => x.hipotecas(p) > 0); l.forEach((p) => x.alivia(p)); return di(M, k, 'ya', `Borrón y cuenta nueva: a ${nom(l)} se ${s2(l, 'le', 'les')} borró una hipoteca`, 0, l); }
+  if (k === 'energia') { v.forEach((p) => { p.pow = 1; }); return di(M, k, 'ya', 'Todos recargan su poder', 0, v); }
   if (k === 'gema') { const p = uno(), res = x.regalaGema(p); return di(M, k, 'ya', `A ${p.n} le cae gratis: ${res}`, 0, [p], { res }); }
   if (k === 'rompe') { const p = escoge('gemas'), res = x.rompeGema(p); return di(M, k, 'ya', `A ${p.n} se le rompió: ${res}`, 0, [p], { res }); }
   if (k === 'redada') { const p = x.encierra(escoge('encerrable')); return di(M, k, 'ya', `Redada: ${p.n} se va a la cárcel`, 0, [p]); }
@@ -211,18 +191,9 @@ const lanza = (M, x, t) => {
   if (JUEGOS.includes(k)) { const [seg, d, m, res] = armaJuego(M, x, k, v, t); reto(seg, d); return di(M, k, 'reto', m, c, v, { ya: 1, res, ...(d.eq ? { eq: d.eq } : {}) }); }
   if (k === 'papa') { const p = uno(); const seg = MECHA[0] + x.azar(MECHA[1] - MECHA[0] + 1); reto(seg, { du: seg * 1000, pa: p.id, de: '', n: 0, faltan: [] }); return di(M, k, 'reto', `Papa caliente: la bomba empieza con ${p.n}. Pásenla antes de que explote`, 0, v, { pena, ya: 1, res: `Empieza con ${p.n}` }); }
   if (k === 'ultimo') { reto(26, { van: [] }); return di(M, k, 'reto', 'Prepárense: el último en tocar el botón paga', c, v, { pena, ya: 1 }); }
-  if (['bajo', 'dobles', 'pares', 'cerca'].includes(k)) { const num = k === 'cerca' ? 2 + x.azar(11) : 0; reto(TIRA, { dd: {}, num }); return di(M, k, 'reto', `Reto: ${EVENTOS.find((e) => e[0] === k)[2]}${num ? `, el número es ${num}` : ''}`, c, v, { pena, ya: 1, ...(num ? { res: `Acérquense al ${num}` } : {}) }); }
-  if (k === 'lluvia') return di(M, k, 'ya', 'Lluvia de billetes: cada quien recibe {$}', paga(M, x, v, k), v);
-  if (k === 'energia') { const l = v.filter((p) => p.pow); v.forEach((p) => { p.pow = 1; }); return di(M, k, 'ya', l.length ? `Todos recargan su poder. ${nom(l)} ya lo ${s2(l, 'tenía y recibe', 'tenían y reciben')} {$}` : 'Todos recargan su poder', l.length ? paga(M, x, l, k) : 0, v, l.length ? { cs: Object.fromEntries(l.map((p) => [p.id, cuanto(M, k, 5)])) } : {}); }
-  if (k === 'mundo') { const i = con[x.azar(con.length)]; return di(M, k, 'ya', `Mundo premiado: ${M.tab[i].n}. ${nom(cuenta[i])} ${s2(cuenta[i], 'cobra', 'cobran')} {$}`, paga(M, x, cuenta[i], k), cuenta[i], { tab: M.tab[i].id }); }
-  if (k === 'apoyo') { const l = x.mezcla(v).slice(0, Math.floor(n / 2)); return di(M, k, 'ya', `La banda al rescate: ${nom(l)} reciben {$}`, paga(M, x, l, k), l); }
+  if (['bajo', 'dobles', 'cerca'].includes(k)) { const num = k === 'cerca' ? 2 + x.azar(11) : 0; reto(TIRA, { dd: {}, num }); return di(M, k, 'reto', `Reto: ${EVENTOS.find((e) => e[0] === k)[2]}${num ? `, el número es ${num}` : ''}`, c, v, { pena, ya: 1, ...(num ? { res: `Acérquense al ${num}` } : {}) }); }
   if (k === 'auge' || k === 'desplome') { x.bolsa(k === 'auge' ? 1 : -1); return di(M, k, 'ya', k === 'auge' ? 'Fiebre en la bolsa: todo sube de golpe' : 'Truena la bolsa: todo cae de golpe', 0, []); }
-  if (k === 'pagos') return pierden(M, x, v, k, 'Día de pagos: cada quien paga {$}');
-  if (k === 'hacienda') { const l = x.mezcla(v).slice(0, Math.floor(n / 2)); return pierden(M, x, l, k, `Cayó Hacienda: ${nom(l)} ${s2(l, 'paga', 'pagan')} {$}`); }
-  if (k === 'tormenta') { const i = con[x.azar(con.length)]; return pierden(M, x, cuenta[i], k, `Tormenta en ${M.tab[i].n}: ${nom(cuenta[i])} ${s2(cuenta[i], 'paga', 'pagan')} {$}`, { tab: M.tab[i].id }); }
-  if (k === 'ratero') { const p = uno(); return pierden(M, x, [p], k, `Le robaron {$} a ${p.n}`); }
   if (k === 'embargo') { const l = v.filter((p) => x.tiene(p)); return castigo(M, x, l[x.azar(l.length)], k, 1); }
-  if (k === 'suerte') { const p = uno(); return di(M, k, 'ya', `La suerte escogió a ${p.n}: recibe {$}`, paga(M, x, [p], k), [p]); }
   if (k === 'regalo') { const p = uno(); p.gratis++; return di(M, k, 'ya', `${p.n} se lleva gratis una propiedad sin dueño, la que quiera`, 0, [p]); }
   if (k === 'rapido') { reto(26, { van: [] }); return di(M, k, 'reto', 'Prepárense: el primero en tocar el botón gana {$}', c, v, { pena, ya: 1 }); }
   if (k === 'mision') { const p = uno(), m = 'tiro'; reto(TIRA, { a: p.id, m, faltan: [p.id], dd: {} }); return di(M, k, 'reto', `Misión para ${p.n}: ${MISIONES[m].toLowerCase()}. Premio: {$}`, c, [p], { m, pena, ya: 1 }); }
@@ -234,7 +205,7 @@ const lanza = (M, x, t) => {
 // Cada vez que avanza el reloj. Devuelve 1 si salió una pantalla.
 export const porReloj = (M, x, t) => {
   if (!M.eq || M.fin || !M.tiro || x.vivos.length < 2) { if (M.sorp) { deshaz(M, x); M.sorp.r = null; } return 0; }
-  const S = (M.sorp ??= { t: t + PRIMERO * 1000, k: '', r: null }); if (x.ocupado) return 0;
+  const S = (M.sorp ??= { t: t + PRIMERO * 1000, k: '', r: null }); if (x.ocupado) return 0; if (S.r && (!EVENTOS.some((e) => e[0] === S.r.k) || (S.r.k === 'pares' && !S.r.j))) { siguiente(M, x, t); return 0; } // venía de una versión anterior
   if (S.r) return t >= S.r.fin ? termina(M, x, t) : 0; if (t < S.t || x.aMedias) return 0; lanza(M, x, t); return 1;
 };
 // Acabó una subasta: el siguiente evento deja un respiro.

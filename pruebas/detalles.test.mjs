@@ -11,8 +11,8 @@ test('Quien quiebra con una apuesta puesta la recupera en la misma moneda', () =
 test('Nadie ve de qué tarjetas salió la apuesta de otra persona', () => {
   const S = mesa(); evento(S, { k: 'gallos', pe: ['giro', 'oro'] }); S.op(0, { t: 'juego', q: 'apuesta', v: 0, m: 5, con: 't1' }); const a = ver(S.M, S.tk[0]).sorp.r.ap[S.id[0]], b = ver(S.M, S.tk[1]).sorp.r.ap[S.id[0]]; assert.ok(a.d.t1); assert.equal(b.d, undefined); assert.equal(b.c, a.c); assert.ok(S.M.sorp.r.ap[S.id[0]].d.t1);
 });
-test('Si lo poco que tienes no llega a la apuesta mínima de esa moneda, pone la casa', () => {
-  const S = mesa(); S.M.tab[1].fx = 1.3; const uno = monto(S.M.tab[1], S.M.inicio, 1); S.M.pl[0].div = { t1: uno - 100 }; S.M.pl[0].bal = uno - 100; evento(S, { k: 'gallos', pe: ['giro', 'oro'] }); S.op(0, { t: 'juego', q: 'apuesta', v: 0, m: 1, con: 't1' }); assert.equal(S.M.sorp.r.ap[S.id[0]].casa, 1); assert.equal(S.M.pl[0].bal, uno - 100);
+test('Si no llegas a la apuesta mínima de esa moneda, apuestas en la tuya; y si tampoco llegas ahí, pone la casa', () => {
+  const S = mesa(); S.M.tab[1].fx = 1.3; const uno = monto(S.M.tab[1], S.M.inicio, 1); S.M.pl[0].div = { t1: uno - 100 }; S.M.pl[0].bal = uno - 100; evento(S, { k: 'gallos', pe: ['giro', 'oro'] }); S.op(0, { t: 'juego', q: 'apuesta', v: 0, m: 1, con: 't1' }); assert.ok(!S.M.sorp.r.ap[S.id[0]].casa); assert.equal(S.M.pl[0].bal, uno - 100 - monto(S.M.tab[0], S.M.inicio, 1)); S.M.pl[1].div = { t1: 100 }; S.M.pl[1].bal = 100; S.op(1, { t: 'juego', q: 'apuesta', v: 0, m: 1, con: 't1' }); assert.equal(S.M.sorp.r.ap[S.id[1]].casa, 1); assert.equal(S.M.pl[1].bal, 100);
 });
 test('Cambiar con qué pagaste aguanta un centavo de redondeo, y el comprobante dice en qué llegó', () => {
   const S = mesa(), [a, b] = S.M.pl; S.op(0, { t: 'pagar', a: b.id, x: 100, tab: 't1' }); const t = S.M.tx[0], c = t.c; b.div.t1 = c - 1; b.bal = suma(b.div); a.paga = { id: 7, fin: Date.now() + 2e4, l: [{ b: b.id, f: t.f, d: { t1: c } }] };

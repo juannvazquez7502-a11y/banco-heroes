@@ -206,7 +206,7 @@ export const motorNegocios = ({ no, txt, mov, vivos, jug, aviso, cantidad, tab, 
     alJugar(M, tiros, op, yo) {
       const N = M.neg; if (M.fin) return fin(M); if (!Object.keys(N.on).length) return; nace(M);
       const x = M.tiro, nuevo = x && x.n !== tiros && !x.salto, una = (k) => { if (N.vz[k] === (x?.n || 0)) return; N.vz[k] = x?.n || 0; N.ct[k] = (N.ct[k] || 0) + 1; };
-      if (op.t === 'salida') N.ct.sal = (N.ct.sal || 0) + 1; if (op.t === 'comprar' ? unica(M, `c${M.pl.find((z) => z.id === yo)?.tab}_${op.i ?? String(op.n).toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '')}`) : op.t === 'joya' && !op.vende) una('com'); if (['casa', 'casas'].includes(op.t) && !op.vende) una('cas'); const d = M.tmp?.tira?.[1]; if (nuevo && (d ? Math.abs(d[0]) === Math.abs(d[1]) : op.t === 'listo' && op.d)) N.ct.dob = (N.ct.dob || 0) + 1;
+      if (op.t === 'salida') N.ct.sal = (N.ct.sal || 0) + 1; if (op.t === 'comprar' ? unica(M, `c${M.pl.find((z) => z.id === yo)?.tab}_${op.i ?? String(op.n).toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '')}`) : op.t === 'joya' && !op.vende) una('com'); if ((['casa', 'casas'].includes(op.t) && !op.vende) || M.tmp?.obra) una('cas'); const d = M.tmp?.tira?.[1]; if (nuevo && (d ? Math.abs(d[0]) === Math.abs(d[1]) : op.t === 'listo' && op.d)) N.ct.dob = (N.ct.dob || 0) + 1;
       if (N.ob && (N.ob.n + 1 < N.n || Object.keys(N.ob.c).join() !== Object.keys(cuotasB(M, N.ob.b, N.ob.col)).join())) N.ob = null;
       if (nuevo && ++N.k >= X.MES * P(M)) { N.k = 0; N.n++; const ct = N.ct; N.ct = {}; for (const e of [...N.e]) if (!e.q) mesE(M, e, ct); for (const p of vivos(M)) mesP(M, p); for (const p of vivos(M)) mesC(M, p); mesT(M); N.mes = ct; }
       if (N.e.some((e) => e.q)) liquida(M);
