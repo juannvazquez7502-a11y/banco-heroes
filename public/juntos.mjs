@@ -17,4 +17,7 @@ export const MEDALLAS = [
   ['trato', 'El mejor trato', 'trato', 'de ganancia'],
   ['vueltas', 'Quien más viajó', 'globo', 'vueltas'],
   ['apuesta', 'El mejor ojo', 'ojo', 'ganados en apuestas'],
+  ['emp', 'La mejor empresa', 'banco', 'vale su empresa'],
+  ['pun', 'Quien pagó más puntual', 'reloj', 'pagos a tiempo'],
+  ['deu', 'Quien debió más', 'billetes', 'llegó a deber'],
 ];

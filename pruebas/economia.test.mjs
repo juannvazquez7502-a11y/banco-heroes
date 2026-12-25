@@ -17,7 +17,7 @@ test('divisas: convertir cobra 2 %, se paga desde la moneda elegida y lo que fal
 
 test('inversiones: privadas, con tope, comisión al retirar y no alimentan el pozo', () => {
   const S = mesa(2, { parada: 1 }), b = S.p(0).bal; S.op(0, { t: 'invertir', f: 'casas', x: 500 }); S.op(0, { t: 'invertir', f: 'ahorro', x: 100 }); assert.equal(S.M.pozo, 0); assert.equal(S.p(0).bal, b - 60000); assert.ok(Math.abs(S.ver(0).enInv - 60083) < 60, String(S.ver(0).enInv));
-  assert.ok(!JSON.stringify(S.ver(1)).includes('"ahorro"')); S.no(0, { t: 'invertir', f: 'hoteles', x: 1e5 }, /Te faltan/); S.no(0, { t: 'invertir', f: 'ahorro', x: S.M.inicio / 100 }, /cochinito|faltan/); S.no(1, { t: 'retirar', f: 'casas', k: 1 }, /No tienes/); S.no(0, { t: 'retirar', f: 'casas', k: 3 }, /Elige/);
+  assert.ok(!JSON.stringify(S.ver(1)).includes('"ahorro"')); S.no(0, { t: 'invertir', f: 'hoteles', x: 1e5 }, /Te faltan/); S.no(0, { t: 'invertir', f: 'ahorro', x: S.M.inicio / 100 }, /Guardadito|faltan/); S.no(1, { t: 'retirar', f: 'casas', k: 1 }, /No tienes/); S.no(0, { t: 'retirar', f: 'casas', k: 3 }, /Elige/);
   S.op(0, { t: 'salida', tab: 't0' }); assert.equal(S.p(0).inv.ahorro.v, 10800); const c = S.p(0).bal; S.M.inv.casas.p = 200; S.op(0, { t: 'retirar', f: 'casas', k: 0.5 }); assert.ok(S.p(0).bal > c + 48300 && S.p(0).bal < c + 49300, String(S.p(0).bal - c)); const c2 = S.p(0).bal; assert.ok(S.M.inv.casas.p < 200, 'vender baja el precio'); S.M.inv.casas.p = 200; S.op(0, { t: 'retirar', f: 'casas', k: 1 }); assert.ok(S.p(0).bal > c2 + 48300 && S.p(0).bal < c2 + 49300); assert.ok(!S.p(0).inv.casas);
   S.p(0).ofe.push('f03'); const d = S.p(0).bal; S.op(0, { t: 'invertir', f: 'ahorro', x: 100 }); assert.equal(S.p(0).bal, d - 10000, 'El banco no paga tus inversiones');
 });
@@ -32,7 +32,7 @@ test('casas y hoteles: color completo, parejo, sin límite de piezas y todo un c
 test('gemas y Lotería: un giro por tiro, la casa gana en promedio y el bote crece', () => {
   const S = mesa(2), g = (f) => S.p(0).inv[f]?.v || 0; const b = S.p(0).bal; S.op(0, { t: 'gema', f: 'espacio', n: 1 }); assert.equal(g('espacio'), 1); assert.equal(S.p(0).bal, b - 25000); assert.equal(S.ver(0).enInv, Math.floor(S.M.inv.espacio.p * 100));
   const bote = S.M.bote, d = S.p(0).bal; assert.ok(GEMAS.every((x) => x[2] > LOTE)); S.op(0, { t: 'loteria' }); assert.equal(S.M.tx.find((x) => /Boleto/.test(x.por)).c, LOTE * 100); assert.equal(S.M.ev.rueda.k, 'loteria'); assert.ok(S.M.bote > bote || S.M.ev.rueda.i === 7); assert.equal(g('espacio'), 1, 'ya no gasta gemas'); assert.ok(d); S.no(0, { t: 'loteria' }, /Ya jugaste/);
-  const c = S.p(0).bal; S.op(0, { t: 'gema', f: 'espacio', n: 1, vende: 1 }); assert.ok(S.p(0).bal > c && Object.values(S.M.inv).length === 9); S.no(0, { t: 'gema', f: 'espacio', n: 1, vende: 1 }, /tantas/);
+  const c = S.p(0).bal; S.op(0, { t: 'gema', f: 'espacio', n: 1, vende: 1 }); assert.ok(S.p(0).bal > c && Object.values(S.M.inv).length === 15); S.no(0, { t: 'gema', f: 'espacio', n: 1, vende: 1 }, /tantas/);
   let suma = 0; const N = 6000; for (let i = 0; i < N; i++) { Object.assign(S.p(0), { lot: 0, bal: 1e8, div: null, obra: 0, gratis: 0 }); S.M.bote = 200000; S.op(0, { t: 'loteria' }); suma += S.p(0).bal - 1e8 + LOTE * 100 + S.p(0).obra * 10000 + S.p(0).gratis * 22000; } assert.ok(suma / N / 100 < LOTE && suma / N / 100 > 55, 'un boleto regresa ' + suma / N / 100);
   assert.equal(RUEDAS.loteria.s.length, 8);
 });

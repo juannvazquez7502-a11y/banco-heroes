@@ -5,7 +5,7 @@ import { JUEGOS, armaJuego, sigueJuego, revisaJ, deshaz } from './juegos.mjs';
 export const EVENTOS = [
   ['lluvia', 'todos', 'Lluvia de billetes', 'billetes', 'El banco le da dinero a todos.', 3, 0],
   ['energia', 'todos', 'Energía para todos', 'rayo', 'El poder de todos vuelve a estar listo. Si el tuyo ya estaba listo, recibes dinero.', 2, 0],
-  ['auge', 'todos', 'Fiebre en la bolsa', 'auge', 'Todas las gemas y los fondos valen más de repente.', 0, 0],
+  ['auge', 'todos', 'Fiebre en la bolsa', 'auge', 'Todas las gemas y las acciones valen más de repente.', 0, 0],
   ['meta', 'todos', 'Todos juntos', 'dados', 'Cada quien toca su dado y todo se suma. Si juntos llegan al número que pide la app, todos cobran. Si no llegan, todos pagan.', 5, 3],
   ['rapido', 'todos', '¡El más rápido!', 'reloj', 'Sale un botón en todos los celulares. El primero que lo toca cobra. Quien no lo toca a tiempo paga.', 6, 3],
   ['equipos', 'algunos', 'Duelo de equipos', 'trato', 'La app hace dos equipos. Cada quien toca su dado. El equipo que saca más cobra y el otro paga. Si un equipo tiene más personas, la app hace la cuenta para que sea parejo.', 6, 4],
@@ -51,7 +51,7 @@ export const EVENTOS = [
   ['rompe', 'uno', 'Se rompió una gema', 'alma', 'A una persona que tiene gemas se le rompe una. Sale al azar.', 0, 0],
   ['mira', 'algunos', 'Dos en la mira', 'ojo', 'La app escoge a dos personas al azar y las dos pagan.', 0, 5],
   ['pagos', 'todos', 'Día de pagos', 'impuesto', 'Todos le pagan al banco.', 0, 3],
-  ['desplome', 'todos', 'Truena la bolsa', 'crisis', 'Todas las gemas y los fondos valen menos de repente.', 0, 0],
+  ['desplome', 'todos', 'Truena la bolsa', 'crisis', 'Todas las gemas y las acciones valen menos de repente.', 0, 0],
   ['hacienda', 'algunos', 'Cayó Hacienda', 'banco', 'Paga la mitad de los jugadores. Salen al azar.', 0, 5],
   ['tormenta', 'algunos', 'Tormenta', 'globo', 'Sale un tablero al azar. Pagan los que están en ese tablero.', 0, 4],
   ['ratero', 'uno', 'Cayó el ratero', 'carcel', 'A una persona le roban dinero. Sale al azar.', 0, 6],
@@ -66,14 +66,14 @@ const RETOS = [...JUEGOS, 'votacion', 'papa', 'mision', ...DADO, ...BOTON, ...Ob
 export const tono = (k) => (RETOS.includes(k) ? 'reto' : MALOS.includes(k) ? 'malo' : 'bueno');
 export const TONOS = { bueno: 'Evento bueno', malo: 'Evento malo', reto: 'Reto' };
 export const CASTIGO = 'Sale al azar y puede ser una de tres cosas: pagas dinero, se pone en subasta una propiedad tuya, o se pone en subasta solo una parte. En la subasta, el dinero que ofrezcan es para ti. Si nadie ofrece, te la quedas y pagas dinero. Un evento nunca te deja debiendo.';
-export const MISIONES = { gema: 'Compra una gema', fondo: 'Pon dinero en un fondo', tiro: 'Saca 7 o más con tu dado' };
+export const MISIONES = { gema: 'Compra una gema', fondo: 'Compra acciones en la Bolsa', tiro: 'Saca 7 o más con tu dado' };
 export const PRIMERO = 150, DESDE = 180, HASTA = 360; // segundos: el primero, y entre uno y otro
 export const AIRE = 60; // segundos libres entre que acaba una subasta y sale otro evento: nunca van pegados
 const ELIJA = 30, TIRA = 30, VE = 3200; // segundos para apretar el dado, y lo que se queda a la vista la suma completa
 export const MINIMO = 0.05; // lo menos que cuenta en la misión de invertir, del dinero inicial
 // Los avisos de un reto que se juega en pantalla duran poco: luego luego sale el dado o el botón.
 export const arranca = (x) => x.k === 'evento' && (tono(x.e.k) !== 'reto' || x.e.fase === 'reto'), INTRO = 2300; // el letrero de EVENTO EN CURSO sale al empezar, no en el resultado
-export const dura = (x) => (x.k !== 'evento' ? (x.ir ? 3.2 : 1) : x.e.ya ? 0.7 : 2.4);
+export const dura = (x) => (x.k !== 'evento' ? (x.ir ? 3.2 : /^Sorteo de la Lotería/.test(x.m) ? 2.6 : 1) : x.e.ya ? 0.7 : 2.4);
 const lista = (l) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l.at(-1)), s2 = (l, a, b) => (l.length > 1 ? b : a);
 
 // x: { vivos, toca, fortuna(p), paga(p, c, por), cobra(p, c), castiga(p, c), libres, gema(p), azar(n), mezcla(l), ocupado }

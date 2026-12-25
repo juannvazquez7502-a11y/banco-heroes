@@ -4,11 +4,19 @@ export const INTER = { id: 'int', n: 'Dinero de antes', sim: '◆', ini: 1500, e
 
 // Fondos: [clave, nombre, qué lo mueve, riesgo, qué tan brava es, de 0 a 22, color]
 export const FONDOS = [
-  ['ahorro', 'El cochinito', 'Aquí tu dinero está seguro. Crece 8 % cada vez que cobras Salida.', 'Seguro', 0, '#0a5aa8'],
-  ['casas', 'Fondo Casitas', 'Vale más cuando alguien pone casas. Vale menos cuando alguien las vende. Si quien pone la casa tiene de este fondo, no sube.', 'Tranquilo', 3, '#17803d'],
-  ['trenes', 'Fondo Transportes', 'Vale más cuando alguien paga renta en un tren, una aerolínea u otro transporte.', 'Se mueve', 6, '#5b6675'],
-  ['hoteles', 'Fondo Hoteles', 'Sube mucho cuando alguien pone un hotel. Si quien lo pone tiene de este fondo, no sube. Baja cuando alguien vende un hotel.', 'Arriesgado', 10, '#d6131c'],
+  ['ahorro', 'Guardadito', 'Tu dinero está seguro en Banco Azteca. Crece 8 % cada vez que cobras Salida. Lo sacas cuando quieras.', 'Seguro', 0, '#0a5aa8'],
+  ['wal', 'Walmart de México', 'Sube cuando alguien compra una propiedad. Si quien compra tiene estas acciones, no sube.', 'Tranquilo', 3, '#0053e2'],
+  ['amx', 'América Móvil', 'Es la dueña de Telcel. Se mueve sola y despacio.', 'Tranquilo', 3, '#0a3a7a'],
+  ['casas', 'Consorcio Ara', 'Hace casas. Sube cuando alguien pone casas y baja cuando alguien las vende. Si quien pone la casa tiene estas acciones, no sube.', 'Tranquilo', 3, '#17803d'],
+  ['fem', 'FEMSA', 'Es la dueña de Oxxo. Sube cuando alguien cobra Salida.', 'Se mueve', 5, '#b5121b'],
+  ['bim', 'Grupo Bimbo', 'Sube cuando alguien saca dobles con los dados.', 'Se mueve', 5, '#0b3d91'],
+  ['nor', 'Banorte', 'Sube cuando alguien hipoteca. Si quien lo hace tiene estas acciones, no sube.', 'Se mueve', 6, '#d3122a'],
+  ['trenes', 'Volaris', 'Sube cuando alguien paga renta en un tren, una aerolínea u otro transporte.', 'Se mueve', 6, '#7a1fa2'],
+  ['cmx', 'Cemex', 'Vende cemento. Sube cuando alguien construye y baja cuando alguien vende una construcción. Si quien construye tiene estas acciones, no sube.', 'Arriesgado', 8, '#023185'],
+  ['hoteles', 'FibraHotel', 'Sube mucho cuando alguien pone un hotel y baja cuando alguien lo vende. Si quien lo pone tiene estas acciones, no sube.', 'Arriesgado', 10, '#a4161a'],
 ];
+// Cómo se llama cada una en la Bolsa Mexicana, y su logo si lo tenemos. Los precios los inventa el juego.
+export const ACCIONES = { wal: { clave: 'WALMEX' }, amx: { clave: 'AMX', logo: 'l-telcel' }, casas: { clave: 'ARA' }, fem: { clave: 'FEMSA', logo: 'l-oxxo' }, bim: { clave: 'BIMBO', logo: 'l-bimbo' }, nor: { clave: 'GFNORTE' }, trenes: { clave: 'VOLAR' }, cmx: { clave: 'CEMEX', logo: 'l-cemex' }, hoteles: { clave: 'FIHO' } };
 // Gemas: [clave, nombre, precio base en escala de 1,500, qué tan brava es, de 0 a 22, color]
 export const GEMAS = [
   ['espacio', 'Gema del Espacio', 250, 7, '#2467d1'], ['mente', 'Gema de la Mente', 300, 9, '#e0ae00'], ['tiempo', 'Gema del Tiempo', 350, 11, '#17803d'],
@@ -75,6 +83,12 @@ export const PORQUE = [
 // Noticias: [buenas, malas]. Las de gemas parecen de cripto; las de fondos, de empresas.
 export const NOTAS = {
   gema: [['una tienda grande ya las acepta', 'una ballena compró muchísimas', 'un famoso las recomendó', 'un banco abrió un fondo de gemas'], ['hackearon una casa de cambio', 'una ballena vendió todas las suyas', 'un país las prohibió', 'corrió el rumor de que eran falsas']],
+  wal: [['hubo ventas enormes', 'abrió muchas tiendas nuevas'], ['la gente compró menos', 'cerró varias tiendas']],
+  amx: [['más gente cambió de celular', 'mejoró su señal'], ['se cayó la red', 'mucha gente cambió de compañía']],
+  fem: [['hizo mucho calor y vendió más refrescos', 'abrió muchas tiendas'], ['subió el precio del azúcar', 'llovió y nadie salió a comprar']],
+  bim: [['a todos les gustó su pan nuevo', 'vendió más en otros países'], ['subió el precio del trigo', 'se descompuso una fábrica']],
+  nor: [['más gente abrió su cuenta', 'todos pagaron a tiempo'], ['mucha gente no pagó sus deudas', 'se cayó su aplicación']],
+  cmx: [['van a construir una carretera', 'hay muchas obras nuevas'], ['se pararon varias obras', 'subió el precio de la luz']],
   casas: [['bajaron los créditos para vivienda', 'hay más gente buscando casa'], ['subieron los créditos para vivienda', 'sobran casas sin vender']],
   trenes: [['viene puente y todos viajan', 'bajó la gasolina'], ['hay huelga de transportes', 'subió la gasolina']],
   hoteles: [['empezó la temporada alta', 'anunciaron un concierto enorme'], ['se cancelaron las vacaciones', 'cayeron las reservaciones']],

@@ -9,7 +9,7 @@ export const motorPoderes = ({ no, mov, anda, u, tab, vivos, rival, aviso, viaje
   const listo = (p, ...h) => Boolean(h.includes(p.h) && p.pow && !p.out);
   const da = (M, p, x) => { const c = Math.round(u(M, p, x)); if (c > 0) mov(M, null, p, c, por(p)); return Math.max(0, c); };
   const vale = (p, k, x) => { (p.vale ??= {})[k] = x; }; // solo uno de cada tipo: el nuevo reemplaza al viejo
-  const cocho = (M, p, x) => { const c = da(M, p, x); mov(M, p, null, c, 'Al Cochinito', { seco: 1 }); (p.inv.ahorro ??= { v: 0, c: 0 }).v += c; return c; };
+  const cocho = (M, p, x) => { const c = da(M, p, x); mov(M, p, null, c, 'Al Guardadito', { seco: 1 }); (p.inv.ahorro ??= { v: 0, c: 0 }).v += c; return c; };
   const quita = (M, p, q, x, o) => { const c = q ? Math.min(Math.max(0, q.bal), Math.round(u(M, p, x))) : 0; if (c) mov(M, q, p, c, o?.por || por(p), o); return c; }; // el rival da lo que tenga, nunca queda debiendo
   const otros = (M, p) => vivos(M).filter((q) => q !== p);
   const suma = (q) => Object.values(partes(q)).reduce((a, b) => a + b, 0);
@@ -22,7 +22,7 @@ export const motorPoderes = ({ no, mov, anda, u, tab, vivos, rival, aviso, viaje
     nivel: (M, p, x, y) => { const q = M.props.filter((w) => w.b === p.tab && w.o === p.id && w.k === 'n' && !w.mort && (w.lv || 0) < 4).sort((a, b) => a.price - b.price)[0]; if (!q) return da(M, p, y); nivel(q, 1); aviso(M, `${q.n} subió un nivel de renta`, { k: 'compra', de: p.id }); return 0; },
     // Sale solo de la parte libre del banco: no le quita a ningún socio y nunca pasa de 100 %. Barata: su 10 % vale hasta el doble del monto.
     socio: (M, p, x) => {
-      const q = M.props.filter((w) => w.s && !w.mort && suma(w) <= 90 && valor(M, w) <= x * 2000).sort((a, b) => valor(M, b) - valor(M, a))[0]; if (!q) return da(M, p, x);
+      const q = M.props.filter((w) => w.s && !w.e && !w.mort && suma(w) <= 90 && valor(M, w) <= x * 2000).sort((a, b) => valor(M, b) - valor(M, a))[0]; if (!q) return da(M, p, x);
       q.s[p.id] = parte(q, p.id) + 10; arregla(M, q); M.tratos = M.tratos.filter((t) => !t.doy.concat(t.pido).includes(q.id)); if (M.vaca?.id === q.id && suma(q) >= 100 && !q.v) M.vaca = null;
       aviso(M, `A ${p.n} le regalaron 10 % de ${q.n}`, { k: 'compra', de: p.id }); return 0;
     },
