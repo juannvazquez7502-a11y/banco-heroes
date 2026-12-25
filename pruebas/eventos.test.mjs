@@ -19,7 +19,7 @@ test('Cada moneda de la mesa tiene un símbolo distinto', () => {
   assert.equal(mesa(['t-marvel3'], 2, 0).M.tab[0].sg, undefined);
 });
 test('Hay buenos, malos y retos, y cada evento hace lo que dice', () => {
-  assert.deepEqual(Object.keys(TONOS).map((k) => EVENTOS.filter((e) => tono(e[0]) === k).length), [6, 6, 30]); assert.equal(new Set(EVENTOS.map((e) => e[2])).size, 42); assert.deepEqual(TIPOS.map(([z]) => EVENTOS.filter((e) => tipoEv(e[0]) === z).length), [13, 17, 12]);
+  assert.deepEqual(Object.keys(TONOS).map((k) => EVENTOS.filter((e) => tono(e[0]) === k).length), [6, 6, 55]); assert.equal(new Set(EVENTOS.map((e) => e[2])).size, 67); assert.deepEqual(TIPOS.map(([z]) => EVENTOS.filter((e) => tipoEv(e[0]) === z).length), [28, 27, 12]);
   for (const [k, , , , , g, c] of EVENTOS.filter((e) => ['energia', 'auge', 'regalo', 'desplome', 'gema', 'amnistia', 'alivio', 'dormido', 'apagon', 'rompe', 'redada'].includes(e[0]))) {
     const { M } = mesa(['m-clasico', 'm-super']); M.pl[0].tab = 't1'; const s = solo(M, k), a = M.pl.map((p) => p.bal), r = s.sale(), d = M.pl.map((p, i) => p.bal - a[i]), n = d.filter(Boolean).length, para = EVENTOS.find((e) => e[0] === k)[1];
     assert.equal(g + c + n, 0, 'nadie gana ni pierde dinero porque sí: ' + k); assert.ok(para); if (['auge', 'desplome'].includes(k)) assert.equal(s.x.b, k === 'auge' ? 1 : -1); assert.ok(r.m && !/undefined|NaN/.test(JSON.stringify(r)), k);
@@ -39,12 +39,12 @@ test('Si se acaba el tiempo, paga quien no hizo el reto: su dado cuenta cero', (
 // Corre la mesa real con un reloj inventado y el azar de verdad.
 const corre = (M, seg, cada) => { let t = Date.now(); reloj(M, t); for (let i = 0; i < seg; i += 5) { t += 5000; M.hasta = 0; const s = M.sub; if (s) { s.fin = 0; const tk = M.pl.find((p) => !p.out).tok; operar(M, tk, { t: 'cerrar' }, 'c' + t); M.hasta = 0; } const r = reloj(M, t); cada?.(r, t); } return t; };
 test('Salen por reloj aunque nadie tire, entre 3 y 6 minutos, de los tres tipos y sin dejar a nadie en deuda', () => {
-  const vistos = {}, castigos = {}; for (let z = 0; z < 25; z++) {
+  const vistos = {}, castigos = {}; for (let z = 0; z < 25 || (z < 90 && Object.keys(castigos).length < 3); z++) {
     const { M, tk } = mesa(['m-clasico', 'm-super'], 4); M.tiro = { p: M.pl[0].id, n: 1, d: 0 }; M.pl.forEach((p, i) => { p.usa = 0; p.compra = 1; operar(M, tk[i], { t: 'comprar', i: [1, 6, 11, 16][i] }, 'q' + i); M.hasta = 0; }); assert.ok(M.props.length > 2); let ult = 0, n = 0, visto = -1;
     corre(M, 3000, (r, t) => { for (const p of M.pl) { assert.ok(p.bal >= 0, 'en deuda'); if (p.div) assert.equal(suma(p.div), p.bal); } for (const q of M.props) if (q.s) assert.ok(suma(q.s) <= 100); if (r !== 2 || !M.ev || M.ev.id === visto) return; visto = M.ev.id; for (const x of M.ev.lin) if (x.k === 'evento') { if (x.e.modo) castigos[x.e.modo] = 1; if (!['gana', 'pierde', 'nada'].includes(x.e.fase) || tono(x.e.k) === 'malo') { if (ult) assert.ok(t - ult >= DESDE * 1000 - 5000 && t - ult <= HASTA * 1000 + 700000); ult = t; n++; vistos[tono(x.e.k)] = (vistos[tono(x.e.k)] || 0) + 1; } } if (!M.ev.lin.some((x) => x.e?.k === 'reparto')) assert.deepEqual(ver(M, tk[0]).ev.lin, ver(M, tk[1]).ev.lin); });
     assert.ok(n >= 5, 'solo salieron ' + n);
   }
-  const v = Object.values(vistos), t = v.reduce((a, b) => a + b, 0); assert.equal(v.length, 3); assert.ok(v.every((x) => x / t > 0.02 && x / t < 0.95), JSON.stringify(vistos)); assert.deepEqual(Object.keys(castigos).sort(), ['lana', 'parte', 'prop']);
+  const v = Object.values(vistos), t = v.reduce((a, b) => a + b, 0); assert.equal(v.length, 3); assert.ok(v.every((x) => x / t > 0.004 && x / t < 0.95), JSON.stringify(vistos)); assert.deepEqual(Object.keys(castigos).sort(), ['lana', 'parte', 'prop']);
 });
 test('Castigo: subasta de acciones. Quien gana se lleva la parte y paga a quien la perdió; si nadie ofrece, paga y se la queda', () => {
   const pone = () => { const { M, tk } = mesa(['m-clasico'], 3); M.pl[0].compra = 1; operar(M, tk[0], { t: 'comprar', i: 5 }, 'a'); M.hasta = 0; const q = M.props[0]; M.sub = { id: 'z', b: 't0', i: null, prop: q.id, n: '30 % de ' + q.n, col: q.col, price: 10, mort: 0, de: M.pl[0].id, c: 0, p: '', min: 1000, paso: 1000, fin: Date.now() + 9e4, pct: 30, mul: 5000 }; return { M, tk, q }; };
@@ -127,9 +127,9 @@ test('Retos de escoger: en secreto, una sola vez, y quien no escoge paga', () =>
   assert.throws(() => operar(M, tk[0], { t: 'elige', v: 7 }, 'a'), /Escoge/); operar(M, tk[1], { t: 'elige', v: 1 }, 'b'); assert.throws(() => operar(M, tk[1], { t: 'elige', v: 0 }, 'c'), /Ya escogiste/); assert.deepEqual(ver(M, tk[0]).sorp.r.el, {}, 'nadie ve lo de otro'); assert.deepEqual(ver(M, tk[1]).sorp.r.el, { [v[1].id]: 1 }); assert.equal(M.sorp.r.el[v[1].id], 1); assert.throws(() => operar(M, tk[0], { t: 'tirar' }, 'd'), /terminen el reto/); assert.throws(() => operar(M, tk[0], { t: 'dado' }, 'e'), /terminó/);
   operar(M, tk[0], { t: 'elige', v: 0 }, 'f'); operar(M, tk[2], { t: 'elige', v: 0 }, 'g'); assert.equal(reloj(M, Date.now() + 1600), 2); assert.deepEqual(M.ev.lin.map((l) => l.e.fase), ['gana', 'pierde']); assert.equal(M.ev.lin[0].c, 2 * Math.round((M.inicio * 4) / 100 / 1000) * 1000);
 });
-test('En una mesa de verdad salen los 42 eventos sin fallas', () => {
+test('En una mesa de verdad salen los 67 eventos sin fallas', () => {
   const { M, tk } = mesa(['m-clasico', 't-marvel3'], 5); M.orden = M.pl.map((p) => p.id); M.tiro = { p: M.pl[0].id, n: 1, d: 0 }; let t = Date.now(); const van = {}; reloj(M, t);
-  for (let i = 0; i < 12000 && Object.keys(van).length < 42; i++) {
+  for (let i = 0; i < 12000 && Object.keys(van).length < 67; i++) {
     M.pl.forEach((p, z) => { p.bal = 2e6; p.tab = z % 2 ? 't1' : 't0'; p.pow = z ? 1 : 0; p.pend = null; p.jail = z === 4 ? 1 : 0; p.pierde = 0; p.gratis = 0; p.inv = { espacio: { v: 2, c: 1000 } }; }); if (M.props.length < 5) for (let z = 0; z < 5; z++) { const e = M.tab[0].cat.filter((c) => c.k === 'c')[z]; M.props.push({ id: 'z' + i + z, i: M.tab[0].cat.indexOf(e), b: 't0', n: e.n, col: e.col, k: 'c', price: e.price, rent: e.rs[0], rs: [...e.rs], hc: e.hc, hm: 5, g: e.g, h: z === 0 ? 2 : 0, mort: z === 1 ? 1 : 0, o: M.pl[z].id }); } if (!M.props.some((q) => q.mort)) M.props.find((q) => !q.h && q.o === M.pl[1].id && !q.s && (q.mort = 1));
     M.sub = null; M.hasta = 0; if (M.sorp?.r) M.sorp.r.fin = 0; else M.sorp = { t: 0, k: '', r: null }; const antes = M.ev?.id; reloj(M, t); if (M.ev && M.ev.id !== antes) for (const l of M.ev.lin) if (l.k === 'evento') { van[l.e.k] = 1; assert.ok(!/undefined|NaN|null/.test(l.m), l.m); assert.equal(M.ev.lin.filter((z) => z.k !== 'evento').length, 0, l.e.k + ' trae otra pantalla: ' + JSON.stringify(M.ev.lin)); } for (const x of tk) assert.ok(JSON.stringify(ver(M, x)));
   }

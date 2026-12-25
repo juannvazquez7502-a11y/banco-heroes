@@ -33,7 +33,32 @@ export const EVENTOS = [
   ['pares', 'todos', 'Par o non', 'dados', 'Se tiran dos dados. Apuestas si la suma sale par o non.', 0, 0],
   ['palo', 'todos', 'El palo encebado', 'palo', 'Apuestas y una persona sube un palo resbaloso. Mientras más sube, más ganas. Si se resbala antes de que te bajes, pierdes tu apuesta.', 0, 0],
   ['cohete', 'todos', 'El cohete', 'cohete', 'Apuestas y el cohete sube. Mientras más sube, más ganas. Si explota antes de que te bajes, pierdes tu apuesta.', 0, 0],
+  ['box', 'todos', 'Pelea de box', 'guantes', 'Salen dos boxeadores y le apuestas a uno, mucho o poco. Entre menos le apuesten, más paga.', 0, 0],
+  ['alebrijes', 'todos', 'Pelea de alebrijes', 'alebrije', 'Salen dos criaturas mágicas y le apuestas a una. Entre menos le apuesten, más paga.', 0, 0],
+  ['trajineras', 'todos', 'Carrera de trajineras', 'trajinera', 'Corren cuatro trajineras en Xochimilco y le apuestas a una.', 0, 0],
+  ['chapulines', 'todos', 'Carrera de chapulines', 'chapulin', 'Brincan cuatro chapulines y le apuestas a uno.', 0, 0],
+  ['trompos', 'todos', 'Guerra de trompos', 'trompo', 'Giran cuatro trompos. Apuestas a cuál se queda girando al final.', 0, 0],
+  ['tacos', 'todos', 'Concurso de tacos', 'taco', 'Tres personas comen tacos. Apuestas a quién come más.', 0, 0],
+  ['canicas', 'todos', 'Las canicas', 'canica', 'Ruedan cuatro canicas. Apuestas a cuál queda más cerca del hoyo.', 0, 0],
+  ['rana', 'todos', 'El juego de la rana', 'rana', 'Le avientan una ficha a la rana. Apuestas a dónde cae.', 0, 0],
+  ['globos', 'todos', 'Dardos y globos', 'globos', 'Avientan un dardo. Apuestas a qué color de globo truena.', 0, 0],
+  ['rehilete', 'todos', 'La ruleta de la feria', 'rehilete', 'Gira la ruleta de la feria. Apuestas a qué dibujo sale.', 0, 0],
+  ['cucaracha', 'todos', 'La cucaracha', 'cucaracha', 'Una cucaracha corre por la cocina. Apuestas a cuál de tres hoyos se mete.', 0, 0],
+  ['cantoya', 'todos', 'Globo de Cantoya', 'cantoya', 'Apuestas y el globo sube. Mientras más sube, más ganas. Si se quema antes de que te bajes, pierdes tu apuesta.', 0, 0],
+  ['torre', 'todos', 'La torre de tacos', 'torre', 'Apuestas y la torre crece. Mientras más alta, más ganas. Si se cae antes de que te bajes, pierdes tu apuesta.', 0, 0],
+  ['combi', 'todos', 'La combi sin frenos', 'combi', 'Apuestas y la combi baja sin frenos. Mientras más avanza, más ganas. Si choca antes de que te bajes, pierdes tu apuesta.', 0, 0],
+  ['chile', 'todos', 'Concurso de chiles', 'chile', 'Apuestas y una persona come chiles cada vez más picosos. Mientras más come, más ganas. Si se enchila antes de que te bajes, pierdes tu apuesta.', 0, 0],
   ['penales', 'todos', 'Penales', 'balon', 'Una persona tira y otra para. Las dos escogen un lado en secreto y todos apuestan si es gol.', 0, 0],
+  ['calabaza', 'todos', 'Un, dos, tres, calabaza', 'calabaza', 'Tocas para avanzar cuando la calabaza no te ve. Quien avance menos paga.', 0, 4],
+  ['chancla', 'todos', 'La chancla', 'chancla', 'Salen cucarachas y las aplastas. Quien aplaste menos paga.', 0, 4],
+  ['simon', 'todos', 'Simón dice', 'simon', 'Se prenden colores en orden y los repites. Quien se equivoque paga. Si todos aciertan, paga quien tardó más.', 0, 4],
+  ['semaforo', 'todos', 'El semáforo', 'semaforo', 'Tocas en cuanto se ponga verde. Quien toque antes paga. Si nadie se adelanta, paga quien tardó más.', 0, 4],
+  ['cronos', 'todos', 'Para el reloj', 'cronos', 'El reloj se tapa y lo paras en el segundo que pide la app. Quien quede más lejos paga.', 0, 4],
+  ['brinca', 'todos', 'Brinca la cuerda', 'brinca', 'Brincas antes de que la cuerda te pegue. Va cada vez más rápido. Quien brinque menos paga.', 0, 4],
+  ['jarrito', 'todos', 'El jarrito', 'jarrito', 'Por turnos, cada quien le echa agua a un jarrito. A quien se le derrame paga.', 0, 4],
+  ['cocodrilo', 'todos', 'El cocodrilo', 'cocodrilo', 'Por turnos, cada quien toca un diente. A quien muerda el cocodrilo paga.', 0, 4],
+  ['dulces', 'todos', '¿Cuántos dulces hay?', 'dulces', 'Ves un frasco con dulces unos segundos y dices cuántos había. Quien quede más lejos paga.', 0, 4],
+  ['embiste', 'todos', 'Ahí viene el toro', 'embiste', 'Aguantas en el ruedo y corres cuando quieras. A quien alcance el toro paga. Si todos corren a tiempo, paga quien corrió primero.', 0, 4],
   ['cuerda', 'todos', 'Jalar la cuerda', 'cuerda', 'Dos equipos tocan lo más rápido que puedan. El que jale más cobra. El otro no paga.', 5, 0],
   ['sillas', 'todos', 'Las sillas', 'silla', 'Cuando se calla la música, tocas una silla. Siempre falta una. Quien gana cobra y gira la ruleta de premios. Nadie paga.', 8, 0],
   ['cable', 'todos', 'Corta el cable', 'rayo', 'Escoges uno de cuatro cables. Uno explota. Si el tuyo no explota, cobras. Si explota, pagas.', 3, 6],
@@ -72,7 +97,7 @@ const cuanto = (M, k, i) => Math.round((M.inicio * EVENTOS.find((e) => e[0] === 
 const nom = (l) => lista(l.map((p) => p.n));
 const di = (M, k, fase, m, c = 0, ids = [], mas = {}) => M.tmp.lin.push({ k: 'evento', m, c, e: { k, fase, ids: ids.map((p) => p.id), ...mas } });
 const paga = (M, x, l, k) => { const c = cuanto(M, k, 5); for (const p of l) x.paga(p, c, 'Evento: ' + EVENTOS.find((e) => e[0] === k)[2]); return c; };
-const pierden = (M, x, l, k, m, mas) => { const c = cuanto(M, k, 6), hay = l.map((p) => x.cobra(p, c)), iguales = hay.every((z) => z === hay[0]); di(M, k, 'pierde', m, iguales ? hay[0] ?? c : c, l, { modo: 'lana', ...(iguales ? {} : { cs: Object.fromEntries(l.map((p, i) => [p.id, -hay[i]])) }), ...mas }); }; // si a alguien no le alcanza, se enseña lo que sí pagó
+const pierden = (M, x, l, k, m, mas) => { const c = cuanto(M, k, 6), hay = l.map((p) => x.cobra(p, c)), iguales = hay.every((z) => z === hay[0]), sin = l.filter((_, i) => !hay[i]); if (sin.length) m += `. ${nom(sin)} no ${s2(sin, 'traía', 'traían')} dinero`; di(M, k, 'pierde', m, iguales ? hay[0] ?? c : c, l, { modo: 'lana', ...(iguales ? {} : { cs: Object.fromEntries(l.map((p, i) => [p.id, -hay[i]])) }), ...mas }); }; // si a alguien no le alcanza, se enseña lo que sí pagó
 const castigo = (M, x, p, k, forzoso) => {
   const r = x.castiga(p, cuanto(M, k, 6), forzoso);
   di(M, k, 'pierde', r.modo === 'lana' ? `${p.n} pierde y paga {$}` : r.modo === 'prop' ? `${p.n}: sale a subasta ${r.n}` : `${p.n}: sale a subasta su parte de ${r.n}`, r.modo === 'lana' ? r.c : 0, [p], r);
@@ -116,7 +141,7 @@ const cuentaVotos = (M, x, t) => {
   const cs = {}, ck = {}, de = (id, k) => { ck[id] = !(id in ck) || ck[id] === k ? k : ''; }; for (const [a, b, o] of tratos) { x.convida(a, b, o.c, o.g, o.k); de(a.id, o.k); if (!o.g) de(b.id, o.k); cs[a.id] = (cs[a.id] || 0) - o.c; if (!o.g) cs[b.id] = (cs[b.id] || 0) + o.c; } di(M, k, 'gana', `Todos quieren: se subasta ${q.n}`, 0, v, { n: q.n, modo: 'prop', ...(tratos.length ? { cs, ck } : {}) }); return 1;
 };
 const termina = (M, x, t) => {
-  if (M.sorp.r.j) { const k = M.sorp.r.k; return sigueJuego(M, x, t, { nom, s2, sigue: () => siguiente(M, x, t), paga: (l) => paga(M, x, l, k), di: (fase, m, c, l, mas) => di(M, k, fase, m, c, l, mas) }); }
+  if (M.sorp.r.j) { const k = M.sorp.r.k; return sigueJuego(M, x, t, { nom, s2, sigue: () => siguiente(M, x, t), paga: (l) => paga(M, x, l, k), pierden: (l, m, mas) => pierden(M, x, l, k, m, mas), di: (fase, m, c, l, mas) => di(M, k, fase, m, c, l, mas) }); }
   if (M.sorp.r.vo) return cuentaVotos(M, x, t);
   const S = M.sorp, r = S.r, k = r.k, v = x.vivos.filter((p) => !r.va || r.va.includes(p.id)); siguiente(M, x, t); if (!v.length) return 0; // quien llegó a medio reto no participa
   if (k === 'papa') { if (v.length < 2) return 0; const p = v.find((q) => q.id === r.pa) || v[x.azar(v.length)]; pierden(M, x, [p], k, `¡Explotó! ${p.n} tenía la bomba y paga {$}`); return 1; }
@@ -171,7 +196,7 @@ export const jugables = (M, x) => {
   return EVENTOS.map((e) => e[0]).filter((k) => sirve[k] !== false);
 };
 // Primero se sortea de qué tipo es y luego cuál sale. La mitad son de apostar. No importa cuál salió antes ni quién va ganando.
-export const TIPOS = [['apuesta', 50], ['reto', 35], ['otro', 15]], tipoEv = (k) => (CONAPUESTA.includes(k) ? 'apuesta' : tono(k) === 'reto' ? 'reto' : 'otro');
+export const TIPOS = [['apuesta', 50], ['reto', 40], ['otro', 10]], tipoEv = (k) => (CONAPUESTA.includes(k) ? 'apuesta' : tono(k) === 'reto' ? 'reto' : 'otro');
 const sortea = (M, x) => { const van = jugables(M, x), l = TIPOS.map(([z, w]) => [w, van.filter((k) => tipoEv(k) === z)]).filter((z) => z[1].length); let n = x.azar(l.reduce((a, z) => a + z[0], 0)); const g = l.find((z) => (n -= z[0]) < 0)[1]; return g[x.azar(g.length)]; };
 const lanza = (M, x, t) => {
   const v = x.vivos, S = M.sorp, n = v.length;
@@ -188,7 +213,7 @@ const lanza = (M, x, t) => {
   if (k === 'apagon') { v.forEach((p) => { p.pow = 0; }); return di(M, k, 'ya', 'Apagón: todos se quedan sin poder', 0, v); }
   if (k === 'votacion') { const q = x.rifa(); reto(VOTA, { vo: {}, si: {}, of: [], fase: 1, q }); return di(M, k, 'reto', `¿Se subasta ${q.n}? Todos votan`, 0, v, { n: q.n, ya: 1 }); }
   if (ELIGE[k]) { const op = ELIGE[k](n); reto(ELIJA, { el: {}, op }); return di(M, k, 'reto', `Reto: ${EVENTOS.find((e) => e[0] === k)[2]}`, c, v, { pena, ya: 1 }); }
-  if (JUEGOS.includes(k)) { const [seg, d, m, res] = armaJuego(M, x, k, v, t); reto(seg, d); return di(M, k, 'reto', m, c, v, { ya: 1, res, ...(d.eq ? { eq: d.eq } : {}) }); }
+  if (JUEGOS.includes(k)) { const [seg, d, m, res] = armaJuego(M, x, k, v, t); reto(seg, d); return di(M, k, 'reto', m, c, v, { ya: 1, res, ...(pena ? { pena } : {}), ...(d.eq ? { eq: d.eq } : {}) }); }
   if (k === 'papa') { const p = uno(); const seg = MECHA[0] + x.azar(MECHA[1] - MECHA[0] + 1); reto(seg, { du: seg * 1000, pa: p.id, de: '', n: 0, faltan: [] }); return di(M, k, 'reto', `Papa caliente: la bomba empieza con ${p.n}. Pásenla antes de que explote`, 0, v, { pena, ya: 1, res: `Empieza con ${p.n}` }); }
   if (k === 'ultimo') { reto(26, { van: [] }); return di(M, k, 'reto', 'Prepárense: el último en tocar el botón paga', c, v, { pena, ya: 1 }); }
   if (['bajo', 'dobles', 'cerca'].includes(k)) { const num = k === 'cerca' ? 2 + x.azar(11) : 0; reto(TIRA, { dd: {}, num }); return di(M, k, 'reto', `Reto: ${EVENTOS.find((e) => e[0] === k)[2]}${num ? `, el número es ${num}` : ''}`, c, v, { pena, ya: 1, ...(num ? { res: `Acérquense al ${num}` } : {}) }); }

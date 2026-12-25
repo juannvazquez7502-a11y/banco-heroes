@@ -159,6 +159,8 @@ export const palo = (caja, { quieto } = {}) => {
     if (!pum) { tr.setAttribute('transform', `translate(${fase === 'vuela' && !quieto && !meta ? r1(170 + 2.5 * Math.sin(Math.log(m) * 34)) : 170} ${r1(y(m))})`); }
     if (fase === 'boom' && !pum) { pum = 1; eq.style.color = '#ff8d8d'; const baja = 214 - 30 - y(m); me.animate(quieto ? [{ transform: 'none' }, { transform: `translateY(${r1(baja)}px)` }] : [{ transform: 'none', easing: 'ease-in' }, { transform: `translate(4px,${r1(baja)}px) rotate(12deg)`, offset: 0.8 }, { transform: `translate(22px,${r1(baja + 4)}px) rotate(84deg)` }], { duration: 650, fill: 'both' }); }
     if (meta && !pum) { pum = 2; me.animate([{ transform: 'none' }, { transform: 'translateY(-7px)' }, { transform: 'none' }], { duration: 380, iterations: quieto ? 1 : 4 }); }
-    fichas.forEach((z, i) => { if (tiene[i + z.n]) return; tiene[i + z.n] = 1; const s = caja.ownerDocument.createElement('span'); s.className = 'fe-ya'; s.style.cssText = `left:${i % 2 ? 66 + ((i >> 1) % 3) * 13 : 34 - ((i >> 1) % 3) * 12}%;bottom:${r1(((230 - y(z.m)) / 230) * 100)}%`; s.innerHTML = `${z.html}<b>x${z.m.toFixed(2)}</b>`; lista.append(s); });
+    fichas.forEach((z, i) => { const id = z.html + z.n; if (tiene[id]) return; tiene[id] = 1; const s = caja.ownerDocument.createElement('span'); s.className = 'fe-ya'; s.style.cssText = `left:${i % 2 ? 66 + ((i >> 1) % 3) * 13 : 34 - ((i >> 1) % 3) * 12}%;bottom:${r1(((230 - y(z.m)) / 230) * 100)}%`; s.innerHTML = `${z.html}<b>x${z.m.toFixed(2)}</b>`; lista.append(s); });
   }, quita() { if (e.parentNode === caja) e.remove(); } };
 };
+
+export { PI, r1, semilla, p, c, el, li, svg, deg, funcion, papel, cielo, marca, moneda };

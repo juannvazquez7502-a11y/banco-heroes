@@ -1,9 +1,11 @@
 // La pantalla de los eventos que se juegan en vivo. Los dibujos vienen de gallos, luchas, volados y fiesta.
-import { BARAJA, FERIA, VUELA, nLados, nomLado, LADOS, FICHAS, TOPE, DURA, DUELO, JALA, LUNA, CONAPUESTA, momios, sube, tarda, jalan, tira3 } from './juegos.mjs';
+import { BARAJA, FERIA, VUELA, nLados, nomLado, LADOS, FICHAS, TOPE, DURA, DUELO, JALA, LUNA, CONAPUESTA, PATIO, VUELO, momios, sube, tarda, jalan, tira3 } from './juegos.mjs';
 import { gallo, pelea, CSS as c1 } from './gallos.mjs'; import { luchador, lucha, CSS as c2 } from './luchas.mjs';
 import { cohete, porteria, penal, CSS as c3 } from './volados.mjs'; import { cuerda, sillas, CSS as c4 } from './fiesta.mjs'; import { feria, lado, palo, CSS as c5 } from './feria.mjs';
+import * as barrio from './barrio.mjs'; import * as kermes from './kermes.mjs'; import { vuelos, CSS as c8 } from './sube.mjs'; import * as recreo from './recreo.mjs'; import * as patiob from './patiob.mjs';
 export const ESTILO = c1 + c2 + c3 + c4 + c5;
-const PREGUNTA = { bolita: '¿Dónde va a quedar?', corre: '¿Qué carta sale primero?', pinata: '¿Con cuántos golpes se rompe?', toro: '¿Aguanta 8 segundos?', volado: '¿Qué va a caer?', pares: '¿Cómo sale la suma?' };
+const F0 = { lado, juega: feria }, DE = (k) => [barrio, kermes].find((m) => m.K.includes(k)) || F0, VUELAN = { cohete, palo, ...vuelos }, RECREO = { ...recreo.JUEGO, ...patiob.JUEGO };
+const PREGUNTA = { bolita: '¿Dónde va a quedar?', corre: '¿Qué carta sale primero?', pinata: '¿Con cuántos golpes se rompe?', toro: '¿Aguanta 8 segundos?', volado: '¿Qué va a caer?', pares: '¿Cómo sale la suma?', trajineras: '¿Cuál llega primero?', trompos: '¿Cuál gira más tiempo?', tacos: '¿Quién come más?', canicas: '¿Cuál queda más cerca?', rana: '¿Dónde cae la ficha?', globos: '¿Cuál va a tronar?', rehilete: '¿Qué dibujo sale?', cucaracha: '¿En qué hoyo se mete?' };
 
 export const arena = (h) => {
   const $ = (s, e = document) => e.querySelector(s), quieto = () => matchMedia('(prefers-reduced-motion:reduce)').matches, ahora = () => performance.now();
@@ -11,7 +13,7 @@ export const arena = (h) => {
   let sel = {}, foro = null, cual = '', mira = 0, golpes = 0, listo = null, dado = { ja: {}, pum: 0 }, son = { ron: 0, n: -1, fin: 0 };
   const pone = (e, k, x) => { const z = $(`[data-p=${k}]`, e); if (z && z.dataset.h !== x) { z.dataset.h = x; z.innerHTML = x; return 1; } return 0; };
   const cierra = () => { clearInterval(mira); mira = 0; foro?.quita?.(); foro = null; cual = ''; };
-  const ya = (r) => (r.ya || 0) + Date.now() - h.V().t0, cara = (id) => h.icono(h.J(id).h), n1 = (id) => (id === h.V().yo.id ? 'Tú' : h.esc(h.J(id).n));
+  const ya = (r) => (r.ya || 0) + Date.now() - (r.t0 ??= h.V().t0), cara = (id) => h.icono(h.J(id).h), n1 = (id) => (id === h.V().yo.id ? 'Tú' : h.esc(h.J(id).n));
   const caja = (e, k) => { const id = `${e.dataset.reto}/${k}`; if (cual === id && foro && $('.foro5', e)) return null; cierra(); cual = id; pone(e, 'caras', `<div class="foro5" data-k="${k}"></div>`); return $('.foro5', e); };
   const cada = (ms, f) => { clearInterval(mira); f(); mira = setInterval(() => { if (!$('#dlg[open] .juego4')) return cierra(); f(); }, ms); };
   const yo = () => h.V().yo.id, base = () => ({ inicio: h.V().tope }), pone1 = () => h.pcI(FICHAS[0], h.con()), pobre = () => h.V().yo.bal < pone1();
@@ -25,9 +27,9 @@ export const arena = (h) => {
   const campo = () => { const z = $('#jux'); if (z && !z.oninput) { const ve = () => { const e = $('#juz'), c = h.vista('jux'); if (e) e.textContent = c ? `Apuestas ${c}` : 'Escribe la cantidad completa'; }; z.value = sel.x || ''; z.oninput = () => { sel.x = z.value; ve(); }; ve(); z.onkeydown = (q) => { if (q.key === 'Enter') { q.preventDefault(); h.A().juVa(); } }; if (!sel.x) z.focus({ preventScroll: true }); } };
 
   const versus = (r, e) => {
-    const G = r.k === 'gallos', F = FERIA.includes(r.k), N = nLados(r), todos = Array.from({ length: N }, (_, i) => i), nm = (i) => nomLado(r, i), dib = (i) => (F ? lado(r.k, r.pe, i, nm(i)) : (G ? gallo : luchador)(r.pe[i])), mio = r.ap[yo()], vas = (i) => (r.pe && r.k !== 'corre' ? `Le vas a ${nm(i)}` : `Escogiste: ${nm(i)}`);
+    const G = r.k === 'gallos', F = FERIA.includes(r.k), N = nLados(r), todos = Array.from({ length: N }, (_, i) => i), nm = (i) => nomLado(r, i), dib = (i) => (F ? DE(r.k).lado(r.k, r.pe, i, nm(i)) : (G ? gallo : luchador)(r.pe[i])), mio = r.ap[yo()], vas = (i) => (r.pe && r.k !== 'corre' ? `Le vas a ${nm(i)}` : `Escogiste: ${nm(i)}`);
     if (r.fase === 2) {
-      const c = caja(e, 'pelea'); if (c && F) foro = feria(c, { k: r.k, pe: r.pe, noms: todos.map(nm), todas: BARAJA, gana: r.gan, par: r.par, gol: r.gol, mio: mio ? mio.v : -1, ms: DURA[r.k], ya: Math.max(0, ya(r)), sem: r.sem, suena: h.suena, quieto: quieto() }); else if (c) foro = (G ? pelea : lucha)(c, { a: r.pe[0], b: r.pe[1], gana: r.gan, ms: DURA[r.k], ya: Math.max(0, ya(r)), sem: r.sem, suena: h.suena, quieto: quieto() });
+      const c = caja(e, 'pelea'); if (c && F) foro = DE(r.k).juega(c, { k: r.k, pe: r.pe, noms: todos.map(nm), todas: BARAJA, gana: r.gan, par: r.par, gol: r.gol, mio: mio ? mio.v : -1, ms: DURA[r.k], ya: Math.max(0, ya(r)), sem: r.sem, suena: h.suena, quieto: quieto() }); else if (c) foro = (G ? pelea : lucha)(c, { a: r.pe[0], b: r.pe[1], gana: r.gan, ms: DURA[r.k], ya: Math.max(0, ya(r)), sem: r.sem, suena: h.suena, quieto: quieto() });
       pone(e, 'meta', `<div class="mar5 n${N}${F ? ' fe' : ''}">${todos.map((i) => `<span${mio?.v === i ? ' class="mio"' : ''}><b>${nm(i)}</b><small>x${r.mo[i]}</small></span>`).join(F ? '' : '<i>VS</i>')}</div>`);
       return pone(e, 'dado', mio ? `<strong class="res4">${vas(mio.v)}</strong><small class="esp4">Si gana, te dan ${gana(mio, mio.mo || r.mo[mio.v], r)}</small>` : '<strong class="res4">¡A ver qué sale!</strong>');
     }
@@ -38,13 +40,13 @@ export const arena = (h) => {
   };
 
   const vuela = (r, e) => {
-    const y = yo(), mio = r.ap[y], f = () => Object.entries(r.ap).filter(([id, b]) => b.m && h.J(id)).map(([id, b]) => ({ html: cara(id), n: h.J(id).n, m: b.m })), P = r.k === 'palo', c = caja(e, r.k); if (c) foro = (P ? palo : cohete)(c, { quieto: quieto() });
-    if (r.fase === 1) { clearInterval(mira); mira = 0; foro.pon({ fase: 'espera', m: 1, fichas: [] }); pone(e, 'meta', `<em class="num3">Bájate antes de que ${P ? 'se resbale' : 'explote'}</em>`); pone(e, 'dado', mio ? espera(r) : `<div class="trat4">${fichas()}${boton(1)}</div>`); return void campo(); }
+    const y = yo(), mio = r.ap[y], f = () => Object.entries(r.ap).filter(([id, b]) => b.m && h.J(id)).map(([id, b]) => ({ html: cara(id), n: h.J(id).n, m: b.m })), P = VUELO[r.k], c = caja(e, r.k); if (c) foro = VUELAN[r.k](c, { quieto: quieto() });
+    if (r.fase === 1) { clearInterval(mira); mira = 0; foro.pon({ fase: 'espera', m: 1, fichas: [] }); pone(e, 'meta', `<em class="num3">Bájate antes de que ${P.antes}</em>`); pone(e, 'dado', mio ? espera(r) : `<div class="trat4">${fichas()}${boton(1)}</div>`); return void campo(); }
     foro.r = r; pone(e, 'meta', `<em class="num3">${!mio || mio.m ? 'Te bajaste a tiempo' : '¿Le sigues o te bajas?'}</em>`); if (mira && foro.v === r.fase + '' + !!mio?.m) return; foro.v = r.fase + '' + !!mio?.m;
     cada(50, () => {
       const q = foro.r, ms = ya(q), b = q.ap[y], pum = dado.pum && dado.de === q.id, m = pum ? dado.pum : Math.min(LUNA, sube(ms)), meta = !!(pum && dado.meta); foro.pon({ fase: ms < 0 ? 'espera' : pum && !meta ? 'boom' : 'vuela', m, meta, fichas: f() });
-      if (pum && !foro.pum) { foro.pum = 1; h.suena(meta ? 'aplauso' : P ? 'uy' : 'boom'); if (!meta && b && !b.m) navigator.vibrate?.(300); }
-      foro.ms = ms; const t = b?.m ? `<strong class="res4">Cobras ${gana(b, b.m)}</strong><small class="esp4">${pum ? '' : 'Mira hasta dónde llega'}</small>` : !b ? '<strong class="res4">Mira hasta dónde llega</strong>' : pum && !meta ? `<strong class="res4">${P ? '¡Se resbaló!' : '¡Explotó!'}</strong><small class="esp4">${b.casa ? 'No pagas: la apuesta era de la casa' : 'Perdiste tu apuesta'}</small>` : null;
+      if (pum && !foro.pum) { foro.pum = 1; h.suena(meta ? 'aplauso' : P.son); if (!meta && b && !b.m) navigator.vibrate?.(300); }
+      foro.ms = ms; const t = b?.m ? `<strong class="res4">Cobras ${gana(b, b.m)}</strong><small class="esp4">${pum ? '' : 'Mira hasta dónde llega'}</small>` : !b ? '<strong class="res4">Mira hasta dónde llega</strong>' : pum && !meta ? `<strong class="res4">${P.pum}</strong><small class="esp4">${b.casa ? 'No pagas: la apuesta era de la casa' : 'Perdiste tu apuesta'}</small>` : null;
       if (t !== null) return void pone(e, 'dado', t); pone(e, 'dado', '<button data-a="juBaja" class="go5 baja5">¡Me bajo!<small data-gano></small></button>'); const g = $('[data-gano]', e), x = `Te dan ${gana(b, m)}`; if (g && g.textContent !== x) g.textContent = x; $('.baja5', e).disabled = ms < 0;
     });
   };
@@ -71,6 +73,17 @@ export const arena = (h) => {
     });
   };
 
+  // Los juegos del patio: cada dibujo maneja sus botones. Un toque nunca se pierde: si el banco está ocupado, se manda en cuanto se pueda.
+  const patio = (r, e) => {
+    const c = caja(e, r.k); if (c) {
+      const id = r.id; let q = r; dado.ja = { ...r.ja }; golpes = dado.ja[yo()] || 0; const vive = () => cual === `${id}/${r.k}` && $('.foro5', e) === c;
+      const op = (o) => { const va = () => { if (!vive()) return; if (!h.libre()) return void setTimeout(va, 60); h.op({ t: 'juego', ...o }); }; va(); };
+      const x = { r: () => q, ms: () => ya(q), yo: yo(), cara: (z) => (h.J(z) ? cara(z) : ''), nom: (z) => (h.J(z) ? n1(z) : ''), esc: h.esc, vivos: () => q.va.filter((z) => h.J(z) && !h.J(z).out), quieto: quieto(), suena: h.suena, op, ja: () => dado.ja, pum: () => !!(dado.pum && dado.de === id), manda: (n) => { golpes = Math.max(golpes, n); envia(q, 1); }, meta: (t) => pone(e, 'meta', `<em class="num3">${t}</em>`), abajo: (t) => pone(e, 'dado', t), dado: () => $('[data-p=dado]', e) };
+      foro = RECREO[r.k](c, x); foro.nuevo = (z) => { q = z; };
+    }
+    foro.nuevo(r); foro.pon?.(r); if (!mira) { const f = foro; cada(50, () => { const z = f.r || r; f.paso?.(ya(z)); if (z.ja && golpes > (dado.ja[yo()] || 0)) envia(z); }); }
+  };
+
   const sentarse = (r, e) => {
     const y = yo(), c = caja(e, 'sillas'); if (c) foro = sillas(c, { quieto: quieto(), toca: (i) => { const q = foro.r; if (h.libre() && !q.pu[i]?.id) h.op({ t: 'juego', q: 'silla', v: i, ron: q.ron }); } });
     foro.r = r; if (mira) return foro.pinta?.(); const pinta = () => {
@@ -83,11 +96,11 @@ export const arena = (h) => {
 
   return {
     pinta(r, e) { if (sel.id !== r.id) { for (const k of Object.keys(guardado)) delete guardado[k]; sel = { id: r.id, m: 3 }; dado = { ja: {}, pum: 0 }; while (sel.m > 1 && h.pcI(sel.m) > h.V().yo.bal) sel.m = sel.m === 3 ? 1 : 0; } const eta = `${r.id}/${r.fase}/${r.ron}`; if (e.dataset.eta !== eta) { e.dataset.eta = eta; const z = $('.err', e); if (z) z.textContent = ''; } e.classList.add('juego4', 'k-' + r.k); e.classList.toggle('plena', r.fase === 2 || !CONAPUESTA.includes(r.k)); if (r.pum) dado = { ...dado, pum: r.pum, de: r.id, meta: r.meta };
-      ({ penales: tiro, cuerda: jalar, sillas: sentarse }[r.k] || (VUELA.includes(r.k) ? vuela : versus))(r, e); },
+      ({ penales: tiro, cuerda: jalar, sillas: sentarse }[r.k] || (PATIO.includes(r.k) ? patio : VUELA.includes(r.k) ? vuela : versus))(r, e); },
     // Lo que llega en cada consulta sin jugada nueva.
     vive(x, r) { if (!r?.j) return; if (x.ja) dado.ja = x.ja; if (x.pum) dado = { ...dado, pum: x.pum, meta: x.meta, de: r.id }; },
     cierra,
-    pie: (r, plata) => ({ cohete: 'Si explota contigo adentro, pierdes lo que apostaste', palo: 'Si se resbala antes de que te bajes, pierdes lo que apostaste', cuerda: `Cada quien del equipo ganador cobra ${plata(r.c)}`, sillas: `Quien gane cobra ${plata(r.c)} y gira la ruleta de premios` , penales: [r.tira, r.para].includes(yo()) ? 'Apuestan entre ustedes dos. Si alguien puso de más, se le regresa' : '' }[r.k] || 'Entre menos le apuesten a un lado, más paga'),
+    pie: (r, plata) => ({ cuerda: `Cada quien del equipo ganador cobra ${plata(r.c)}`, sillas: `Quien gane cobra ${plata(r.c)} y gira la ruleta de premios` , penales: [r.tira, r.para].includes(yo()) ? 'Apuestan entre ustedes dos. Si alguien puso de más, se le regresa' : '' }[r.k] || VUELO[r.k]?.pie || (PATIO.includes(r.k) && `Quien pierda paga ${plata(r.pena)}`) || 'Entre menos le apuesten a un lado, más paga'),
     A: { juV(v) { sel.v = Number(v); h.otra(); }, juL(v) { sel.l = Number(v); h.otra(); }, juM(v) { sel.m = Number(v); h.otra(); }, juOtra(v) { sel.otra = Number(v); sel.x = ''; h.otra(); },
       juVa() { const o = { t: 'juego', q: 'apuesta', v: sel.v, l: sel.l, con: h.con() }; if (sel.otra && !pobre()) { const x = h.num('jux'); if (!(x > 0)) return h.falla('Escribe cuánto apuestas'); h.op({ ...o, x }); } else h.op({ ...o, m: pobre() ? 1 : sel.m || 1 }); },
       juBaja() { h.op({ t: 'juego', q: 'baja', ms: Math.round(foro?.ms ?? 0) }); } },

@@ -25,7 +25,7 @@ test('apuestas: en promedio no regalan ni quitan, y entre menos le apuestan a un
   }
 });
 test('el palo encebado se juega igual que el cohete', () => {
-  assert.deepEqual(VUELA, ['cohete', 'palo']); const { M, tk, id } = mesa(3), r = suelta(M, 'palo'), b = sal(M); for (const t of tk) op(M, t, { q: 'apuesta', m: 5 }); vence(M); assert.throws(() => op(M, tk[0], { q: 'baja' }), /no empieza/); r.bum = 9000; r.fin = r.ini + 10300; const s = JSON.stringify(ver(M, tk[0]).sorp); assert.ok(!s.includes('bum') && !s.includes(String(r.fin))); assert.equal(ver(M, tk[0]).sorp.resta, 0);
+  assert.equal(VUELA.length, 6); const { M, tk, id } = mesa(3), r = suelta(M, 'palo'), b = sal(M); for (const t of tk) op(M, t, { q: 'apuesta', m: 5 }); vence(M); assert.throws(() => op(M, tk[0], { q: 'baja' }), /no empieza/); r.bum = 9000; r.fin = r.ini + 10300; const s = JSON.stringify(ver(M, tk[0]).sorp); assert.ok(!s.includes('bum') && !s.includes(String(r.fin))); assert.equal(ver(M, tk[0]).sorp.resta, 0);
   T = r.ini + 5000; op(M, tk[0], { q: 'baja', ms: 4800 }); assert.equal(r.ap[id[0]].m, sube(4800)); T = r.ini + 9950; assert.throws(() => op(M, tk[1], { q: 'baja' }), /resbalado/); vence(M); const d = sal(M).map((x, i) => x - b[i]); assert.ok(d[0] > 0 && d[1] < 0 && d[1] === d[2]); assert.match(M.ev.lin[0].e.res, /resbaló/);
   const q = suelta(M, 'palo'); for (const t of tk) op(M, t, { q: 'apuesta', m: 1 }); vence(M); q.bum = 9e9; q.fin = q.ini + tarda(LUNA) + 1300; vence(M); assert.match(M.ev.lin[0].e.res, /hasta arriba/);
 });

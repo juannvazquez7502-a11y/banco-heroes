@@ -13,3 +13,69 @@
 #neg>.tit{padding:4px 6px 4px 16px;margin-bottom:10px;border-radius:99px;background:var(--card);box-shadow:var(--som)}#neg>.tit h2{margin:0}#neg .li strong{white-space:nowrap}.gran3:has(.tne) .llega{right:50%;bottom:-34px;transform:translateX(50%)}.gran3:has(.tne){margin-bottom:26px}
 @media(max-width:350px){.sub5{gap:3px}.sub5 button{font-size:11.5px;padding:0 1px}.tres5{gap:6px}.tres5>div{padding:10px}.tres5 b{font-size:16.5px}#inver .acs6 .graf{display:none}.bols6{gap:8px}.bola6{width:88px;height:88px}.bola6 b{height:88px;font-size:50px}.bola6>span{transform:translateY(-1760px)}@keyframes bola6{from{transform:none}to{transform:translateY(-1760px)}}}
 @media(prefers-reduced-motion:reduce){.bola6>span,.conf6 i{animation:none}.conf6{display:none}}
+
+.mar5.n4 b{font-size:11.5px;overflow-wrap:normal}
+@media(max-width:350px){.mar5.n4 b{font-size:10px}}
+@media(max-height:740px){.lados5.n4 .dib5{width:min(56px,7.9dvh)}}
+@media(max-height:620px){.lados5.n4 .dib5{width:40px}}
+
+/* Los adornos descansan para no gastar pila */
+:root{--brisa:running}:root.calma,.debajo :is(#app,#nav,#olas),.tb:not(.aqui){--brisa:paused}
+#ev:has(.ev-b){--brisa:running}
+.tb::after{animation-play-state:var(--brisa)!important}
+.tarj.pista::after{animation-play-state:var(--brisa)!important}
+#ev::after{animation-play-state:var(--brisa)!important}
+nav button.dado.no .bov::before{animation-play-state:var(--brisa)!important}
+.ent-t{animation-play-state:var(--brisa)!important}
+.trozo{animation-play-state:var(--brisa)!important}
+.ent::before{animation-play-state:var(--brisa)!important}
+.isla .dib{animation-play-state:var(--brisa)!important}
+.g1 .car{animation-play-state:var(--brisa)!important}
+.even .gran3>i{animation-play-state:var(--brisa)!important}
+.cintb>div{animation-play-state:var(--brisa)!important}
+.vivo:before{animation-play-state:var(--brisa)!important}
+.mundo .pl{animation-play-state:var(--brisa)!important}
+.mundo .ti{animation-play-state:var(--brisa)!important}
+.mundo .is{animation-play-state:var(--brisa)!important}
+.mundo .e1{animation-play-state:var(--brisa)!important}
+.mundo .e2{animation-play-state:var(--brisa)!important}
+.mundo .ra{animation-play-state:var(--brisa)!important}
+#olas>i{animation-play-state:var(--brisa)!important}
+.od s{animation-play-state:var(--brisa)!important}
+.f-barrido .d3f::after{animation-play-state:var(--brisa)!important}
+.f-pulso .d3f::after{animation-play-state:var(--brisa)!important}
+.f-arcoiris .d3f::after{animation-play-state:var(--brisa)!important}
+.u-rayos>svg{animation-play-state:var(--brisa)!important}
+.u-anillo>i{animation-play-state:var(--brisa)!important}
+.u-anillo>i:nth-child(3){animation-play-state:var(--brisa)!important}
+.u-orbita>b{animation-play-state:var(--brisa)!important}
+.u-pulso>i{animation-play-state:var(--brisa)!important}
+.u-destello>i{animation-play-state:var(--brisa)!important}
+.u-humo>i{animation-play-state:var(--brisa)!important}
+.u-runas>svg{animation-play-state:var(--brisa)!important}
+.u-chispas>b{animation-play-state:var(--brisa)!important}
+.u-cae>b{animation-play-state:var(--brisa)!important}
+.u-sube>b{animation-play-state:var(--brisa)!important}
+.r3g .foc{animation-play-state:var(--brisa)!important}
+.tarj.lana .isla .ic{animation-play-state:var(--brisa)!important}
+.pp b{animation-play-state:var(--brisa)!important}
+.ci b{animation-play-state:var(--brisa)!important}
+.nb b{animation-play-state:var(--brisa)!important}
+.fb{animation-play-state:var(--brisa)!important}
+.fr i{animation-play-state:var(--brisa)!important}
+.fo s{animation-play-state:var(--brisa)!important}
+[data-tema=com] .ry{animation-play-state:var(--brisa)!important}
+.tb.nv::after{animation-play-state:var(--brisa)!important}
+.tb.aqui .orb i::after{animation-play-state:var(--brisa)!important}
+.tj-o1{animation-play-state:var(--brisa)!important}
+.tj-o2{animation-play-state:var(--brisa)!important}
+.tj-gira{animation-play-state:var(--brisa)!important}
+.tj-e1{animation-play-state:var(--brisa)!important}
+.tj-e2{animation-play-state:var(--brisa)!important}
+.tj-e3{animation-play-state:var(--brisa)!important}
+.tj-neon{animation-play-state:var(--brisa)!important}
+.tj-luz{animation-play-state:var(--brisa)!important}
+.tj-pulso{animation-play-state:var(--brisa)!important}
+.t-azul .orb>svg path{animation-play-state:var(--brisa)!important}
+.tne .br{animation-play-state:var(--brisa)!important}
+.tan .si .ic{animation-play-state:var(--brisa)!important}

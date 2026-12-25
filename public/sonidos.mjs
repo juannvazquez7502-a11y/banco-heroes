@@ -1,11 +1,13 @@
 // Sonidos hechos al momento con el celular: no hay archivos que bajar.
 // Los celulares no dejan sonar nada hasta que la persona toca la pantalla una vez.
-let ctx = null, sale = null, mudo = false;
+let ctx = null, sale = null, mudo = false, siesta = 0, dormido = false;
+// Si nada suena en 20 segundos, el sonido del celular se apaga para no gastar pila. Se prende solo con lo siguiente que suene.
+const arrulla = () => { clearTimeout(siesta); siesta = setTimeout(() => { if (ctx?.state === 'running') { dormido = true; ctx.suspend(); } }, 20000); siesta.unref?.(); };
 export const silencio = (x) => { mudo = !!x; if (mudo && ctx) ctx.suspend(); else ctx?.resume(); };
 export const despierta = () => {
   if (mudo) return; const A = globalThis.AudioContext || globalThis.webkitAudioContext; if (!A) return;
   if (!ctx) { ctx = new A(); sale = ctx.createDynamicsCompressor(); const g = ctx.createGain(); g.gain.value = 0.5; g.connect(sale).connect(ctx.destination); sale = g; }
-  if (ctx.state !== 'running') ctx.resume().catch(() => {});
+  if (ctx.state !== 'running') ctx.resume().catch(() => {}); arrulla();
 };
 // Una nota: frecuencia, cuándo empieza, cuánto dura, forma de onda, volumen y a qué frecuencia se desliza.
 const nota = (f, t = 0, d = 0.18, o = 'sine', v = 0.5, a = 0) => {
@@ -80,7 +82,7 @@ const TS = {
 };
 let tema = ''; export const ambiente = (k) => { tema = k; };
 export const SONIDOS = Object.keys(S), POR_TEMA = Object.fromEntries(Object.entries(TS).map(([k, l]) => [k, Object.keys(l)]));
-export const suena = (k, x) => { const f = TS[tema]?.[k] || S[k]; if (mudo || !f) return false; despierta(); if (!ctx || ctx.state === 'suspended') return false; try { f(x); return true; } catch { return false; } };
+export const suena = (k, x) => { const f = TS[tema]?.[k] || S[k]; if (mudo || !f) return false; despierta(); if (dormido && ctx) { const t = performance.now(); ctx.resume().then(() => { dormido = false; if (mudo) ctx.suspend(); else if (performance.now() - t < 600) f(x); }).catch(() => {}); return true; } if (!ctx || ctx.state !== 'running') return false; try { f(x); return true; } catch { return false; } };
 
 // Qué suena para mí al ver el resultado. dif: cuánto cambió mi saldo. triste: me cobraron o me descontaron.
 export const cualSuena = (ev, yo, dif, triste) => {
