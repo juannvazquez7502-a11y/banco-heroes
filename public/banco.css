@@ -559,6 +559,9 @@ html:has(#ev[open] :is(.anun6,.chip3)) :is(.em-b,.em-h){display:none}
 @media(max-height:720px){.rem5 .cue5>.ret5.an7{aspect-ratio:auto;height:74px}.rem5 .lib5:has(.an7) .fr{font-size:20px;padding:4px 8px 5px;margin-bottom:6px}}
 @media(max-height:620px){.cue5.cue5>.ret5.an7{aspect-ratio:auto;height:66px}.lote5 .lib5:has(.an7) .fr{font-size:20px}.lote5 .lib5:has(.an7) .fr small{display:none}.rem5 .cue5>.ret5.ret5.an7{height:54px}.rem5 .lib5:has(.an7) .fr{font-size:17px}.rem5 .lib5 .fr small{display:none}}
 @media(orientation:landscape) and (max-height:480px){.cue5.cue5:has(>.an7){grid-template-columns:minmax(0,46%) minmax(0,1fr)}.cue5.cue5>.ret5.ret5.an7{aspect-ratio:225/94;height:auto}.cue5:has(>.an7)>.din5.din5{grid-template-columns:minmax(0,1fr)}.cue5:has(>.an7)>.din5 p+p{border-top:1.5px solid #161616}}
+/* Mundial: un poco más alto */
+@media(min-height:621px){.ret5.ret5.an7.mu7{aspect-ratio:221/118}}@media(orientation:landscape){.cue5.cue5>.ret5.ret5.an7.mu7,.ret5.ret5.an7.mu7{aspect-ratio:221/118}}
+@media(max-height:700px) and (orientation:portrait){.lote5 .cue5>.ret5.ret5.mu7{aspect-ratio:auto;height:96px}}@media(max-height:620px) and (orientation:portrait){.lote5 .cue5>.ret5.ret5.mu7{height:64px}}.ret5.mu7>.foto.foto.dbj{object-position:50% 32%}
 /* En el tablero electrónico estos botones quedaban con letras oscuras sobre fondo oscuro */
 .sub.sub .monq button{background:#fff;color:#15162b;border-color:#d9daea}.sub.sub .monq button[aria-pressed=true]{border-color:var(--blue)}
 .lib5 button.no5{background:#fff;color:#15162b;border-color:#d9daea}

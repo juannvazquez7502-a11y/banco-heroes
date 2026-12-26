@@ -10,6 +10,7 @@ const almacen = {
   borrar: async (c: string) => { await sql`delete from banco_heroes.mesas where code = ${c}`; },
   leeFoto: async (k: string) => (await sql`select img from banco_heroes.fotos where clave = ${k}`)[0]?.img || '',
   ponFoto: async (k: string, x: string) => { await sql`insert into banco_heroes.fotos (clave, code, img) values (${k}, ${k.slice(0, 5)}, ${x}) on conflict (clave) do update set img = excluded.img`; },
+  leePaquete: async (k: string) => (await sql`select datos from banco_heroes.paquetes where clave = ${k}`)[0]?.datos || null,
   cabe: async () => { await sql`delete from banco_heroes.mesas where creada < now() - interval '14 days'`; const [r] = await sql`select count(*)::int as n from banco_heroes.mesas where creada > now() - interval '1 day'`; return r.n < 60; },
 };
 Deno.serve(nube(almacen, ['https://juannvazquez7502-a11y.github.io']));

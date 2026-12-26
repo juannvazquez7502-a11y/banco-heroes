@@ -17,6 +17,7 @@ export const atender = async (almacen, d) => {
       }
       return [503, { error: 'No se pudo crear la mesa. Intenta otra vez' }];
     }
+    if (d?.a === 'paquete') { const k = String(d.k || ''), x = /^[a-z0-9]{24}$/.test(k) && await almacen.leePaquete?.(k); return x ? [200, x] : [404, { error: 'Ese enlace de dibujos no sirve' }]; }
     const code = String(d?.code || '').toUpperCase();
     if (!/^[A-Z]{5}$/.test(code)) throw new Falla('El código lleva 5 letras');
     for (let i = 0; i < 8; i++) {
