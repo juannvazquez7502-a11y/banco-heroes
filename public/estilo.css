@@ -193,3 +193,4 @@ nav .dado .dib{transition:none}nav button.dado.no .dib{filter:grayscale(1);opaci
 .caras{grid-template-columns:repeat(3,minmax(0,1fr))}
 /* Al comprar, los botones se ven sin bajar */
 .corta .deed{margin:4px auto 12px;padding-bottom:6px}.corta .deed .fr{padding:6px 8px;margin-bottom:6px;font-size:20px}.corta .deed .foto,.corta .deed .foto[data-foto]{aspect-ratio:auto;height:112px;object-fit:cover}.corta .deed hr{margin:4px 0}.corta .deed>small,.corta .cred{display:none}.corta summary{min-height:32px;padding:4px 8px;font-size:15px}.corta .lin{font-size:15px}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}html:has(#ev[open] .r3) :is(.em-b,.em-h){display:none}.carton{width:min(62vw,230px,32dvh)}@media(max-height:700px){.r3l:has(>:nth-child(7)) li{padding:3px 8px;font-size:12.5px}.r3l:has(>:nth-child(7)){gap:4px}}

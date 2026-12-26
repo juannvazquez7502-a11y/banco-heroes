@@ -1,5 +1,6 @@
 // Entrada de los eventos, según el tipo: gemas del infinito (bueno), hechicería verde (malo) y magia del caos (reto). Dibujo propio.
 // Cada cuadro sale del reloj: quien llega tarde entra a la mitad y todos ven lo mismo.
+import { pantalla } from './cinta.mjs';
 const lim = (x) => Math.min(1, Math.max(0, x)), tramo = (t, a, b) => lim((t - a) / (b - a)), suave = (x) => x * x * (3 - 2 * x), llega = (x) => 1 - (1 - x) ** 3, sale = (x) => x * x * x, V2 = Math.PI * 2;
 const az = (i, s) => { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); };
 // Una línea que brilla: la misma raya tres veces, de gorda y tenue a delgada y clara.
@@ -58,6 +59,7 @@ const bruja = (g, t, { W, H, cx, cy }) => {
 // e: el letrero EVENTO EN CURSO. tn: bueno, malo o reto. ya: lo que ya pasó.
 export const magia = (e, tn, ya = 0) => {
   if (!e || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const lona = document.createElement('canvas'), g = lona.getContext('2d'), T0 = performance.now() - ya, f = { bueno: gemas, malo: doom, reto: bruja }[tn] || gemas; let W = 0, H = 0; lona.setAttribute('aria-hidden', 'true'); e.prepend(lona);
+  if (e.clientWidth <= 600 && ya < 2000 && pantalla(lona, 'magia-' + ({ bueno: 1, malo: 1, reto: 1 }[tn] ? tn : 'bueno'), ya, 16, (t, fin) => { if (!fin) return 1; lona.remove(); return 0; })) { lona.style.objectFit = 'cover'; return; }
   const cuadro = () => {
     if (!lona.isConnected) return; const t = (performance.now() - T0) / 1000; if (t > 2.4) return lona.remove();
     if (W !== e.clientWidth || H !== e.clientHeight) { W = e.clientWidth; H = e.clientHeight; const d = Math.min(2, devicePixelRatio || 1); lona.width = W * d; lona.height = H * d; g.scale(d, d); }

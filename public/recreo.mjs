@@ -1,4 +1,5 @@
 // El recreo: calabaza, chancla, simón, semáforo y cronómetro. Nadie apuesta; quien pierde paga. Clases con prefijo "rec-".
+import { turno } from './brisa.mjs';
 import { PI, r1, semilla, p, c, el, li, svg, deg, papel } from './feria.mjs';
 import { PASOS, CORREN, CAZAN, MUESTRA, CONTESTA, miradas, bichos } from './patio.mjs';
 const ahora = () => performance.now(), tope = (v, a, b) => Math.max(a, Math.min(b, v)), CONGELA = 1500, PERDON = 250;
@@ -104,7 +105,7 @@ const base = (caja, x, k, dice, html, cuadro) => {
     if (n !== uc) { cu.hidden = !n; if (n) { cu.firstChild.textContent = n; f.meta(dice); x.suena('tic', (3 - n) / 3); if (!x.quieto) f.anima(cu.firstChild, [{ transform: 'scale(1.7)', opacity: 0 }, { transform: 'scale(.94)', opacity: 1, offset: 0.6 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'ease-out' }); } else if (uc > 0) { x.suena('campana'); f.vibra(40); } uc = n; }
     cuadro(f, ms);
   };
-  f.paso = () => { if (vive && ahora() - uf > 90) uno(); }; f.anda = () => { const g = () => { if (!vive) return; raf = requestAnimationFrame(g); uno(); }; g(); }; return f;
+  f.paso = () => { if (vive && ahora() - uf > 90) uno(); }; f.anda = () => { const toca = turno(), g = () => { if (!vive) return; raf = requestAnimationFrame(g); if (toca(ahora())) uno(); }; g(); }; return f;
 };
 const jugo = (x) => Object.hasOwn(x.r().re, x.yo);
 const fila = (x, g) => `<div class="rec-fi">${x.vivos().map((id) => { const [k, t] = g(id); return `<span class="${id === x.yo ? 'yo ' : ''}${k}">${x.cara(id)}<b data-n="${id}">${t}</b></span>`; }).join('')}</div>`;

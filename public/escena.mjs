@@ -19,10 +19,11 @@ export const dado3 = (n, k) => {
   return `<div class="d3 ${w.luz}${w.simple ? ' sim' : ''}${n < 0 ? ' neg' : ''}" style="${w.v}" role="img" aria-label="${n < 0 ? 'Retrocede' : 'Avanza'} ${a}"><div class="d3v">${w.aura}<div class="d3c" style="transform:rotateX(${x}deg) rotateY(${y}deg)">${nucleo(0.44, ' n')}${nucleo(0.475, '')}${seis.map((c) => caraDado(c, ` style="transform:${CARA[c]} translateZ(calc(var(--s)/2))"`)).join('')}</div>${w.golpe}</div><i class="d3s"></i><b class="d3n">${signo(n)}</b></div>`;
 };
 const corre = (el, cuadros, ms, ya, ease) => { if (!el || quieto() || ya >= ms) return; const a = el.animate(cuadros, { duration: ms, easing: ease, fill: 'backwards' }); a.currentTime = Math.max(0, ya); };
-export const lanza = (caja, dados, ya) => caja.querySelectorAll('.d3').forEach((d, i) => {
+export const lanza = (caja, dados, ya, cabe) => caja.querySelectorAll('.d3').forEach((d, i) => {
+  const va = (x, y, o) => ({ transform: cabe ? `translate(${(x * caja.clientWidth * 0.0043).toFixed(1)}px,${(y * caja.clientHeight * 0.006).toFixed(1)}px)` : `translate(${x}vw,${y}vh)`, ...(o ? { offset: o } : {}) });
   const [x, y] = VISTA[Math.abs(dados[i])], ms = 1700 + i * 250, z = i ? -1 : 1;
   corre(d.querySelector('.d3c'), [{ transform: `rotateX(${x + 1080 * z}deg) rotateY(${y - 900 * z}deg)` }, { transform: `rotateX(${x}deg) rotateY(${y}deg)` }], ms, ya, 'cubic-bezier(.12,.6,.25,1)');
-  corre(d.querySelector('.d3v'), [{ transform: `translate(${z * -60}vw,-46vh)` }, { transform: `translate(${z * -18}vw,0)`, offset: 0.38 }, { transform: `translate(${z * -8}vw,-15vh)`, offset: 0.58 }, { transform: 'translate(0,0)', offset: 0.8 }, { transform: 'translate(0,-3vh)', offset: 0.89 }, { transform: 'translate(0,0)' }], ms, ya, 'linear');
+  corre(d.querySelector('.d3v'), [va(z * -60, -46), va(z * -18, 0, 0.38), va(z * -8, -15, 0.58), va(0, 0, 0.8), va(0, -3, 0.89), va(0, 0)], ms, ya, 'linear');
   corre(d.querySelector('.glp'), d.querySelector('.g-rayo') ? [{ opacity: 0 }, { opacity: 0, offset: 0.33 }, { opacity: 1, offset: 0.36 }, { opacity: 0.2, offset: 0.4 }, { opacity: 1, offset: 0.43 }, { opacity: 0, offset: 0.52 }, { opacity: 0, offset: 0.77 }, { opacity: 1, offset: 0.8 }, { opacity: 0.3, offset: 0.84 }, { opacity: 1, offset: 0.87 }, { opacity: 0 }] : [{ opacity: 0, scale: 0.3 }, { opacity: 0, scale: 0.3, offset: 0.76 }, { opacity: 1, scale: 0.6, offset: 0.8 }, { opacity: 0, scale: 1.3 }], ms + 250, ya, 'linear');
   corre(d.querySelector('.d3n'), [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 0, transform: 'scale(.4)', offset: 0.9 }, { opacity: 1, transform: 'none' }], ms + 250, ya, 'ease-out');
 });

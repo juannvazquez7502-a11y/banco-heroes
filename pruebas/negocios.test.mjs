@@ -73,8 +73,8 @@ test('la fama y los barrios suben y bajan parejo', () => {
   let a = 0, b = 0; const n = 60; for (let k = 0; k < n; k++) { const M = crear('ABCDE', T1, TODO); M.rel = { t: 0, n: 0 }; M.neg.e = [{ id: 'e1', x: 1, s: {}, v: {}, g: [['tec', 1000]], hi: [], b: 0 }]; for (let t = 1; t <= 120; t++) reloj(M, t * 10000, 1); a += M.neg.e[0].x; const l = Object.values(M.neg.ba.t0); b += l.reduce((z, q) => z + q.x, 0) / l.length; for (const q of l) assert.ok(q.x >= 0.6 && q.x <= 1.7); } assert.ok(Math.abs(a / n - 1) < 0.25, 'fama ' + a / n); assert.ok(Math.abs(b / n - 1) < 0.05, 'barrios ' + b / n);
 });
 test('partidas al azar: el dinero cuadra, las partes nunca pasan de 100 y nada truena', () => {
-  const az = (l) => l[Math.floor(Math.random() * l.length)], n = (k) => Math.floor(Math.random() * k); let hechas = 0; const ok = {};
-  for (let g = 0; g < 14; g++) {
+  const az = (l) => l[Math.floor(Math.random() * l.length)], n = (k) => Math.floor(Math.random() * k); let hechas = 0; const ok = {}, LISTA_J = ['empresaabre', 'empresacompra', 'empresavende', 'empresajunta', 'empresaheroe', 'guardadito', 'tandaabre', 'tandaempieza', 'barrioarregla', 'tarjetonpaga'];
+  for (let g = 0; g < 14 || (g < 60 && LISTA_J.some((x) => !ok[x])); g++) {
     const S = nueva(2 + n(4), TODO, g % 2 ? T2 : T1);
     for (let k = 0; k < 260 && !S.M.fin; k++) {
       const M = S.M, toca = M.pl.findIndex((p) => p.id === S.ver(0).toca), i = n(3) ? toca : n(M.pl.length), p = M.pl[i]; if (p.out) continue; M.hasta = 0; M.sorp = null; const e = az(M.neg.e) || { id: 'x' }, t = M.tab.find((z) => z.id === p.tab), c = t.cas?.[p.pos], r = M.req.find((z) => z.a === p.id), of = M.neg.of.find((z) => z.a === p.id);
@@ -86,5 +86,5 @@ test('partidas al azar: el dinero cuadra, las partes nunca pasan de 100 y nada t
     }
     if (!S.M.fin) S.op(0, { t: 'terminar' }); assert.ok(S.ver(0).ranking);
   }
-  assert.ok(hechas > 900, 'pocas ' + hechas); const faltan = ['empresaabre', 'empresacompra', 'empresavende', 'empresajunta', 'empresaheroe', 'guardadito', 'tandaabre', 'tandaempieza', 'barrioarregla', 'tarjetonpaga'].filter((x) => !ok[x]); assert.deepEqual(faltan, []);
+  assert.ok(hechas > 900, 'pocas ' + hechas); const faltan = LISTA_J.filter((x) => !ok[x]); assert.deepEqual(faltan, []);
 });

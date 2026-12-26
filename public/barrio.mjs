@@ -1,5 +1,6 @@
 // El barrio: box, alebrijes, trajineras, chapulines y trompos. Clases con prefijo "ba-".
 // Cada función se dibuja solo con el reloj: quien entra tarde ve exactamente lo mismo que los demás.
+import { turno } from './brisa.mjs';
 import { PI, r1, semilla, p, c, el, li, svg, deg, funcion, papel, cielo, marca } from './feria.mjs';
 export const K = ['box', 'alebrijes', 'trajineras', 'chapulines', 'trompos'];
 let n = 0;
@@ -11,8 +12,8 @@ const pts = (d, f, w, s) => li(d, f, w, `stroke-dasharray="0 ${s}"`); // puntito
 const revuelve = (l, z) => { const a = l.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(z() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 // Arranca el dibujo: pinta(t) recibe los milisegundos de la función y acomoda todo.
 const vive = (caja, d, dice, html, arma) => {
-  const f = funcion(caja, d, dice, svg('0 0 340 230', html), 'fe-foro ba-foro' + (d.quieto ? ' ba-q' : '')), w = caja.ownerDocument.defaultView, t0 = w.performance.now() - Math.max(0, d.ya || 0), fin = f.quita, pinta = arma(f); let r = 0;
-  const paso = () => { const t = w.performance.now() - t0; pinta(t); r = t < d.ms + 4000 ? w.requestAnimationFrame(paso) : 0; }; f.quita = () => { w.cancelAnimationFrame(r); r = 0; fin(); }; paso(); return f;
+  const f = funcion(caja, d, dice, svg('0 0 340 230', html), 'fe-foro ba-foro' + (d.quieto ? ' ba-q' : '')), w = caja.ownerDocument.defaultView, t0 = w.performance.now() - Math.max(0, d.ya || 0), fin = f.quita, pinta = arma(f), toca = turno(); let r = 0;
+  const paso = () => { const t = w.performance.now() - t0; if (toca(t)) pinta(t); r = t < d.ms + 4000 ? w.requestAnimationFrame(paso) : 0; }; f.quita = () => { w.cancelAnimationFrame(r); r = 0; fin(); }; paso(); return f;
 };
 // Barras de fuerza con el nombre de cada quien
 const barras = (d) => [0, 1].map((i) => { const x = i ? 176 : 8, [G, u] = deg(['#8dff9a', '#22b455']); return `<defs>${G}</defs><rect x="${x}" y="206" width="156" height="19" rx="9.500" fill="#15151f"/><rect data-v="${i}" x="${x + 2.5}" y="208.500" width="151" height="14" rx="7" fill="${u}"/><rect x="${x + 7}" y="210" width="142" height="4" rx="2" fill="#fff" opacity=".3"/>${letra(x + 78, 220, d.noms[i], 12, '#fff', HALO)}${d.mio === i ? `<rect x="${x}" y="206" width="156" height="19" rx="9.500" fill="none" stroke="#ffd23f" stroke-width="2.500"/>` : ''}`; }).join(''), ponB = (e, i, v) => { const w = r1(Math.max(0, 151 * v)); e.setAttribute('width', w); e.setAttribute('x', i ? r1(329.5 - w) : 10.5); e.setAttribute('opacity', w < 3 ? 0 : 1); };

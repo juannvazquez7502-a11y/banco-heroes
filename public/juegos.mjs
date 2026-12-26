@@ -106,6 +106,9 @@ export const enVivoJ = (M, t) => { const r = M.sorp?.r; if (!r?.j) return undefi
 // Lo que cada quien puede ver: ni la esquina de los demás ni cuándo explota el cohete.
 export const tapaJ = (r, id, t) => { if (PATIO.includes(r.k)) return tapaP(r, id, t); const { bum, ...z } = r.ap && VUELA.includes(r.k) ? { ...r, ap: Object.fromEntries(Object.entries(r.ap).map(([k, { tar, ...b }]) => [k, b])) } : r, duelo = r.k === 'penales' && r.fase === 2 && (id === r.tira || id === r.para) ? [r.tira, r.para] : [id]; if (z.ap) z.ap = Object.fromEntries(Object.entries(z.ap).map(([k, b]) => { if (duelo.includes(k)) return [k, b]; const { d, ...y } = b; return [k, y]; })); const vuela = VUELA.includes(r.k) && r.fase === 2; return { ...z, ...(vuela ? { fin: 0 } : {}), ...(r.ini ? { ya: t - r.ini } : {}), ...(r.k === 'penales' && r.fase === 1 ? { ap: Object.fromEntries(Object.entries(z.ap).map(([k, b]) => { const { l, ...y } = b; return [k, k === id ? b : y]; })) } : {}) }; };
 
+// Cuándo sale mal: al azar cada vez, sin que nadie lo sepa antes. Te bajes cuando te bajes, a la larga regresa 97 de cada 100.
+export const sorteaBum = (x) => { const m = Math.max(1, 0.97 / ((x.azar(1e6) + 1) / 1e6)); return m >= LUNA ? 9e9 : tarda(m); };
+
 // Se acabó el tiempo de esta parte. h: { di, sigue, nom, s2 }. Devuelve 1 si algo cambió.
 export const sigueJuego = (M, x, t, h) => {
   if (PATIO.includes(M.sorp.r.k)) return sigueP(M, x, t, h);
@@ -116,7 +119,7 @@ export const sigueJuego = (M, x, t, h) => {
     // Quien no apostó a tiempo juega con lo mínimo y al azar.
     for (const p of v) if (!r.ap[p.id]) { const s = k === 'penales' ? suLado(r, p.id) : -1; minimo(M, x, p); let con = x.conviene(p, mon(M, x, p, FICHAS[0])), c = mon(M, x, p, FICHAS[0], con); if (c > p.bal) [c, con] = barata(M, x, p, con); mete(M, x, r, p, VUELA.includes(k) ? 0 : s < 0 ? x.azar(nLados(r)) : s, c, s < 0 ? undefined : x.azar(3), con); }
     r.fase = 2; r.faltan = []; r.ini = t + SIGUE; r.sem = x.azar(1e9);
-    if (VUELA.includes(k)) { const m = Math.max(1, 0.97 / ((x.azar(1e6) + 1) / 1e6)); r.bum = m >= LUNA ? 9e9 : tarda(m); r.fin = r.ini + Math.min(r.bum, tarda(LUNA)) + TARDE + GRACIA; return 1; }
+    if (VUELA.includes(k)) { r.bum = sorteaBum(x); r.fin = r.ini + Math.min(r.bum, tarda(LUNA)) + TARDE + GRACIA; return 1; }
     for (const z of Object.values(r.ap)) if (z.d) z.c = x.vale(z.d) || z.c; r.mo = momios(M, r); if (k === 'penales') { const a = r.ap[r.tira], b = r.ap[r.para], cb = Math.min(b.c, Math.floor(a.c / 2)); for (const [z, c, id] of [[a, cb * 2, r.tira], [b, cb, r.para]]) { const q = por(id), d = suyo(x, q, z), f = c / z.c; if (!z.casa && f < 1) x.vuelve(q, por2(d, 1 - f), 'Apuesta devuelta'); z.d = por2(d, f); z.c = c; z.mo = DUELO[z.v]; } r.lt = r.ap[r.tira].l; r.lp = r.ap[r.para].l; r.gan = r.lt === r.lp ? 1 : 0; } else if (k === 'pares') { r.par = [1 + x.azar(6), 1 + x.azar(6)]; r.gan = (r.par[0] + r.par[1]) % 2; } else if (k === 'pinata') { r.gol = 1 + x.azar(6); r.gan = Math.floor((r.gol - 1) / 2); } else r.gan = x.azar(nLados(r)); r.fin = r.ini + DURA[k] + 200; return 1;
   }
   if (r.ap) {

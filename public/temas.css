@@ -60,7 +60,7 @@ html[data-tema] #olas .od{bottom:82px}html[data-tema] #olas .od s{opacity:.09}
 /* Lo que cae cuando llega dinero y lo que se abre al cambiar de tablero. Nunca detiene un toque. */
 #tfx,#tfx *{pointer-events:none}#tfx{position:fixed;inset:0;z-index:60;overflow:hidden;contain:strict;display:none}#tfx:has(*){display:block}#tfx>div{position:absolute;inset:0;overflow:hidden}#tfx i,#tfx b{position:absolute;display:block}
 .f-mex i{top:70px;width:16px;height:13px;background:var(--c);border-radius:2px 2px 6px 6px;-webkit-mask:radial-gradient(circle at 50% 42%,#0000 0 2.4px,#000 2.8px);mask:radial-gradient(circle at 50% 42%,#0000 0 2.4px,#000 2.8px)}
-.f-fut i{top:80px;font:700 22px/1 ui-monospace,Consolas,monospace;color:#9defff;text-shadow:0 0 10px #1c8cff,0 0 2px #04060f}
+.f-fut i{top:80px;width:12px;height:12px;border-radius:50%;background:radial-gradient(#fff 20%,#7fe6ff 45%,#1c8cff00 72%);box-shadow:0 0 10px #1c8cff}
 .f-com svg{position:absolute;right:-14px;top:112px;width:min(200px,54vw)}.f-via svg{position:absolute;right:26px;top:104px;width:138px;background:#fffffff0;border-radius:50%}
 .r-mex i{top:-2%;bottom:-2%;width:52%;left:-1%;background:linear-gradient(90deg,#0006,transparent 12% 88%,#0006),repeating-linear-gradient(90deg,#c8102e 0 16px,#ff7a1a 16px 24px,#ffc81f 24px 32px,#fff 32px 36px,#12b3a6 36px 48px,#1d56a5 48px 58px,#14110f 58px 62px,#e5127d 62px 78px,#fff 78px 82px)}.r-mex i+i{left:auto;right:-1%}
 .r-fut i{left:0;right:0;top:0;height:50.2%;background:repeating-linear-gradient(#ffffff08 0 1px,transparent 1px 4px),#04060f}.r-fut i+i{top:auto;bottom:0}.r-fut b{left:0;right:0;top:calc(50% - 2px);height:4px;background:#c9f6ff;box-shadow:0 0 26px 8px #3fd8ff}

@@ -1,4 +1,5 @@
 // Cinco juegos del patio: la cuerda, el jarrito, el cocodrilo, los dulces y el toro. Clases con prefijo "pb-".
+import { turno } from './brisa.mjs';
 import { PI, r1, semilla, p, c, el, li, svg, deg, papel } from './feria.mjs';
 import { vueltas, TURNO, MIRAN, DICEN } from './patio.mjs';
 let n = 0;
@@ -17,7 +18,7 @@ const marco = (caja, x, { k, dice, inst, H = 230, html, fila }) => {
     e, es, q: (s) => e.querySelector(s), u: () => u, vivo: () => vivo,
     luego: (ms, g) => { const t = setTimeout(() => { T.delete(t); g(); }, ms); T.add(t); return t; },
     mueve: (s, l, o) => { const z = typeof s === 'string' ? e.querySelector(s) : s; if (!z) return null; const a = z.animate(l, { fill: 'both', ...o, ...(x.quieto ? { duration: 1, delay: 0, iterations: 1 } : {}) }); A.add(a); return a; },
-    bucle: (g) => { const v = () => { if (!vivo) return; g(x.ms()); raf = requestAnimationFrame(v); }; v(); },
+    bucle: (g) => { const toca = turno(), v = () => { if (!vivo) return; if (toca(performance.now())) g(x.ms()); raf = requestAnimationFrame(v); }; v(); },
     // Un toque cuenta una sola vez: al bajar el dedo, o con Enter y espacio.
     oye: (z, s, g) => { const va = (q) => { const b = q.target.closest?.(s); if (!b || b.disabled || !z.contains(b)) return; if (q.type === 'keydown') { if ((q.key !== 'Enter' && q.key !== ' ') || q.repeat) return; } else if (q.button > 0) return; q.preventDefault(); const tarde = performance.now() - q.timeStamp; g(b, x.ms() - (tarde > 0 && tarde < 250 ? tarde : 0)); }; for (const t of ['pointerdown', 'keydown']) z.addEventListener(t, va); R.push(() => { for (const t of ['pointerdown', 'keydown']) z.removeEventListener(t, va); }); },
     cuenta(ms) { const s = ms < 0 ? Math.min(3, Math.ceil(-ms / 1000)) : 0; if (s === seg) return; const antes = seg; seg = s; cta.hidden = !s; if (s) { const b = cta.firstChild; b.textContent = s; if (!x.quieto) b.animate([{ transform: 'scale(1.700)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 260, easing: 'ease-out' }); x.suena('tic', (3 - s) / 3); } else if (antes > 0) x.suena('campana'); },

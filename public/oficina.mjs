@@ -1,5 +1,5 @@
 // La pantalla de Negocios: tu cuenta, empresas, tarjeta, ahorro y barrios, todo en un solo lugar.
-import { GRUPOS, GIROS, MARCAS, CAPITAL, GASTO, MULT, REVISAR, SUELDO, CONTRATO, AYUDAS, HACE, PLAZO, PLASTICOS, plasticoDe, RECARGO, GUARDA, TOPEGUARDA, CUOTAS, ARREGLO, REGALIA, CASABOLSA, deHoy } from './negocios.mjs';
+import { GRUPOS, GIROS, MARCAS, CAPITAL, GASTO, MULT, REVISAR, SUELDO, CONTRATO, AYUDAS, HACE, PLAZO, PLASTICOS, plasticoDe, limite, PUNTUAL, TARDE, RECARGO, GUARDA, TOPEGUARDA, CUOTAS, ARREGLO, REGALIA, CASABOLSA, deHoy } from './negocios.mjs';
 import { PODERES } from './poderes.mjs';
 import { AHORRO } from './economia.mjs';
 
@@ -14,6 +14,25 @@ export const oficina = (h) => {
   const tarjE = (e, a = 'nemp') => tarj('e-' + e.m[0], 'l-' + e.m[0], esc(e.n), e.q ? 'En quiebra' : e.s[yo().id] ? `Tienes ${e.s[yo().id]} %` : `Manda ${nom(e.o)}`, tapa(plata(e.p)), a, e.id, e.q ? ' qb' : '');
   const tarjG = () => { const c = (ne()?.gd || []).reduce((a, g) => a + g.c, 0) + libre5(); return tarj('tc-guarda', 'l-azteca', 'Guardadito', c ? 'Está creciendo' : 'Guarda y gana', tapa(plata(c)), '', '', ' gu'); };
   const plas = () => plasticoDe(ne().s), tarjC = (a = '') => { const p = plas(); return tarj('tc-' + p[0], 'l-amex', esc(yo().n), `Tarjeta ${p[1]}`, tapa(plata(N().cabe)), a, '', ' cr'); };
+  // La tarjeta de crédito que va junto a las de tu dinero: límite, lo que queda y tus puntos.
+  const usado = () => { const l = N().lim || 1; return Math.max(0, Math.min(100, Math.round((N().debe / l) * 100))); };
+  const tarjB = () => { if (!on('cre') || !ne()) return ''; const p = plas(), n = ne(); return `<button class="tb cred5 k-${p[0]}" data-k="cred" data-a="nsub2" data-v="cre">${im('tc-' + p[0], 'fo')}<span class="t1"><b>Tarjeta de crédito</b><em>${p[1]}</em></span><span class="lim5"><small>${n.at ? 'Estás atrasado: paga para usarla' : 'Todavía puedes gastar'}</small><strong>${tapa(plata(n.at ? 0 : N().cabe))}</strong><i class="uso5" aria-hidden="true"><i style="width:${usado()}%"></i></i></span><span class="t3"><span>Límite ${tapa(plata(N().lim))}</span><span>${n.s} puntos</span></span></button>`; };
+  // Un consejo a la vez, según cómo vas.
+  const consejo = () => {
+    const n = ne(), u = usado(), sube = limite(V().tope, Math.min(100, n.s + PUNTUAL));
+    if (n.at) return ['crisis', 'Te atrasaste. Paga primero lo que debes. Cada mes que esperas, debes más.'];
+    if (n.dv > yo().bal) return ['crisis', 'No te alcanza para pagar este mes. Vende algo o cobra antes de que se acabe el tiempo.'];
+    if (u >= 70) return ['reloj', 'Ya usaste casi todo tu límite. Paga una parte antes de comprar otra cosa.'];
+    if (N().debe) return ['reloj', 'Ese dinero es prestado: lo tienes que regresar. Guarda para pagarlo a tiempo.'];
+    if (n.s >= 100) return ['moneda', 'Tienes el mejor historial. El banco confía mucho en ti.'];
+    if ((n.hs || []).some((x) => x.k === 'bien')) return ['moneda', `Vas muy bien. Si vuelves a usarla y pagas a tiempo, tu límite sube a ${plata(sube)}.`];
+    return ['moneda', `Compra algo hoy y págalo después. Si pagas a tiempo, tu límite sube a ${plata(sube)}.`];
+  };
+  const QUE5 = { compra: ['escritura', (x) => `Compraste ${esc(x.q?.[0] || 'algo')}`, (x) => (x.q?.[1] > 1 ? `Lo pagas en ${x.q[1]} meses` : 'Lo pagas el mes que sigue')], pago: ['moneda', () => 'Pagaste tu tarjeta', () => ''], bien: ['salida', () => 'Pagaste a tiempo', () => 'El banco confía más en ti'], tarde: ['crisis', () => 'No pagaste a tiempo', () => 'Tu deuda creció'], cobrador: ['martillo', () => 'Vino el cobrador', () => 'Se llevó dinero para pagar tu deuda'], tanda: ['crisis', () => 'Quedaste mal en la tanda', () => 'El banco puso tu parte y ahora la debes'] };
+  const historial = () => {
+    const h5 = ne().hs || [], li = (x) => { const [i, a, b] = QUE5[x.k] || QUE5.pago; return `<li class="${x.d > 0 ? 'bien' : x.d < 0 || x.k === 'cobrador' ? 'mal' : ''}">${dib(i)}<span><b>${a(x)}</b><small>Mes ${x.m}${b(x) ? '. ' + b(x) : ''}</small></span><strong>${x.d ? `${x.d > 0 ? '+' : '−'}${Math.abs(x.d)} ${Math.abs(x.d) === 1 ? 'punto' : 'puntos'}` : tapa(plata(x.c))}</strong></li>`; }, bien = h5.filter((x) => x.k === 'bien').length, mal = h5.filter((x) => x.k === 'tarde' || x.k === 'tanda').length;
+    return `<div class="tres5"><div><small>Pagos a tiempo</small><b class="pos">${bien}</b></div><div><small>Atrasos</small><b class="${mal ? 'neg' : ''}">${mal}</b></div></div>${h5.length ? `<ul class="his5">${h5.slice(0, 6).map(li).join('')}</ul>${h5.length > 6 ? `<details><summary>Ver todo mi historial</summary><ul class="his5">${h5.slice(6).map(li).join('')}</ul></details>` : ''}` : '<p>Aquí se anota cada compra y cada pago que hagas con tu tarjeta.</p>'}`;
+  };
   const pasos = (tope, precio, a, id, cobra, p) => { const l = [5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].filter((x) => x <= tope); if (tope && !l.includes(tope)) l.push(tope); return `<div class="trozos">${l.map((x) => { const c = Math.max(1, cobra ? Math.floor((precio * x * (100 - CASABOLSA)) / 10000) : Math.ceil((precio * x) / 100)); return `<button data-a="${a}" data-v="${id}" data-w="${x}" data-x="${p}"${!cobra && c > yo().bal ? ' disabled' : ''}><b>${x} %</b><small>${plata(c)}</small></button>`; }).join('')}</div>`; };
 
   // --- Mi cuenta
@@ -49,10 +68,10 @@ export const oficina = (h) => {
   // --- Tarjeta
   const buro = () => { const s = ne().s, sg = PLASTICOS.find((x) => x[2] > s); return `<div class="bur" role="img" aria-label="Buró de crédito: ${s} de 100"><i style="width:${s}%"></i>${PLASTICOS.slice(1).map((x) => `<em style="left:${x[2]}%"></em>`).join('')}</div><p class="mut">${sg ? `Con ${sg[2]} puntos subes a la tarjeta ${sg[1]}.` : 'Tienes la mejor tarjeta.'} Pagar a tiempo sube puntos. Atrasarte los baja.</p>`; };
   const tarjeta = () => {
-    const n = ne(), t = toca(), p = plas(); return `<section>${tarjC()}<p class="cen5">Todavía puedes gastar <b>${tapa(plata(N().cabe))}</b> de ${tapa(plata(N().lim))}</p>
+    const n = ne(), t = toca(), p = plas(); return `<section>${tarjC()}<div class="panel lim6"><div class="tres5"><div><small>Tu límite</small><b>${tapa(plata(N().lim))}</b></div><div><small>Ya usaste</small><b class="${N().debe ? 'neg' : ''}">${tapa(plata(N().debe))}</b></div></div><i class="uso5" role="img" aria-label="Usaste ${usado()} % de tu límite"><i style="width:${usado()}%"></i></i><p class="cen5">Todavía puedes gastar <b>${tapa(plata(N().cabe))}</b></p></div>${((c) => `<div class="cons5">${dib(c[0])}<p>${c[1]}</p></div>`)(consejo())}
     ${n.at ? `<div class="avi5 mal">${dib('crisis')}<span><b>Estás atrasado</b><small>Tu deuda crece ${RECARGO} % cada mes. Si no pagas, viene el cobrador.</small></span></div>` : ''}
     <div class="panel"><h2>Lo que debes</h2>${N().debe ? `<div class="li"><div>Pagar este mes<br><span class="mut">${cuando()}</span></div><strong class="${t.ya ? 'neg' : ''}">${tapa(plata(t.ya))}</strong></div><div class="li"><div>Pagar el siguiente mes</div><strong>${tapa(plata(t.luego))}</strong></div>${n.t.map((x) => `<div class="li"><div>Meses sin intereses<br><span class="mut">Quedan ${x.n} ${x.n === 1 ? 'pago' : 'pagos'} de ${tapa(plata(Math.min(x.c, x.m)))}</span></div><strong>${tapa(plata(x.c))}</strong></div>`).join('')}<div class="dos5b">${t.ya ? B('npaga', '', `Pagar ${tapa(plata(t.ya))}`, 'go') : ''}${N().debe > t.ya ? B('npaga', '1', 'Pagar todo', t.ya ? '' : 'go') : ''}</div>` : '<p>No debes nada. Cuando compres algo, toca «Pagar con tarjeta».</p>'}<label class="ed"><input type="checkbox" data-nau="1"${n.au ? ' checked' : ''}><span>Pagar sola cada mes</span><small>La app paga si tienes dinero.</small></label></div>
-    <div class="panel"><h2>Buró de crédito <b class="pt5">${n.s}</b></h2>${buro()}<div class="li"><div>Tu tarjeta ${p[1]} te regresa</div><strong>${p[3]} %</strong></div></div></section>`;
+    <div class="panel"><h2>Tu historial <b class="pt5">${n.s} de 100</b></h2>${buro()}${historial()}<div class="li"><div>Tu tarjeta ${p[1]} te regresa</div><strong>${p[3]} %</strong></div></div></section>`;
   };
   // Pagar una compra con tarjeta o con el dinero de tu empresa.
   const otras = (t, v, c) => { const l = t === 'comprar' && /^\d+$/.test(v) && on('emp') ? N().e.filter((e) => mia(e) && !e.q) : [], a = on('cre') ? B('ntarj', `${t}_${v}`, `${dib('visa5')}Con tarjeta`, '', '', c) : '', b = l.length ? B('ncaja', v, `${dib('portafolio')}Con mi empresa`, '', '', c) : ''; return a || b ? `<div class="dos3">${a}${b}</div>` : ''; };
@@ -105,5 +124,5 @@ export const oficina = (h) => {
   const lamina = (m, id) => { const e = id && N() && empDe(id), p = PLASTICOS.find((x) => m.endsWith(' ya tiene la tarjeta ' + x[1])); return e ? tarjE(e, '') : p ? tarj('tc-' + p[0], 'l-amex', '', `Tarjeta ${p[1]}`, '') : ''; };
   const alDia = (r) => { if (!r || !N()) return; Object.assign(N(), r); for (const t of V().tab) { const o = r.ba[t.id]; if (o) t.cat = t.cat.map((e) => { const z = 'cdn'.includes(e.k) && o[e.col], b = e.base ?? e.price; if (!z) return e; const p = deHoy(b, z.x); return p === e.price ? e : { ...e, base: b, price: p }; }); } };
   const nuevos = (a, v) => { const x = v.yo.ne?.av[0], y = a?.yo.ne?.av[0]; return a && x && x.id !== y?.id ? x.m.replace('{$}', plata(x.c)) : ''; };
-  return { html, acciones, otras, pide, lamina, tarjG, meses: () => Boolean(N() && on('aho')), alDia, nuevos, hay: () => Boolean(N() && (Object.keys(N().on).length || (V().creador && !V().fin))), sube: (e) => { const n = e.base && e.base !== e.price ? Math.round((e.price / e.base - 1) * 100) : 0; return n ? ` ${cambioPct(n)}` : ''; }, azt: () => dib('azt5'), GASTO };
+  return { tarjB, html, acciones, otras, pide, lamina, tarjG, meses: () => Boolean(N() && on('aho')), alDia, nuevos, hay: () => Boolean(N() && (Object.keys(N().on).length || (V().creador && !V().fin))), sube: (e) => { const n = e.base && e.base !== e.price ? Math.round((e.price / e.base - 1) * 100) : 0; return n ? ` ${cambioPct(n)}` : ''; }, azt: () => dib('azt5'), GASTO };
 };

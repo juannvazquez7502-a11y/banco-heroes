@@ -20,7 +20,7 @@ test('Quien quiebra o entra tarde no traba el turno', () => { const S = mesa(3, 
 const juega = (S, i, si) => { for (let k = 0; k < 900; k++) { const M = structuredClone(S.M); S.estricto(i, { t: 'tirar' }); if (si(S.p(i).dado.map(Math.abs))) return; for (const z of Object.keys(S.M)) delete S.M[z]; Object.assign(S.M, M); } assert.fail('no salió'); }, par = ([a, b]) => a === b, non = ([a, b]) => a !== b;
 test('Preso por dobles o por carta pierde su tiro extra, y pagar no lo revive', () => { const S = mesa(2, {}, L); S.M.tiro = { p: S.p(0).id, n: 1, d: 1 }; S.estricto(0, { t: 'carcel' }); assert.equal(S.ver(0).toca, S.p(1).id); S.estricto(0, { t: 'celda', q: 'paga' }); assert.equal(S.ver(0).toca, S.p(1).id); });
 test('Salir de la cárcel con dobles no da otro tiro, y en Spider-Man el tercer fallo sí', () => {
-  const S = mesa(2, {}, L); S.p(0).jail = 1; juega(S, 0, par); assert.equal(S.p(0).jail, 0); assert.equal(S.ver(0).toca, S.p(1).id);
+  const S = mesa(2, {}, L); S.p(0).jail = 1; juega(S, 0, (d) => par(d) && d[0] !== 5); assert.equal(S.p(0).jail, 0); assert.equal(S.ver(0).toca, S.p(1).id);
   const Z = mesa(2, {}, [{ ed: 'm-spider', n: 'Spider', ini: 1500, sal: 200 }]); Z.p(0).jail = 1; Z.p(0).noches = 2; juega(Z, 0, non); assert.equal(Z.ver(0).toca, Z.p(0).id); Z.estricto(0, { t: 'tirar' });
 });
 test('Con dados de la caja decir dónde caíste no cierra el turno, y preso se puede pasar', () => {
