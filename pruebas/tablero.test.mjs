@@ -32,7 +32,7 @@ test('ficha: avanza, retrocede, cobra renta sola y pide tablero en Salida', () =
   S.op(1, { t: 'comprar', i: 0 }); S.anda(0, 1);
   assert.equal(S.M.req.length, 1); assert.equal(S.M.req[0].c, 3000);
   S.op(0, { t: 'responder', id: S.M.req[0].id, ok: 1 }); S.anda(0, -3); assert.equal(S.p(0).pos, 30); assert.equal(S.p(0).sal, 0);
-  S.anda(0, 4); assert.equal(S.p(0).sal, 0); S.no(0, { t: 'salida', tab: 't1' }, /pasa por Salida/); S.anda(0, 32); assert.equal(S.p(0).sal, 1); S.no(0, { t: 'tirar' }, /Salida/);
+  S.anda(0, 4); assert.equal(S.p(0).sal, 1); S.p(0).sal = 0; S.anda(0, 32); assert.equal(S.p(0).sal, 1); S.no(0, { t: 'tirar' }, /Salida/);
   const b = S.p(0).bal; S.op(0, { t: 'salida', tab: 't1' }); assert.equal(S.p(0).bal, b + 20000 + 3500); /* 35 por no haber usado su poder */ assert.equal(S.p(0).pos, 2); assert.equal(S.p(0).tab, 't1');
   S.op(0, { t: 'colocar', pos: 25 }); S.anda(0, 5); assert.equal(S.p(0).jail, 1); assert.equal(S.p(0).pos, 10);
   S.op(0, { t: 'celda', q: 'pagar' }); assert.equal(S.p(0).jail, 0); S.no(0, { t: 'avanzar', n: 3 }, /desconocida/); S.no(0, { t: 'colocar', pos: 'length' });

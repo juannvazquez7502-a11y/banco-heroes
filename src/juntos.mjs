@@ -1,5 +1,5 @@
 // Lo que pasa entre jugadores: préstamos, apuestas y las cuentas para las medallas. Las herramientas del banco llegan prestadas.
-import { INTERES, PLAZOS, MONTOS, APUESTAS, MEDALLAS, atina } from '../public/juntos.mjs';
+import { INTERES, PLAZOS, MONTOS, apuestasDe, MEDALLAS, atina } from '../public/juntos.mjs';
 import { PULSO } from '../public/economia.mjs';
 
 export const motorJuntos = ({ no, mov, vivos, jug, aviso, cantidad, fortuna, junta, tab, monto, mejorDe, billes, valen, sumaL }) => {
@@ -39,7 +39,7 @@ export const motorJuntos = ({ no, mov, vivos, jug, aviso, cantidad, fortuna, jun
       },
       // Se paga al apostar. Si le atinas a los dados de esa persona, el banco te paga.
       apuesta(M, p, o) {
-        const q = jug(M, o.a); if (q === p) no('No puedes apostar a tus propios dados'); if (!APUESTAS.some((x) => x[0] === o.k)) no('Escoge qué va a salir'); if (!MONTOS.includes(o.m)) no('Escoge cuánto apuestas');
+        const q = jug(M, o.a); if (q === p) no('No puedes apostar a tus propios dados'); if (!apuestasDe(M.rojos).some((x) => x[0] === o.k)) no('Escoge qué va a salir'); if (!MONTOS.includes(o.m)) no('Escoge cuánto apuestas');
         if (M.ap.some((b) => b.p === p.id)) no('Ya tienes una apuesta. Espera a que tiren'); if (tab(M, q.tab).mesa) no(`${q.n} está en un tablero que se juega con los dados de la caja`);
         const c = monto(M, p, o.m, o.con); if (c > p.bal) no('No te alcanza para esa apuesta'); calla(M, () => mov(M, p, null, c, 'Apuesta', { real: 1, seco: 1, de: o.con || mejorDe(M, p, c) })); M.ap.push({ id: 'b' + M.seq++, p: p.id, a: q.id, k: o.k, c, d: billes(M, M.tx[0].uso) }); aviso(M, `${p.n} apostó {$} a los dados de ${q.n}`, { c, de: p.id });
       },
@@ -50,10 +50,11 @@ export const motorJuntos = ({ no, mov, vivos, jug, aviso, cantidad, fortuna, jun
       const x = M.tiro; if (tiro) {
         const [id, d, blanco] = tiro, q = M.pl.find((z) => z.id === id), l = M.ap.filter((b) => b.a === id), pierden = [];
         for (const b of l) {
+          if (!apuestasDe(M.rojos).some((z) => z[0] === b.k)) { devuelve(M, [b], 'cambió la regla de los dados'); continue; }
           if (blanco && ['avanza', 'regresa'].includes(b.k)) { devuelve(M, [b], 'los dados iban arreglados'); continue; }
           M.ap = M.ap.filter((z) => z !== b); const p = vivos(M).find((z) => z.id === b.p); if (!p) continue;
           if (!atina(b.k, d)) { nota(p).apuesta -= b.c; pierden.push(p.n); continue; }
-          const por = APUESTAS.find((z) => z[0] === b.k)[3], l = b.d && valen(M, b.d, por), c = l ? sumaL(l) : Math.round(b.c * por); nota(p).apuesta += c - b.c; mov(M, null, p, c, 'Apuesta ganada', { real: 1, callado: 1, d: l }); aviso(M, `${p.n} le atinó a los dados de ${q.n} y cobra {$}`, { k: 'pago', c, de: p.id });
+          const por = apuestasDe(M.rojos).find((z) => z[0] === b.k)[3], l = b.d && valen(M, b.d, por), c = l ? sumaL(l) : Math.round(b.c * por); nota(p).apuesta += c - b.c; mov(M, null, p, c, 'Apuesta ganada', { real: 1, callado: 1, d: l }); aviso(M, `${p.n} le atinó a los dados de ${q.n} y cobra {$}`, { k: 'pago', c, de: p.id });
         }
         if (pierden.length) aviso(M, `No le atinaron a los dados de ${q.n}: ${pierden.join(', ')}`);
       }

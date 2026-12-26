@@ -9,7 +9,11 @@ export const APUESTAS = [
   ['dobles', 'Dobles', 'dados', 5.7, 'Le salen dos números iguales.'],
   ['seis', 'Un 6', 'suerte', 3.1, 'Le sale por lo menos un 6.'],
 ];
-export const atina = (k, [x, y]) => ({ avanza: x + y > 0, regresa: x + y < 0, dobles: Math.abs(x) === Math.abs(y), seis: Math.abs(x) === 6 || Math.abs(y) === 6 }[k]);
+// Sin dados rojos nadie regresa, así que en vez de avanzar o regresar se apuesta a que sale mucho o poco.
+export const APUESTAS_B = [['alto', 'De 8 para arriba', 'salida', 2.3, 'Sus dos dados suman 8 o más.'], ['bajo', 'De 6 para abajo', 'zapato', 2.3, 'Sus dos dados suman 6 o menos.'], ...APUESTAS.slice(2)], apuestasDe = (rojos) => (rojos === 0 ? APUESTAS_B : APUESTAS);
+// [valor, nombre, explicación]
+export const DADOS_ROJOS = [[1, 'Sí, pueden salir negativos', 'Cada dado puede salir blanco o rojo. El blanco avanza y el rojo regresa.'], [0, 'No, siempre avanzas', 'Los dos dados salen blancos. Nadie regresa por los dados.']];
+export const atina = (k, [x, y]) => ({ alto: Math.abs(x) + Math.abs(y) > 7, bajo: Math.abs(x) + Math.abs(y) < 7, avanza: x + y > 0, regresa: x + y < 0, dobles: Math.abs(x) === Math.abs(y), seis: Math.abs(x) === 6 || Math.abs(y) === 6 }[k]);
 // [clave, nombre, icono, por qué se gana]. Todas salen de lo que pasó en la partida.
 export const MEDALLAS = [
   ['cobro', 'Quien más cobró', 'cobrar', 'en rentas'],

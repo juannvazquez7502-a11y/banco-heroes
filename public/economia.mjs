@@ -27,7 +27,7 @@ import { reglaDe, devuelta } from './cajas.mjs';
 export const JOYAS = [
   ['garras', 'Garras de acero', 60, 100, 'El banco te regresa lo que pagas por salir de la cárcel.'],
   ['escudo', 'Escudo de vibranio', 200, 20, 'Cuando pagas una renta, el banco te regresa 20 %.'],
-  ['reloj', 'Reloj al revés', 200, 30, 'Cuando los dados te mandan para atrás, el banco te da {30}.'],
+  ['reloj', 'Reloj al revés', 200, 30, 'Cuando los dados te mandan para atrás, el banco te da {30}. Si juegan sin dados negativos, te da cuando sumas 5 o menos.'],
   ['telarana', 'Lanzatelarañas', 250, 25, 'Cuando otro jugador cobra Salida, te da {25} de su dinero.'],
   ['suertudo', 'Dado de la suerte', 250, 35, 'Cuando sacas dobles, el banco te da {35}.'],
   ['varita', 'Varita escarlata', 250, 50, 'Cuando un evento te hace pagarle al banco, pagas la mitad.'],

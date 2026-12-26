@@ -41,7 +41,7 @@ export const motorPoderes = ({ no, mov, anda, u, tab, vivos, rival, aviso, viaje
     wanda: (M, p, [a, b]) => { const d = randomInt(6) + 1; return d === 1 ? 0 : da(M, p, d === 6 ? b : a); },
     jean: (M, p, [k, x]) => { p.mas += k; vale(p, 'renta', x); return 0; },
     widow: (M, p, [x, y]) => { vale(p, 'cobra', y); return da(M, p, x); },
-    coche: (M, p) => { p.blanco = 1; return 0; }, brujula: (M, p) => { if (p.voltea) no('Ya traes el rumbo fijo'); p.voltea = 1; return 0; },
+    coche: (M, p) => { if (M.rojos === 0) p.mas += 4; else p.blanco = 1; return 0; }, brujula: (M, p) => { if (p.voltea) no('Ya traes el rumbo fijo'); p.voltea = 1; return 0; },
     panther: (M, p, [x]) => da(M, p, x), maleta: (M, p, [x]) => cocho(M, p, x), strange: (M, p, [x]) => (p.carta ? no('Cambia tu carta desde la carta') : da(M, p, x)),
     barco: (M, p, [x]) => { if (p.vale?.cobra) no('Ya traes un contrabando listo'); vale(p, 'cobra', x); return 0; },
     sombrero: (M, p, [x, tope]) => { const n = M.props.filter((q) => parte(q, p.id)).length; return n ? da(M, p, Math.min(tope, n * x)) : no('Todavía no tienes propiedades'); },

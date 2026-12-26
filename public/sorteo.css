@@ -20,62 +20,189 @@
 @media(max-height:620px){.lados5.n4 .dib5{width:40px}}
 
 /* Los adornos descansan para no gastar pila */
-:root{--brisa:running}:root.calma,.debajo :is(#app,#nav,#olas),.tb:not(.aqui){--brisa:paused}
-#ev:has(.ev-b){--brisa:running}
-.tb::after{animation-play-state:var(--brisa)!important}
-.tarj.pista::after{animation-play-state:var(--brisa)!important}
-#ev::after{animation-play-state:var(--brisa)!important}
-nav button.dado.no .bov::before{animation-play-state:var(--brisa)!important}
-.ent-t{animation-play-state:var(--brisa)!important}
-.trozo{animation-play-state:var(--brisa)!important}
-.ent::before{animation-play-state:var(--brisa)!important}
-.isla .dib{animation-play-state:var(--brisa)!important}
-.g1 .car{animation-play-state:var(--brisa)!important}
-.even .gran3>i{animation-play-state:var(--brisa)!important}
-.cintb>div{animation-play-state:var(--brisa)!important}
-.vivo:before{animation-play-state:var(--brisa)!important}
-.mundo .pl{animation-play-state:var(--brisa)!important}
-.mundo .ti{animation-play-state:var(--brisa)!important}
-.mundo .is{animation-play-state:var(--brisa)!important}
-.mundo .e1{animation-play-state:var(--brisa)!important}
-.mundo .e2{animation-play-state:var(--brisa)!important}
-.mundo .ra{animation-play-state:var(--brisa)!important}
-#olas>i{animation-play-state:var(--brisa)!important}
-.od s{animation-play-state:var(--brisa)!important}
-.f-barrido .d3f::after{animation-play-state:var(--brisa)!important}
-.f-pulso .d3f::after{animation-play-state:var(--brisa)!important}
-.f-arcoiris .d3f::after{animation-play-state:var(--brisa)!important}
-.u-rayos>svg{animation-play-state:var(--brisa)!important}
-.u-anillo>i{animation-play-state:var(--brisa)!important}
-.u-anillo>i:nth-child(3){animation-play-state:var(--brisa)!important}
-.u-orbita>b{animation-play-state:var(--brisa)!important}
-.u-pulso>i{animation-play-state:var(--brisa)!important}
-.u-destello>i{animation-play-state:var(--brisa)!important}
-.u-humo>i{animation-play-state:var(--brisa)!important}
-.u-runas>svg{animation-play-state:var(--brisa)!important}
-.u-chispas>b{animation-play-state:var(--brisa)!important}
-.u-cae>b{animation-play-state:var(--brisa)!important}
-.u-sube>b{animation-play-state:var(--brisa)!important}
-.r3g .foc{animation-play-state:var(--brisa)!important}
-.tarj.lana .isla .ic{animation-play-state:var(--brisa)!important}
-.pp b{animation-play-state:var(--brisa)!important}
-.ci b{animation-play-state:var(--brisa)!important}
-.nb b{animation-play-state:var(--brisa)!important}
-.fb{animation-play-state:var(--brisa)!important}
-.fr i{animation-play-state:var(--brisa)!important}
-.fo s{animation-play-state:var(--brisa)!important}
-[data-tema=com] .ry{animation-play-state:var(--brisa)!important}
-.tb.nv::after{animation-play-state:var(--brisa)!important}
-.tb.aqui .orb i::after{animation-play-state:var(--brisa)!important}
-.tj-o1{animation-play-state:var(--brisa)!important}
-.tj-o2{animation-play-state:var(--brisa)!important}
-.tj-gira{animation-play-state:var(--brisa)!important}
-.tj-e1{animation-play-state:var(--brisa)!important}
-.tj-e2{animation-play-state:var(--brisa)!important}
-.tj-e3{animation-play-state:var(--brisa)!important}
-.tj-neon{animation-play-state:var(--brisa)!important}
-.tj-luz{animation-play-state:var(--brisa)!important}
-.tj-pulso{animation-play-state:var(--brisa)!important}
-.t-azul .orb>svg path{animation-play-state:var(--brisa)!important}
-.tne .br{animation-play-state:var(--brisa)!important}
-.tan .si .ic{animation-play-state:var(--brisa)!important}
+:root.calma .tb::after,
+.debajo :is(#app,#nav,#olas) .tb::after,
+.tb:not(.aqui)::after,
+:root.calma .tarj.pista::after,
+.debajo :is(#app,#nav,#olas) .tarj.pista::after,
+:root.calma #ev::after,
+:root.calma nav button.dado.no .bov::before,
+.debajo nav button.dado.no .bov::before,
+:root.calma .ent-t,
+.debajo :is(#app,#nav,#olas) .ent-t,
+:root.calma .trozo,
+.debajo :is(#app,#nav,#olas) .trozo,
+:root.calma .ent::before,
+.debajo :is(#app,#nav,#olas) .ent::before,
+:root.calma .isla .dib,
+.debajo :is(#app,#nav,#olas) .isla .dib,
+:root.calma .g1 .car,
+.debajo :is(#app,#nav,#olas) .g1 .car,
+:root.calma .even .gran3>i,
+.debajo :is(#app,#nav,#olas) .even .gran3>i,
+:root.calma .cintb>div,
+.debajo :is(#app,#nav,#olas) .cintb>div,
+:root.calma .vivo:before,
+.debajo :is(#app,#nav,#olas) .vivo:before,
+:root.calma .mundo .pl,
+.debajo :is(#app,#nav,#olas) .mundo .pl,
+:root.calma .mundo .ti,
+.debajo :is(#app,#nav,#olas) .mundo .ti,
+:root.calma .mundo .is,
+.debajo :is(#app,#nav,#olas) .mundo .is,
+:root.calma .mundo .e1,
+.debajo :is(#app,#nav,#olas) .mundo .e1,
+:root.calma .mundo .e2,
+.debajo :is(#app,#nav,#olas) .mundo .e2,
+:root.calma .mundo .ra,
+.debajo :is(#app,#nav,#olas) .mundo .ra,
+:root.calma #olas>i,
+.debajo #olas>i,
+:root.calma .od s,
+.debajo :is(#app,#nav,#olas) .od s,
+:root.calma .f-barrido .d3f::after,
+.debajo :is(#app,#nav,#olas) .f-barrido .d3f::after,
+:root.calma .f-pulso .d3f::after,
+.debajo :is(#app,#nav,#olas) .f-pulso .d3f::after,
+:root.calma .f-arcoiris .d3f::after,
+.debajo :is(#app,#nav,#olas) .f-arcoiris .d3f::after,
+:root.calma .u-rayos>svg,
+.debajo :is(#app,#nav,#olas) .u-rayos>svg,
+:root.calma .u-anillo>i,
+.debajo :is(#app,#nav,#olas) .u-anillo>i,
+:root.calma .u-anillo>i:nth-child(3),
+.debajo :is(#app,#nav,#olas) .u-anillo>i:nth-child(3),
+:root.calma .u-orbita>b,
+.debajo :is(#app,#nav,#olas) .u-orbita>b,
+:root.calma .u-pulso>i,
+.debajo :is(#app,#nav,#olas) .u-pulso>i,
+:root.calma .u-destello>i,
+.debajo :is(#app,#nav,#olas) .u-destello>i,
+:root.calma .u-humo>i,
+.debajo :is(#app,#nav,#olas) .u-humo>i,
+:root.calma .u-runas>svg,
+.debajo :is(#app,#nav,#olas) .u-runas>svg,
+:root.calma .u-chispas>b,
+.debajo :is(#app,#nav,#olas) .u-chispas>b,
+:root.calma .u-cae>b,
+.debajo :is(#app,#nav,#olas) .u-cae>b,
+:root.calma .u-sube>b,
+.debajo :is(#app,#nav,#olas) .u-sube>b,
+:root.calma .r3g .foc,
+.debajo :is(#app,#nav,#olas) .r3g .foc,
+:root.calma .tarj.lana .isla .ic,
+.debajo :is(#app,#nav,#olas) .tarj.lana .isla .ic,
+:root.calma .pp b,
+.debajo :is(#app,#nav,#olas) .pp b,
+:root.calma .ci b,
+.debajo :is(#app,#nav,#olas) .ci b,
+:root.calma .nb b,
+.debajo :is(#app,#nav,#olas) .nb b,
+:root.calma .fb,
+.debajo :is(#app,#nav,#olas) .fb,
+:root.calma .fr i,
+.debajo :is(#app,#nav,#olas) .fr i,
+:root.calma .fo s,
+.debajo :is(#app,#nav,#olas) .fo s,
+:root.calma[data-tema=com] .ry,
+.debajo[data-tema=com] :is(#app,#nav,#olas) .ry,
+:root.calma .tb.nv::after,
+.debajo :is(#app,#nav,#olas) .tb.nv::after,
+.tb.nv:not(.aqui)::after,
+:root.calma .tb.aqui .orb i::after,
+.debajo :is(#app,#nav,#olas) .tb.aqui .orb i::after,
+:root.calma .tj-o1,
+.debajo :is(#app,#nav,#olas) .tj-o1,
+.tb:not(.aqui) .tj-o1,
+:root.calma .tj-o2,
+.debajo :is(#app,#nav,#olas) .tj-o2,
+.tb:not(.aqui) .tj-o2,
+:root.calma .tj-gira,
+.debajo :is(#app,#nav,#olas) .tj-gira,
+.tb:not(.aqui) .tj-gira,
+:root.calma .tj-e1,
+.debajo :is(#app,#nav,#olas) .tj-e1,
+.tb:not(.aqui) .tj-e1,
+:root.calma .tj-e2,
+.debajo :is(#app,#nav,#olas) .tj-e2,
+.tb:not(.aqui) .tj-e2,
+:root.calma .tj-e3,
+.debajo :is(#app,#nav,#olas) .tj-e3,
+.tb:not(.aqui) .tj-e3,
+:root.calma .tj-neon,
+.debajo :is(#app,#nav,#olas) .tj-neon,
+.tb:not(.aqui) .tj-neon,
+:root.calma .tj-luz,
+.debajo :is(#app,#nav,#olas) .tj-luz,
+.tb:not(.aqui) .tj-luz,
+:root.calma .tj-pulso,
+.debajo :is(#app,#nav,#olas) .tj-pulso,
+.tb:not(.aqui) .tj-pulso,
+:root.calma .t-azul .orb>svg path,
+.debajo :is(#app,#nav,#olas) .t-azul .orb>svg path,
+.t-azul:not(.aqui) .orb>svg path,
+:root.calma .tne .br,
+.debajo :is(#app,#nav,#olas) .tne .br,
+:root.calma .tan .si .ic,
+.debajo :is(#app,#nav,#olas) .tan .si .ic{animation-play-state:paused!important}
+:root.calma #ev:has(.ev-b) .tb::after,
+:root.calma #ev:has(.ev-b) .tarj.pista::after,
+:root.calma #ev:has(.ev-b)::after,
+:root.calma #ev:has(.ev-b) nav button.dado.no .bov::before,
+:root.calma #ev:has(.ev-b) .ent-t,
+:root.calma #ev:has(.ev-b) .trozo,
+:root.calma #ev:has(.ev-b) .ent::before,
+:root.calma #ev:has(.ev-b) .isla .dib,
+:root.calma #ev:has(.ev-b) .g1 .car,
+:root.calma #ev:has(.ev-b) .even .gran3>i,
+:root.calma #ev:has(.ev-b) .cintb>div,
+:root.calma #ev:has(.ev-b) .vivo:before,
+:root.calma #ev:has(.ev-b) .mundo .pl,
+:root.calma #ev:has(.ev-b) .mundo .ti,
+:root.calma #ev:has(.ev-b) .mundo .is,
+:root.calma #ev:has(.ev-b) .mundo .e1,
+:root.calma #ev:has(.ev-b) .mundo .e2,
+:root.calma #ev:has(.ev-b) .mundo .ra,
+:root.calma #ev:has(.ev-b) #olas>i,
+:root.calma #ev:has(.ev-b) .od s,
+:root.calma #ev:has(.ev-b) .f-barrido .d3f::after,
+:root.calma #ev:has(.ev-b) .f-pulso .d3f::after,
+:root.calma #ev:has(.ev-b) .f-arcoiris .d3f::after,
+:root.calma #ev:has(.ev-b) .u-rayos>svg,
+:root.calma #ev:has(.ev-b) .u-anillo>i,
+:root.calma #ev:has(.ev-b) .u-anillo>i:nth-child(3),
+:root.calma #ev:has(.ev-b) .u-orbita>b,
+:root.calma #ev:has(.ev-b) .u-pulso>i,
+:root.calma #ev:has(.ev-b) .u-destello>i,
+:root.calma #ev:has(.ev-b) .u-humo>i,
+:root.calma #ev:has(.ev-b) .u-runas>svg,
+:root.calma #ev:has(.ev-b) .u-chispas>b,
+:root.calma #ev:has(.ev-b) .u-cae>b,
+:root.calma #ev:has(.ev-b) .u-sube>b,
+:root.calma #ev:has(.ev-b) .r3g .foc,
+:root.calma #ev:has(.ev-b) .tarj.lana .isla .ic,
+:root.calma #ev:has(.ev-b) .pp b,
+:root.calma #ev:has(.ev-b) .ci b,
+:root.calma #ev:has(.ev-b) .nb b,
+:root.calma #ev:has(.ev-b) .fb,
+:root.calma #ev:has(.ev-b) .fr i,
+:root.calma #ev:has(.ev-b) .fo s,
+:root.calma[data-tema=com] #ev:has(.ev-b) .ry,
+:root.calma #ev:has(.ev-b) .tb.nv::after,
+:root.calma #ev:has(.ev-b) .tb.aqui .orb i::after,
+:root.calma #ev:has(.ev-b) .tj-o1,
+:root.calma #ev:has(.ev-b) .tj-o2,
+:root.calma #ev:has(.ev-b) .tj-gira,
+:root.calma #ev:has(.ev-b) .tj-e1,
+:root.calma #ev:has(.ev-b) .tj-e2,
+:root.calma #ev:has(.ev-b) .tj-e3,
+:root.calma #ev:has(.ev-b) .tj-neon,
+:root.calma #ev:has(.ev-b) .tj-luz,
+:root.calma #ev:has(.ev-b) .tj-pulso,
+:root.calma #ev:has(.ev-b) .t-azul .orb>svg path,
+:root.calma #ev:has(.ev-b) .tne .br,
+:root.calma #ev:has(.ev-b) .tan .si .ic{animation-play-state:running!important}
+/* Lo que se mueve adentro de un dibujo pone a trabajar al celular en cada cuadro. Se quedan el brillo y la luz, que no pesan. */
+.tj-o1,.tj-o2,.tj-gira,.tj-e1,.tj-e2,.tj-e3,.tj-neon,.tj-luz,.t-azul .orb>svg path{animation:none!important}.tj-pulso{display:none}
+.tbs .tb:not(.aqui){content-visibility:auto}
+:root{--t-abre:0ms;--t-cierra:0ms;--t-tierra:0ms;--t-anda:0ms;--t-atras:0ms;--t-sube:0ms;--t-baja:0ms;--t-pasa:0ms}

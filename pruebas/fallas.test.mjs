@@ -80,12 +80,12 @@ test('los textos dicen lo que hace el banco', () => {
 });
 
 test('las cartas que cobran Salida también recargan y despiertan al Perrito', () => {
-  const cobro = (S) => S.M.tx.some((x) => /^Salida de/.test(x.por)), tren = (pos) => { const S = con(['iron', 'perrito'], [C], { carcel: 1 }); Object.assign(S.p(0), { usa: 1, pos, pow: 0, corr: ['k18'] }); S.op(0, { t: 'corrupta', id: 'k18' }); return S; };
+  const cobro = (S) => S.M.tx.some((x) => /^Salida de/.test(x.por)), tren = (pos) => { const S = con(['iron', 'perrito'], [C], { carcel: 1 }); Object.assign(S.p(0), { usa: 1, pos, pow: 0, corr: ['k18'] }); S.op(0, { t: 'corrupta', id: 'k18' }); if (S.p(0).sal) S.op(0, { t: 'salida', tab: 't0' }); return S; };
   let S = tren(37); assert.ok(cobro(S)); assert.equal(S.p(0).pow, 1); assert.equal(S.p(1).pow, 0); assert.ok(S.M.tx.some((x) => x.por === 'Poder: Perro guardián'));
   S = tren(7); assert.ok(!cobro(S)); assert.equal(S.p(0).pow, 0); assert.equal(S.p(1).pow, 1);
   // Las cartas que te llevan a una propiedad gratis.
   const [ed, m, i, x] = Object.entries(MAZOS).flatMap(([e, l]) => l.flatMap((z) => z.cartas.map((w, j) => [e, z.id, j, w]))).find((z) => z[3][4] === 'gratis' && z[3][5]); S = con(['iron', 'perrito'], [{ ...A, ed }]); const t = S.M.tab[0], libre = t.cat.findIndex((w, j) => (x[5].i === undefined ? x[5].c.includes(w.col) : x[5].i === j)); assert.ok(t.cas && libre >= 0);
-  Object.assign(S.p(0), { usa: 1, pos: t.cas.length - 1, pow: 0, carta: `t0/${m}/${i}` }); S.op(0, { t: 'jugar', libre }); assert.ok(cobro(S)); assert.equal(S.p(0).pow, 1); assert.equal(S.p(1).pow, 0);
+  Object.assign(S.p(0), { usa: 1, pos: t.cas.length - 1, pow: 0, carta: `t0/${m}/${i}` }); S.op(0, { t: 'jugar', libre }); assert.equal(S.p(0).sal, 3); S.op(0, { t: 'salida', tab: 't0' }); assert.ok(cobro(S)); assert.equal(S.p(0).pow, 1); assert.equal(S.p(1).pow, 0);
 });
 
 test('mesas viejas sin el dato de la caja: se deduce por el nombre', () => {
