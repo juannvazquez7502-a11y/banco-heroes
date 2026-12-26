@@ -10,7 +10,7 @@ test('son 16: ocho de Marvel, cuatro del Monopoly Súper y cuatro aviones', () =
 test('nadie entra con una ficha que no viene en las cajas, pero quien ya la tenía puede volver', async () => {
   assert.equal((await pide({ a: 'crear', h: 'hulk', n: 'A', pin: '1111', tableros: T, exp: {} }))[0], 400); const [, a] = await pide({ a: 'crear', h: 'coche', n: 'A', pin: '1111', tableros: T, exp: {} }); assert.ok(a.tok);
   assert.notEqual((await pide({ a: 'unir', code: a.code, h: 'thor', n: 'B', pin: '1111' }))[0], 200); assert.equal((await pide({ a: 'unir', code: a.code, h: 'maleta', n: 'B', pin: '1111' }))[0], 200);
-  const M = G.get(a.code); M.pl[1].h = 'thor'; assert.ok((await pide({ a: 'unir', code: a.code, h: 'thor', n: 'B', pin: '1111' }))[1].tok);
+  const M = G.get(a.code); M.pl[1].h = 'thor'; const [, w] = await pide({ a: 'unir', code: a.code, h: 'thor', n: 'B', ll: 'b2'.repeat(12) }); assert.equal(w.espera, 1); assert.equal(w.tok, undefined);
 });
 test('ningún archivo de la página está mal escrito y las fotos llevan su crédito', async () => {
   const { readdirSync, readFileSync } = await import('node:fs'), { join } = await import('node:path'), D = join(import.meta.dirname, '../public');

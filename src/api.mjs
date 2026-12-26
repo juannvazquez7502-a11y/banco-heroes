@@ -1,6 +1,6 @@
 // Atiende las peticiones de los celulares. "almacen" guarda mesas: leer(code) -> {M, marca} | null, y guardar(code, M, marca) -> bool. borrar(code) quita la mesa y sus fotos.
 import { randomInt } from 'node:crypto';
-import { crear, unir, operar, ver, foto, emote, emotes, tictac, vivoEv, jalon, estilo, borrable, reloj, precios, Falla } from './juego.mjs';
+import { crear, unir, vuelvo, deja, operar, ver, foto, emote, emotes, tictac, vivoEv, jalon, estilo, borrable, reloj, precios, Falla } from './juego.mjs';
 
 import { FISICAS } from '../public/poderes.mjs';
 // Quien ya estaba en una mesa vieja con otra ficha sí puede volver a entrar.
@@ -25,6 +25,8 @@ export const atender = async (almacen, d) => {
       if (!g) return [404, { error: 'No existe una mesa con ese código' }];
       const M = g.M;
       if (d.a === 'mesa') return [200, { ocupados: M.pl.map((p) => [p.h, p.n]), tableros: M.tab.map((t) => t.n), fin: M.fin }];
+      if (d.a === 'vuelvo') return [200, vuelvo(M, d)];
+      if (d.a === 'deja') { const falta = deja(M, d.tok, d); M.v++; if (await almacen.guardar(code, M, g.marca)) return [200, { vista: ver(M, d.tok), falta }]; continue; }
       if (d.a === 'borrar') { borrable(M, d.tok); await almacen.borrar(code); return [200, { ok: 1 }]; }
       if (d.a === 'ver') {
         // El reloj avanza con quien pregunta. Los precios nuevos no cuentan como jugada: solo bajan ellos.

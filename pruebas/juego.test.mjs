@@ -41,11 +41,11 @@ test('transferencia entre tableros distintos: mismo valor, un comprobante para l
   assert.ok(!(await ver(2)).tx.some((t) => t.f === r.folio));
 });
 
-test('nadie recibe saldos, propiedades, PIN ni llaves de otros', async () => {
+test('nadie recibe saldos, propiedades ni llaves de otros', async () => {
   const { op, ver, M, J } = await mesa();
   await op(1, { t: 'comprar', n: 'Wakanda', price: 100, rent: 10, hc: 50 });
   const s = JSON.stringify(await ver(0));
-  assert.ok(!s.includes(J[1]) && !s.includes(M().pl[1].pin) && !s.includes(M().pl[0].pin) && !s.includes('"bal":' + M().pl[1].bal));
+  assert.ok(!s.includes(J[1]) && !s.includes('"bal":' + M().pl[1].bal));
   assert.equal((await ver(0)).props.length, 0); assert.equal((await ver(1)).props.length, 1);
 });
 
@@ -94,12 +94,8 @@ test('las 24 cartas se pueden jugar y ninguna se pierde', async () => {
   assert.equal(M().deck.length + M().pl.flatMap((p) => p.held).length, CARTAS.length);
 });
 
-test('regresar con PIN, bloqueo por intentos y final con fortunas', async () => {
-  const { S, J, op, M, ver, code } = await mesa();
-  const e = (pin) => atender(S, { a: 'unir', code, h: 'iron', n: 'x', pin });
-  assert.equal((await e('1111'))[1].tok, J[1]);
-  for (let i = 0; i < 5; i++) assert.equal((await e('9999'))[0], 400);
-  assert.match((await e('1111'))[1].error, /Demasiados/);
+test('final con fortunas', async () => {
+  const { op, M, ver } = await mesa();
   assert.equal((await op(1, { t: 'terminar' }))[0], 400);
   await op(2, { t: 'bancarrota' }); await op(0, { t: 'terminar' });
   assert.equal((await ver(1)).ranking.length, 3);

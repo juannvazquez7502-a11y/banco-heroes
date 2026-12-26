@@ -16,7 +16,9 @@ export const motorNegocios = ({ no, txt, mov, vivos, jug, aviso, cantidad, tab, 
   const dile = (M, p, m, c = 0, mal = 0) => { p.ne.av.unshift({ id: M.seq++, m, c, mal }); p.ne.av.length = Math.min(p.ne.av.length, 8); };
   const buro = (p, x) => { p.ne.s = Math.max(0, Math.min(100, p.ne.s + x)); };
   // Cada cosa que haces con la tarjeta queda anotada: qué fue, cuánto, y cómo quedó tu calificación.
-  const hist = (M, p, k, c = 0, d = 0, q = '') => { const l = (p.ne.hs ??= []); l.unshift({ id: M.seq++, k, c, d, q, s: p.ne.s, m: M.neg.n }); l.length = Math.min(l.length, 40); }, mueve = (M, p, x, k, c, q) => { const a = p.ne.s; buro(p, x); hist(M, p, k, c, p.ne.s - a, q); };
+  const hist = (M, p, k, c = 0, d = 0, q = '') => { const l = (p.ne.hs ??= []); l.unshift({ id: M.seq++, k, c, d, q, s: p.ne.s, m: M.neg.n }); l.length = Math.min(l.length, 40); }, mueve = (M, p, x, k, c, q) => { const a = p.ne.s; buro(p, x); hist(M, p, k, c, p.ne.s - a, q); if (X.plasticoDe(a) !== X.plasticoDe(p.ne.s)) { const n = sacaT(M, p); dile(M, p, `${p.ne.s > a ? 'Subiste' : 'Bajaste'} de nivel. Te tocó la tarjeta ${n}`, 0, p.ne.s < a ? 1 : 0); } };
+  // La tarjeta que le toca a cada quien sale al azar entre las de su nivel. Primero las que nadie trae.
+  const sacaT = (M, p) => { const l = X.bancosDe(X.plasticoDe(p.ne.s)[0]), t = M.pl.filter((q) => q !== p).map((q) => q.ne?.tj), z = l.filter((k) => !t.includes(k)), y = z.length ? z : l; p.ne.tj = y[randomInt(y.length)]; return X.BANCOS[p.ne.tj][0]; };
   const debe = (p) => (p.ne ? p.ne.d + p.ne.t.reduce((a, t) => a + t.c, 0) : 0);
   const anotaDeuda = (p) => { const s = nota(p); s.deu = Math.max(s.deu || 0, debe(p)); };
   const cabe = (M, p) => Math.max(0, X.limite(M.inicio, p.ne.s) - debe(p));
@@ -155,7 +157,7 @@ export const motorNegocios = ({ no, txt, mov, vivos, jug, aviso, cantidad, tab, 
   const mesC = (M, p) => {
     const n = p.ne; if (n.dv > 0 && n.au && p.bal >= n.dv) { const c = n.dv; pasa(M, p, null, c, 'Pago de tu tarjeta'); n.d -= c; n.pg += c; n.dv = 0; hist(M, p, 'pago', c); dile(M, p, 'Se pagó tu tarjeta: {$}', c); }
     if (n.dv > 0) { const r = Math.max(1, Math.round((n.dv * X.RECARGO) / 100)); n.d += r; n.at++; n.pg = 0; mueve(M, p, -X.TARDE, 'tarde', r); dile(M, p, 'No pagaste a tiempo. Tu deuda creció {$}', r, 1); if (n.at >= X.AGUANTA) cobrador(M, p); }
-    else { n.at = 0; if (n.pg >= M.inicio / 100) { const antes = X.plasticoDe(n.s)[1]; mueve(M, p, X.PUNTUAL, 'bien'); nota(p).pun = (nota(p).pun || 0) + 1; const y = X.plasticoDe(n.s)[1]; if (y !== antes) { dile(M, p, `Subiste a la tarjeta ${y}`); aviso(M, `${p.n} ya tiene la tarjeta ${y}`, { k: 'auge', de: p.id }); } } n.pg = 0; }
+    else { n.at = 0; if (n.pg >= M.inicio / 100) { const antes = X.plasticoDe(n.s)[1]; mueve(M, p, X.PUNTUAL, 'bien'); nota(p).pun = (nota(p).pun || 0) + 1; const y = X.plasticoDe(n.s)[1]; if (y !== antes) aviso(M, `${p.n} ya tiene la tarjeta ${X.BANCOS[n.tj][0]}`, { k: 'auge', de: p.id }); } n.pg = 0; }
     const cb = Math.floor((Math.min(n.ga, X.limite(M.inicio, n.s)) * X.plasticoDe(n.s)[3]) / 100); if (cb > 0 && !n.at) { pasa(M, null, p, cb, 'Tu tarjeta te regresa un poquito'); dile(M, p, 'Tu tarjeta te regresó {$}', cb); } n.ga = 0;
     for (const t of [...n.t]) { const m = t.n < 2 ? t.c : Math.min(t.c, t.m); t.c -= m; t.n--; n.d += m; if (t.c < 1) n.t = n.t.filter((x) => x !== t); }
     n.dv = n.d; anotaDeuda(p);
@@ -180,7 +182,7 @@ export const motorNegocios = ({ no, txt, mov, vivos, jug, aviso, cantidad, tab, 
   const suyo = (M, p) => accs(M, p) + (p.ne?.gd || []).reduce((a, g) => a + g.c, 0) + Math.max(0, tandaDe(M, p)), adeuda = (M, p) => debe(p) + Math.max(0, -tandaDe(M, p));
   return {
     ops, xDe, vale, debe, acomoda,
-    sana(M) { M.neg ??= { on: {} }; const N = M.neg; N.e ??= []; N.of ??= []; N.td ??= null; N.ba ??= {}; N.ob ??= null; N.ct ??= {}; N.k ??= 0; N.n ??= 1; N.vz ??= {}; for (const p of M.pl) p.ne ??= { s: X.BURO, d: 0, dv: 0, t: [], at: 0, ga: 0, pg: 0, au: 1, gd: [], av: [], re: {} }; },
+    sana(M) { M.neg ??= { on: {} }; const N = M.neg; N.e ??= []; N.of ??= []; N.td ??= null; N.ba ??= {}; N.ob ??= null; N.ct ??= {}; N.k ??= 0; N.n ??= 1; N.vz ??= {}; for (const p of M.pl) p.ne ??= { s: X.BURO, d: 0, dv: 0, t: [], at: 0, ga: 0, pg: 0, au: 1, gd: [], av: [], re: {} }; M.pl.forEach((p, i) => { if (!X.BANCOS[p.ne.tj]) { const l = X.bancosDe(X.plasticoDe(p.ne.s)[0]); p.ne.tj = l[(i + M.code.charCodeAt(0)) % l.length]; } }); },
     prende(M, on) { for (const [k] of X.GRUPOS) if (on?.[k]) M.neg.on[k] = 1; nace(M); }, nace,
     // Lo que suma y lo que resta en la fortuna de alguien.
     suyo, adeuda, unica,
@@ -193,8 +195,8 @@ export const motorNegocios = ({ no, txt, mov, vivos, jug, aviso, cantidad, tab, 
       const barato = e?.h && X.HACE[e.h[0]] === 'barato' ? 0.8 : 1, L = e ? Math.floor(e.b / barato) : cabe(M, p), corto = e ? 'A la empresa no le alcanza' : 'Tu tarjeta no alcanza para eso'; if (!(L > 0)) no(corto);
       const N = structuredClone(M), q = N.pl.find((x) => x.id === p.id); q.bal = L; q.div = { [q.tab]: L }; delete q.fa; N.tmp.con = q.tab; N.tmp.yo = q.id; try { juega(N, q); } catch (x) { if (x instanceof Falla && /alcanza|faltan/i.test(x.message)) no(corto); throw x; }
       const c = L - q.bal; if (!(c > 0)) no('Te sale gratis: no hace falta pagar'); if (!e && o.tc > 1 && c < M.inicio / 50) no('Es muy poquito para pagarlo en meses');
-      pasa(M, null, p, c, e ? 'Dinero de ' + e.n : 'Tarjeta de crédito', { a: p.tab }); M.tmp.con = p.tab; M.tmp.yo = p.id;
-      return () => { if (e) { e.b -= Math.ceil(c * barato); const w = M.props.find((x) => x.b === p.tab && x.i === o.i); w.e = e.id; acomoda(M, e); aviso(M, `${w.n} ahora es de ${e.n}`, { de: p.id }); return; } const n = p.ne; n.ga += c; if (o.tc > 1) n.t.push({ c, n: o.tc, m: Math.ceil(c / o.tc) }); else n.d += c; anotaDeuda(p); const w = o.t === 'comprar' ? M.props.find((x) => x.b === p.tab && x.i === o.i) : o.id && M.props.find((x) => x.id === o.id); hist(M, p, 'compra', c, 0, [o.t === 'joya' ? 'un tesoro' : o.t === 'entrarle' ? `una parte de ${w?.n || 'una propiedad'}` : o.t === 'comprar' ? w?.n || 'una propiedad' : w ? `casas en ${w.n}` : 'casas', o.tc]); };
+      pasa(M, null, p, c, e ? 'Dinero de ' + e.n : 'Tarjeta de crédito', { a: p.tab }); M.tmp.con = p.tab; M.tmp.yo = p.id; M.tmp.tj = e ? { e: e.n } : { b: p.ne.tj, m: o.tc };
+      return () => { if (e) { e.b -= Math.ceil(c * barato); const w = M.props.find((x) => x.b === p.tab && x.i === o.i); w.e = e.id; acomoda(M, e); aviso(M, `${w.n} ahora es de ${e.n}`, { de: p.id }); return; } const n = p.ne; n.ga += c; if (o.tc > 1) n.t.push({ c, n: o.tc, m: Math.ceil(c / o.tc) }); else n.d += c; anotaDeuda(p); const w = o.t === 'comprar' ? M.props.find((x) => x.b === p.tab && x.i === o.i) : o.id && M.props.find((x) => x.id === o.id); hist(M, p, 'compra', c, 0, [o.t === 'joya' ? 'un tesoro' : o.t === 'entrarle' ? `una parte de ${w?.n || 'una propiedad'}` : o.t === 'comprar' ? w?.n || 'una propiedad' : w ? `casas en ${w.n}` : 'casas', o.tc, n.tj]); };
     },
     // Construir e hipotecar lo de la empresa se paga de su caja.
     caja(M, q, c) { const e = emp(M, q.e); if (c < 0 && e.b < -c) no(`A ${e.n} no le alcanza`); e.b += c; },
@@ -203,7 +205,7 @@ export const motorNegocios = ({ no, txt, mov, vivos, jug, aviso, cantidad, tab, 
     // Terminó la subasta de algo de una empresa en quiebra.
     vendida(M, s, g) { const e = M.neg.e.find((x) => x.id === s.emp), q = M.props.find((x) => x.id === s.prop); if (!e || !q) return; if (!g || g.bal < s.c) { e.b += Math.round(valor(M, q) / 2); quita(M, q); return aviso(M, `Nadie quiso ${q.n}. El banco la compró a mitad de precio`, { k: 'subasta' }); } mov(M, g, null, s.c, 'Subasta de ' + s.n, { real: 1, seco: 1, de: s.ok?.[g.id] || mejorDe(M, g, s.c) }); e.b += s.c; q.pf = Math.min(1, s.c / Math.max(1, valor(M, q))); delete q.s; delete q.e; delete q.v; q.o = g.id; M.req = M.req.filter((r) => r.prop !== q.id); aviso(M, `${g.n} ganó la subasta de ${q.n} por {$}`, { k: 'compra', c: s.c, de: g.id }); },
     cobrado(M, p, c) { const z = abona(M, p, c, 'El cobrador'); if (!p.ne.dv) p.ne.at = 0; if (z) dile(M, p, 'Con la subasta se pagó {$} de tu deuda', z); },
-    unio(M, p) { for (const e of M.neg?.e || []) if (e.h?.[0] === p.h) e.h = null; },
+    unio(M, p) { sacaT(M, p); for (const e of M.neg?.e || []) if (e.h?.[0] === p.h) e.h = null; },
     // Después de cada jugada: cuenta lo que mueve a las empresas y, cuando toca, cierra el mes.
     alJugar(M, tiros, op, yo) {
       const N = M.neg; if (M.fin) return fin(M); if (!Object.keys(N.on).length) return; nace(M);

@@ -565,3 +565,91 @@ html:has(#ev[open] :is(.anun6,.chip3)) :is(.em-b,.em-h){display:none}
 /* En el tablero electrónico estos botones quedaban con letras oscuras sobre fondo oscuro */
 .sub.sub .monq button{background:#fff;color:#15162b;border-color:#d9daea}.sub.sub .monq button[aria-pressed=true]{border-color:var(--blue)}
 .lib5 button.no5{background:#fff;color:#15162b;border-color:#d9daea}
+
+/* Tarjetas de banco: una por jugador, al azar según su nivel */
+.bk5{position:relative;display:block;overflow:hidden;background:#333;color:#fff;font-family:var(--texto)}
+.bk5.fo{position:absolute;inset:0;z-index:-2;border-radius:inherit}
+.bk5>b{position:absolute;top:13px;left:16px;max-width:62%;font-size:25px;line-height:1;font-weight:800;letter-spacing:-.02em}
+.bk5>i{position:absolute;top:36%;left:16px;width:44px;height:33px;border-radius:7px;background:linear-gradient(90deg,#0000 46%,#7a5a1488 46% 54%,#0000 54%),linear-gradient(#0000 44%,#7a5a1488 44% 56%,#0000 56%),linear-gradient(135deg,#f6dd8f,#c79a35)}
+.bk5.sn>b,.bk5.sn>i{display:none}
+.bk5.mt5{flex:none;width:72px;aspect-ratio:480/302;border-radius:7px;box-shadow:0 2px 6px #0006}
+.bk5.mt5>b{top:5px;left:6px;max-width:92%;font-size:9px;line-height:1.05;letter-spacing:0}.bk5.mt5>i{top:63%;left:6px;width:13px;height:10px;border-radius:3px}
+.tne.cr .ju{left:auto;right:14px}
+.tb.cred5 .t1 b small{display:block;font-size:12px;font-weight:500;opacity:1}
+.dib.vi5 .mt5{width:100%;border-radius:5px;box-shadow:none}.dib.vi5 .mt5>b{display:none}.dib.vi5 .mt5>i{top:34%;left:12%;width:30%;height:34%}
+/* Con qué se pagó */
+@media(orientation:portrait) and (max-height:720px){.esce.lote3:has(>.pg6) .lote .ret5{aspect-ratio:320/235}.esce.lote3:has(>.pg6) .anun6{margin-top:16px}}
+@media(orientation:portrait) and (max-height:620px){.esce.lote3:has(>.pg6) .lote .ret5{aspect-ratio:320/150}.esce.lote3:has(>.pg6) .anun6{padding:5px 12px 7px}}
+.pg6.dos6>span:last-child>b{font-size:16px}
+.pg6{display:flex;align-items:center;justify-content:center;gap:12px;box-sizing:border-box;width:min(340px,90vw);margin-top:20px;padding:9px 14px;border-radius:18px;background:#fff;color:#161616;border:3px solid #161616;text-align:left;font-size:15px;line-height:1.2;animation:pum5 .5s .6s cubic-bezier(.3,1.6,.5,1) backwards}
+.pg6>span:last-child{min-width:0}.pg6>span>b{overflow-wrap:anywhere}.pg6>span:last-child>b{display:block;font-size:20px;font-weight:800}.pg6 small{display:block;font-size:14px}.pg6 .dib{flex:none;width:46px;height:46px}
+.pg6 .mt5+.mt5{margin-left:-42px}
+@media(max-height:620px){.pg6{margin-top:13px;padding:6px 12px}.pg6>span:last-child>b{font-size:18px}.pg6 .mt5{width:62px}}
+@media(orientation:landscape) and (max-height:480px){.esce.lote3:not(.lote5):has(.pg6)>.lote{grid-row:1/3}.esce.lote3:not(.lote5):has(.pg6){row-gap:12px}.esce.lote3:not(.lote5)>.anun6{align-self:end}.esce.lote3:not(.lote5):not(:has(.pg6))>.anun6{align-self:center}.esce.lote3>.pg6{grid-column:2;align-self:start;margin:0;width:100%}.pg6{margin-top:8px}}
+.ent-m>.ent-n .ficha,.ent-m>.ent-n>:is(img,svg,.ic){flex:none;width:56px;height:56px}
+/* Con el teléfono acostado las tarjetas perdían su dibujo */
+.tb.cred5 .fo,.tne .fo{display:block}
+@media(max-width:350px){.tb.cred5 .t3{font-size:12px;letter-spacing:0;gap:6px}}
+@media(orientation:landscape) and (max-height:480px){.esce.suelta:has(>.pg6){display:grid;grid-template-columns:auto minmax(0,320px);gap:12px 26px;align-items:center;justify-content:center}.esce.suelta:has(>.pg6)>.gran3{grid-row:1/3;margin:0}.esce.suelta:has(>.pg6)>.tit3{align-self:end;margin:0}.esce.suelta>.pg6{align-self:start;margin:0;width:100%}}
+
+/* Pagar entre monedas: tienes, pagas, te quedan */
+.op7{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px}
+.conq .op7 button small{max-width:100%;border-radius:99px;padding:2px 8px;font-weight:700;font-size:12px;line-height:1.3;white-space:nowrap}
+.conq .op7 .si,.cu7 .si{background:#17803d;color:#fff}
+.conq .op7 .mas,.cu7 .mas{background:#ffe0dc;color:#8f1409}
+.conq .op7 .no,.cu7 .no{background:#ffedc2;color:#6b4300}
+.conq .op7 .ig,.cu7 .ig{background:#e6e9f2;color:#2a3040}
+.cu7{margin:10px 0 0;padding:10px;border-radius:18px;background:#fff;color:#15162b;border:2px solid #d9daea}
+.re7{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:4px;align-items:end;text-align:center}
+.re7 span{min-width:0;display:grid}.re7 small{font-size:13px;color:#4a5063}.re7 b{font-size:16px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.ig7>i{align-self:center}
+.re7>i,.ig7>i{font-style:normal;font-weight:800;font-size:18px}
+.conq>.cu7{display:block}
+.ca7{width:26px;height:26px;fill:#ffd23c;stroke:#2a2000;stroke-width:1.8;stroke-linecap:round;flex:none}.ca7.si{fill:#7be08f}.ca7.mas{fill:#ff9d8f}.ca7.ig{fill:#dfe4f0}
+.conq .op7 button{position:relative}.conq .op7 .ca7{position:absolute;top:-7px;right:-5px;background:none}
+.cu7>p{display:flex;align-items:center;justify-content:center;gap:8px}
+.ba7{height:10px;margin:8px 0;border-radius:99px;background:#ffb84d;overflow:hidden}
+.ba7 i{display:block;height:100%;border-radius:99px;background:#17803d;transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.conq .cu7>p,.cu7>p{margin:0;padding:7px 10px;border-radius:12px;font-size:14.5px;font-weight:700;line-height:1.25;text-align:center}
+.ig7{display:flex;align-items:stretch;justify-content:center;gap:6px;margin:4px 0 8px}
+.ig7>div{flex:1 1 0;min-width:0;display:grid;justify-items:center;gap:2px;padding:8px 3px;border-radius:14px;background:#eef1f7;color:#15162b;text-align:center}
+.ig7 .fot,.op7 .fot{width:44px;height:32px}
+.ig7 b{font-size:17px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.ig7 small{font-size:13px;color:#3a4052;line-height:1.15}
+.dv7 .op7{margin-bottom:4px}
+.dv7 .op7 button{display:grid;justify-items:center;align-content:start;gap:3px;min-width:0;padding:8px 3px;border:2px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);box-shadow:none;font-size:14px;font-weight:600;line-height:1.15}
+.dv7 .op7 button[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.dv7 .op7 small{font-size:12px;font-weight:500;overflow-wrap:anywhere}
+.pg6 .fot{width:46px;height:34px}
+@media(prefers-reduced-motion:reduce){.ba7 i{transition:none}}
+#dlg .avs:has(>button:only-child){padding-bottom:4px}#dlg .avs>button:only-child{flex:1 1 auto;display:flex;align-items:center;gap:8px;text-align:left}#dlg .avs>button:only-child .ic{width:38px;height:38px;padding:6px}
+#eq:has(.cu7) .ig7 .fot{display:none}
+#eq>.mut{text-align:center;margin:6px 0 10px}#eq .cu7{margin-bottom:12px}
+@media(orientation:landscape) and (max-height:480px){.esce.paga:has(>.pg6){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:8px 22px;align-items:center;justify-items:center;width:100%}.esce.paga:has(>.pg6)>.quienes{grid-column:1;grid-row:1/4;width:100%}.esce.paga>.pg6{margin:0;width:100%}.esce.paga:has(>.pg6)>:is(.cuanto,.chip3,.pg6){grid-column:2;margin-block:0}}
+/* Tarjetas de banco con su imagen */
+.bk-azteca{background:#04703d url(ic/b-azteca.webp) 0 0/100% 100% no-repeat}
+.bk-coppel{background:#1450a5 url(ic/b-coppel.webp) 0 0/100% 100% no-repeat}
+.bk-stori{background:#17636a url(ic/b-stori.webp) 0 0/100% 100% no-repeat}
+.bk-nu{background:#4a1f6e url(ic/b-nu.webp) 0 0/100% 100% no-repeat}
+.bk-plata{background:#b4b4b4 url(ic/b-plata.webp) 0 0/100% 100% no-repeat}
+.bk-volaris{background:#24141f url(ic/b-volaris.webp) 0 0/100% 100% no-repeat}
+.bk-bbva{background:#123c69 url(ic/b-bbva.webp) 0 0/100% 100% no-repeat}
+.bk-santander{background:#b8161c url(ic/b-santander.webp) 0 0/100% 100% no-repeat}
+.bk-amex{background:#151515 url(ic/b-amex.webp) 0 0/100% 100% no-repeat}
+.tb.cred5 .bk5{background-size:cover}
+.tb.cred5 .bk5::after{content:'';position:absolute;inset:55% 0 0;background:linear-gradient(#0000,#000c)}
+.tb.cred5 .t1{opacity:0}
+.tne.cr .ju{top:auto;bottom:52px;left:auto;right:14px}
+.pg6 .bk5.mt5:not(:has(b)){width:96px}
+@media(max-height:620px){.pg6 .bk5.mt5:not(:has(b)){width:84px}}
+/* Pagar entre monedas, en pantallas chicas */
+#dlg .op7>button,.op7>button{background:#fff;color:#15162b;border-color:#c9cde0}.op7>button b,.op7>button span{color:#15162b}.op7>button>small:not([class]){color:#4a5063}
+.conq .op7>button[aria-pressed=true],.dv7 .op7>button[aria-pressed=true]{border-color:#1565ff;box-shadow:0 0 0 2px #1565ff}
+.ask .row .f:not(.blue):not(.go){color:#123c8c;border-color:#9aa3bd}
+.conq>.op7,.op7{grid-template-columns:repeat(auto-fit,minmax(74px,1fr))}
+.conq .op7 button{padding-inline:2px}.conq .op7 button small{padding-inline:6px}
+@media(max-width:350px){.conq>.op7,.op7{gap:6px}.conq .op7 button small{white-space:normal;text-align:center;line-height:1.1}.ig7 small{font-size:12px;overflow-wrap:anywhere}}
+
+#dlg .op7>button[aria-pressed=true]{border-color:#1565ff}
+.nu7{display:inline-block;font-size:26px;padding:0 10px;border-radius:12px;background:#fff;color:#15162b}
+#dlg .cu7 p.mut{background:none;color:#4a5063;font-size:13px;margin:0;padding:0}
+.conq[hidden]{display:none}
