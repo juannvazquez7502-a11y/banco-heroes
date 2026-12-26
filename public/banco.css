@@ -549,3 +549,16 @@ html:has(#ev[open] :is(.anun6,.chip3)) :is(.em-b,.em-h){display:none}
 @media(max-width:400px){.rem5 .monq button b{font-size:12px}}
 @media(orientation:landscape) and (max-height:480px){.rem5 .ret5{aspect-ratio:auto;width:84px}.esce.lote3:not(.lote5) .lote{width:180px}.lote .fr{font-size:14px}.esce.lote5{display:grid;grid-template-columns:minmax(0,290px) minmax(0,186px);gap:10px 24px;justify-content:center}.lote5 .lib5{grid-column:1;grid-row:1/3;width:100%;box-sizing:border-box;align-self:center}.lote5 .din5{grid-template-columns:1fr}.lote5 .din5 p{padding:3px 2px}.lote5 .ya5{grid-column:2;grid-row:1;align-self:end;font-size:28px}.lote5 .anun6{grid-column:2;grid-row:2;align-self:start;width:100%;margin:0}.lote5 .llega{left:-6px;bottom:-6px}}
 @media(max-width:340px){#rem .rem5 h2{font-size:22px}.cab6 .mazo5{width:34px;height:34px}.rem5>button{min-height:42px;padding-block:6px}}
+/* Cada tarjeta toma la forma de su dibujo */
+.ret5.ret5.cu7{aspect-ratio:400/425;height:auto;min-height:0;max-height:none;align-self:center;background:#f6f2e6}
+.ret5.ret5.an7{aspect-ratio:225/94;height:auto;min-height:0;max-height:none;width:100%;align-self:center;box-sizing:border-box}
+.cue5.cue5:has(>.an7){grid-template-columns:minmax(0,1fr)}
+.cue5:has(>.an7)>.din5.din5{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;align-content:start}
+.cue5:has(>.an7)>.din5 p+p{border-top:0}
+@media(orientation:portrait){.lote3 .lote:has(>.an7){width:min(300px,80vw);box-sizing:border-box}}
+@media(max-height:720px){.rem5 .cue5>.ret5.an7{aspect-ratio:auto;height:74px}.rem5 .lib5:has(.an7) .fr{font-size:20px;padding:4px 8px 5px;margin-bottom:6px}}
+@media(max-height:620px){.cue5.cue5>.ret5.an7{aspect-ratio:auto;height:66px}.lote5 .lib5:has(.an7) .fr{font-size:20px}.lote5 .lib5:has(.an7) .fr small{display:none}.rem5 .cue5>.ret5.ret5.an7{height:54px}.rem5 .lib5:has(.an7) .fr{font-size:17px}.rem5 .lib5 .fr small{display:none}}
+@media(orientation:landscape) and (max-height:480px){.cue5.cue5:has(>.an7){grid-template-columns:minmax(0,46%) minmax(0,1fr)}.cue5.cue5>.ret5.ret5.an7{aspect-ratio:225/94;height:auto}.cue5:has(>.an7)>.din5.din5{grid-template-columns:minmax(0,1fr)}.cue5:has(>.an7)>.din5 p+p{border-top:1.5px solid #161616}}
+/* En el tablero electrónico estos botones quedaban con letras oscuras sobre fondo oscuro */
+.sub.sub .monq button{background:#fff;color:#15162b;border-color:#d9daea}.sub.sub .monq button[aria-pressed=true]{border-color:var(--blue)}
+.lib5 button.no5{background:#fff;color:#15162b;border-color:#d9daea}
