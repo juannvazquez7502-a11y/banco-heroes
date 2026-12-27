@@ -131,3 +131,36 @@ label.ed:has(input[type=checkbox]) input[type=checkbox]{-webkit-appearance:none;
 @media(max-height:600px) and (orientation:portrait){.in-fin{gap:7px;padding-top:12px;padding-bottom:12px}.in-una{width:min(88%,270px)}.in-tx{font-size:16px}}
 @media(orientation:landscape) and (max-height:340px){.in-una .tb.uno9 .t1 b{font-size:18px}}
 .in-caja .tapa.dibu,.in-k .tapa.dibu{display:grid;place-items:center;padding:0;background:var(--f)}.in-k .tapa.dibu{border-radius:12%}.in-caja .dibu b,.in-k .dibu b{display:none}.in-caja .tapa.dibu .dib{width:58%}.in-k .tapa.dibu .dib{width:auto;height:90%}
+
+/* la barra viva: quién va, quién sigue y cuánto falta para el evento */
+.viva10{--v:color-mix(in oklab,var(--c10) 88%,#000);display:flex;align-items:stretch;width:100%;min-height:58px;margin:10px 0 0;padding:5px;gap:0;border:0;border-radius:99px;background:light-dark(#fff,#1d1e30);color:var(--ink);box-shadow:0 6px 18px #0b153026;text-align:left;font-weight:500;position:relative;z-index:1}
+[data-tema=mex] .viva10{margin-top:30px}
+[data-tema=com] .viva10{border:2.5px solid var(--tinta)}[data-tema=fut] .viva10{background:#101a38;box-shadow:0 0 0 1px #3fd8ff66,0 0 18px #1c8cff33}
+.viva10+.guia,.viva10+.ini5,.viva10+.ask,.viva10+button,.viva10+section{margin-top:14px}
+.viva10>span{display:flex;align-items:center;gap:8px;min-width:0;padding:0 10px 0 4px}.viva10 .ic{flex:none;width:34px;height:34px;padding:5px;border-radius:50%;box-shadow:0 0 0 2px var(--c,#888)}.viva10 .ic.fz{padding:0}
+.viva10 .dib{flex:none;width:32px;height:32px}.viva10 .tx10{display:grid;min-width:0;line-height:1.15}.viva10 small{font-size:12px;font-weight:500;opacity:.82;white-space:nowrap}.viva10 b{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.viva10.mia .va10{flex:none}.viva10 .va10{flex:1 1 auto;border-radius:99px;background:var(--v);color:#fff;position:relative;padding:4px 12px 4px 6px;isolation:isolate}.viva10 .va10 .ic{width:38px;height:38px;box-shadow:0 0 0 2.5px #fff}.viva10 .va10 small{opacity:1}
+.va10::before{content:"";position:absolute;inset:-4px;z-index:-1;border-radius:inherit;box-shadow:0 0 0 3px color-mix(in oklab,var(--c10) 62%,#fff),0 0 18px 5px var(--c10);opacity:.25}
+.viva10 .si10{flex:1 1 auto;padding-left:10px}.viva10 .ev10{flex:none;margin-left:auto!important;padding-right:12px;border-left:1.5px solid color-mix(in oklab,currentColor 16%,transparent);margin:8px 0;padding-left:9px}.viva10 .ev10 b{font-variant-numeric:tabular-nums}
+.viva10 .ev10.ya10{color:light-dark(#8a4b00,#ffd23f)}
+@media(prefers-reduced-motion:no-preference){.viva10.mia .va10::before{animation:res10 1.9s ease-in-out infinite}.viva10 .ya10 .dib{animation:pul10 1s ease-in-out infinite}@keyframes res10{50%{opacity:1}}@keyframes pul10{50%{transform:scale(1.16) rotate(-5deg)}}}
+.debajo .viva10 *,.debajo .viva10 .va10::before{animation-play-state:paused}
+@media(max-width:350px){.viva10>span{gap:5px;padding-right:4px}.viva10 .va10{padding-right:9px}.viva10 .si10{padding-left:6px}.viva10 .ev10{padding-left:5px;padding-right:8px}.viva10 .ic{width:28px;height:28px}.viva10 .va10 .ic{width:34px;height:34px}.viva10 .dib{width:26px;height:26px}.viva10 b{font-size:14px}.viva10 small{font-size:11px}}
+@media(max-height:450px) and (min-width:560px){.viva10,[data-tema=mex] .viva10{z-index:5;width:calc(100% - 262px);max-width:460px;min-height:48px;margin:-54px 0 6px 62px;padding:3px}.viva10 .ic,.viva10 .dib{width:28px;height:28px}.viva10 .va10 .ic{width:32px;height:32px}.viva10>span{gap:6px;padding-right:7px}.viva10 .si10,.viva10 .ev10{padding-left:7px}.viva10 .va10{padding-right:9px}.viva10 b{font-size:13.5px}.viva10 small{font-size:11px}.top.app:has(~main>.viva10) .quien{visibility:hidden}.top.app:has(~main>.viva10)~main{position:relative;z-index:5}#app main:has(>.viva10) .tarj.lana:not(:has(>.fila)) .tbs{margin-top:22px}}
+#app main:has(>.viva10) .tarj.lana:not(:has(>.fila)) .tbs{margin-top:14px}main>.viva10~.tarj.lana{margin-top:0}
+.marca .quien:not(:has(small)) b{font-size:18px}
+.t10{display:grid;gap:8px;margin:0 0 14px;padding:0;list-style:none}.t10 li{display:flex;align-items:center;gap:12px;padding:9px 14px;border-radius:99px;background:light-dark(#fff,#262741)}.t10 .ic{width:44px;height:44px;flex:none}.t10 .ic:not(.fz){padding:8px;border-radius:50%}.t10 b{flex:1;min-width:0;font-size:17px;overflow-wrap:anywhere}.t10 em{font-style:normal;font-size:14px;font-weight:600}
+.t10 .va{background:color-mix(in oklab,var(--c10) 88%,#000);color:#fff}.t10 .va .ic{box-shadow:0 0 0 3px #fff}.e10{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:26px;background:light-dark(#fff1c9,#3a2d0c);margin:0 0 14px}.e10 .dib{width:46px;height:46px;flex:none}.e10 span{flex:1;font-size:15px}.e10 strong{font-size:22px;font-variant-numeric:tabular-nums}
+/* las luces que respiran */
+#halo{position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;background:none;overflow:hidden;pointer-events:none;color:#fff}#halo::backdrop{display:none}
+.ha-l{position:absolute;inset:0;opacity:0;will-change:opacity;box-shadow:inset 0 0 0 4px color-mix(in oklab,var(--c) 68%,#fff),inset 0 0 26px 8px var(--c),inset 0 0 90px 18px color-mix(in oklab,var(--c) 62%,transparent)}
+.ha-p{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));translate:-50% 0;display:flex;align-items:center;gap:12px;width:max-content;max-width:min(94vw,440px);box-sizing:border-box;padding:8px 20px 8px 9px;border-radius:99px;background:#10111f;box-shadow:0 0 0 2.5px color-mix(in oklab,var(--c) 74%,#fff),0 10px 30px #0007;opacity:0}.ha-p.no{display:none}
+.ha-p .ic,.ha-p .dib{flex:none;width:44px;height:44px;display:block}.ha-p .ic:not(.fz){padding:8px;border-radius:50%;background:var(--c);box-sizing:border-box}.ha-p .ic.fz{display:grid}.ha-p span{display:grid;min-width:0;line-height:1.2}.ha-p b{font-size:18px;font-weight:700;overflow-wrap:anywhere}.ha-p small{font-size:14px;color:#dfe2f5}.ha-p strong{font-size:21px;font-weight:700;white-space:nowrap;margin-left:4px;color:color-mix(in oklab,var(--c) 66%,#fff)}
+@media(max-width:350px){.ha-p .ic,.ha-p .dib{width:38px;height:38px}.ha-p b{font-size:16px}.ha-p strong{font-size:18px}}
+/* en celular el cofre va arriba del tiempo: así caben los nombres */
+@media(max-width:480px),(max-height:450px) and (min-width:560px){.viva10 .ev10{flex-direction:column;justify-content:center;gap:0;margin:2px 0;padding:0 10px 0 9px}.viva10 .ev10 .dib{width:25px;height:25px}.viva10 .ev10 small{display:none}.viva10 .ev10 b{font-size:13px}.viva10:has(.ev10):has(.si10) .va10{flex:1 0 auto;max-width:46%}.viva10>span{gap:6px;padding-right:6px}.viva10 .va10{padding-right:10px}.viva10 .si10{padding-left:6px}}
+@media(max-height:450px) and (min-width:560px){[data-tema=com] .viva10{margin-bottom:2px}}
+.marca .ojo+button{flex:none}.ha-p strong{flex:none}.ha-p span{flex:1 1 auto}
+main>.viva10:has(~.vivac>.ask,~.ask,~.reto3.act){margin-bottom:14px!important}.guia>.pista:first-child{border-top:0;padding-top:0;margin-top:0}
+#alerta:popover-open~#halo .ha-p{top:calc(max(10px,env(safe-area-inset-top,0px)) + 104px)}
+:root.ahorra .viva10 *,:root.ahorra .viva10 .va10::before{animation:none!important}

@@ -78,6 +78,8 @@ const S = {
   doom() { aire([-5, -4, -1], 0, 1.8, 0.2); [4, 3, 1].forEach((n, i) => mar(n, 0.12 + i * 0.18, 0.36, 0.7)); bombo(0.58, 0.8, 160); brisa(0.55, 1, 1800, 300, 0.3); }, // llega algo serio
   bruja() { onda(N(0), 0, 0.8, 0.26, { a: N(7), sube: 0.1, e: 0.6 }); brisa(0, 0.6, 600, 2800, 0.24); [9, 7, 11, 9, 13].forEach((n, i) => cri(n, 0.55 + i * 0.13, 0.22, 0.9)); aire([-1, 2, 4], 0.5, 1.3, 0.1); }, // magia
   choque() { brisa(0, 0.6, 300, 2400, 0.32); bombo(0.55, 1, 180); onda(110, 0.55, 0.8, 0.45, { a: 48 }); mar(0, 0.56, 0.45, 1.1); mar(3, 0.56, 0.4, 1.1); [0.95, 1.15, 1.35].forEach((t, i) => mar(5 + i, t, 0.34, 0.4)); }, // cae el letrero
+  // Te toca: tres notas suaves que suben.
+  tetoca() { [5, 7, 10].forEach((n, i) => mar(n, i * 0.13, 0.34, 0.6)); cri(15, 0.42, 0.16, 1); },
   // La incursión: los planetas se acercan, chocan, y las tarjetas se vuelven una.
   incur() { aire([-5, -4, 0], 0, 2.8, 0.2); brisa(0.2, 2.5, 240, 3200, 0.42); [0, 0.5, 0.95, 1.35, 1.7, 2, 2.25, 2.45].forEach((t, i) => { mar(-3 + (i % 2), t, 0.26 + i * 0.03, 0.3); bombo(t, 0.22 + i * 0.05, 150); }); for (let i = 0; i < 9; i++) cri(10 + ((i * 3) % 8), 1.1 + i * 0.17, 0.09, 0.4); },
   incurb() { bombo(0, 1, 190); onda(120, 0.01, 1, 0.55, { a: 40 }); brisa(0, 1.2, 2400, 200, 0.55); [0, 3, 5].forEach((n) => mar(n, 0.02, 0.3, 1.2)); [17, 15, 14, 12, 10].forEach((n, i) => cri(n, 0.25 + i * 0.09, 0.14, 0.8)); },

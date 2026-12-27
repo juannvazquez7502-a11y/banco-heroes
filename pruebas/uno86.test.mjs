@@ -116,3 +116,7 @@ test('incursión: cada quien recibe lo que tenía antes, y solo la primera vez d
   const { M, op } = arma(3, ['mex']); op(0, { t: 'pagar', a: M.pl[1].id, x: 60000 }); const b = M.pl.map((q) => q.bal); op(0, { t: 'tablero', ...CAJAS.super }); assert.equal(M.uni, 1); assert.match(M.pl[0].antes9, /180,000/); assert.match(M.pl[1].antes9, /300,000/); assert.ok(M.pl.every((q, i) => q.bal >= b[i] && q.bal % 100 === 0));
   const c = M.pl.map((q) => q.bal); op(0, { t: 'tablero', ...CAJAS.marvel }); assert.deepEqual(M.pl.map((q) => q.bal), c); assert.ok(!M.news[0].c);
 });
+test('quién sigue: el que va después, y salta a quien pierde turno', () => {
+  const { M, tk } = arma(3, ['mex']), id = M.pl.map((q) => q.id); M.orden = [...id]; M.turnos = 0; M.tiro = { p: id[2], n: 9, d: 0 }; const v = () => { const x = ver(M, tk[0]); return [x.espera || x.toca, x.sigue].map((z) => id.indexOf(z)).join(); };
+  assert.equal(v(), '0,1'); M.pl[1].pierde = 1; assert.equal(v(), '0,2'); M.pl[1].pierde = 0; M.pl[1].out = 1; assert.equal(v(), '0,2'); M.pl[1].out = 0; M.tiro = { p: id[0], n: 10, d: 1 }; assert.equal(v(), '0,1'); M.pl[2].out = 1; M.pl[1].pierde = 1; M.tiro = { p: id[0], n: 11, d: 0 }; assert.equal(v(), '0,1');
+});
