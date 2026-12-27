@@ -93,3 +93,7 @@ label.ed:has(input[type=checkbox]) input[type=checkbox]{-webkit-appearance:none;
 .tb.uno9 .sc,.tb.uno9 .sc.oc{font-size:min(38px,calc((min(88vw,350px) - 40px)/(var(--n,8) + .4)/.6));line-height:1.1;text-shadow:0 2px 8px #000,0 0 14px #000}.tb.uno9 .t3{margin-top:4px;font-size:16px;color:#fff;text-shadow:0 1px 4px #000}
 .mun9m,.cta .mt.mun9m,.bk5.mt5.mun9m{background:#070b1c url(ic/mundos.webp) 50% 40%/cover no-repeat}
 @media(max-height:450px){.tbs .tb.uno9:only-child{margin-inline:0 auto}}
+
+/* sin el total arriba: la tarjeta ya lo dice */
+.tarj.lana .fila.solo9{position:relative;justify-content:center;min-height:88px}.tarj.lana .fila.solo9>.isla{flex:0 0 auto!important}.tarj.lana .fila.solo9>.ojo{position:absolute;right:0;top:50%;margin-top:-22px}
+#app.sube .uno9 .sc{animation:entraD 1.1s var(--t-sube) ease-out}#app.baja .uno9 .sc{animation:saleD 1.1s var(--t-baja) ease-out}
