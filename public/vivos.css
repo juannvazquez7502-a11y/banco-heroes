@@ -84,3 +84,12 @@ label.ed:has(input[type=checkbox]) input[type=checkbox]{-webkit-appearance:none;
 @media(min-width:900px){.mun9i img{-webkit-mask-image:linear-gradient(#000 84%,transparent),linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(#000 84%,transparent),linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-composite:intersect}}
 @media(max-height:450px){.mun9i{max-width:min(100%,58vh*16/9)}}
 @media(prefers-reduced-motion:no-preference){.mun9i img{animation:mun9 .7s cubic-bezier(.2,.9,.3,1) backwards}@keyframes mun9{from{transform:scale(1.18);opacity:0}}}
+
+/* la tarjeta única */
+.tbs .tb.uno9,.tb.uno9{height:auto;aspect-ratio:1.6;max-width:380px;flex-basis:min(88%,350px);padding:15px 17px 14px;gap:0;justify-content:flex-start;border-radius:24px;outline:0;background:linear-gradient(#05081690,#05081600 32%,#05081600 50%,#050816d9 88%),#070b1c url(ic/mundos.webp) 50% 30%/auto 106% no-repeat;box-shadow:0 12px 26px #0007,inset 0 0 0 1.5px #ffffff40}
+.tbs .tb.uno9:only-child{flex-basis:100%;margin-inline:auto}div.tb.uno9{margin-inline:auto}.tb.uno9::before{display:none}
+.tb.uno9 .t1 b{font-family:var(--juego);font-size:23px;font-weight:800;line-height:1;white-space:nowrap;color:#ffd23f;text-shadow:0 2px 0 #4a2300,0 2px 10px #000}.tb.uno9 .t1 em{flex:none;width:auto;height:auto;margin:0;padding:4px 11px;border-radius:99px;background:#050816b3;color:#fff;font-size:13px;box-shadow:none}
+.ch9{position:relative;z-index:2;width:44px;height:33px;margin:12px 0 auto;border-radius:8px;background:linear-gradient(90deg,#0000 46%,#7a5a14aa 46% 54%,#0000 54%),linear-gradient(#0000 44%,#7a5a14aa 44% 56%,#0000 56%),linear-gradient(135deg,#ffe9a3,#c79a35);box-shadow:0 2px 6px #0009}
+.tb.uno9 .sc,.tb.uno9 .sc.oc{font-size:min(38px,calc((min(88vw,350px) - 40px)/(var(--n,8) + .4)/.6));line-height:1.1;text-shadow:0 2px 8px #000,0 0 14px #000}.tb.uno9 .t3{margin-top:4px;font-size:16px;color:#fff;text-shadow:0 1px 4px #000}
+.mun9m,.cta .mt.mun9m,.bk5.mt5.mun9m{background:#070b1c url(ic/mundos.webp) 50% 40%/cover no-repeat}
+@media(max-height:450px){.tbs .tb.uno9:only-child{margin-inline:0 auto}}
