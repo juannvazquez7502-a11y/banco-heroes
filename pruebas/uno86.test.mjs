@@ -112,3 +112,7 @@ test('traspasar hipotecas nunca deja a nadie debiendo por redondeo', () => {
 test('arreglar un barrio siempre cuesta por lo menos un peso', () => {
   const { M, op } = arma(2, ['super', 'mex'], { neg: { bar: 1 } }), q = da(M, 't0', 0, 0); q.s = { [M.pl[0].id]: 10 }; const a = M.pl[0].bal; op(0, { t: 'barrio', q: 'arregla', b: 't0', col: q.col }); assert.ok(M.pl[0].bal <= a - 100);
 });
+test('incursión: cada quien recibe lo que tenía antes, y solo la primera vez da dinero el banco', () => {
+  const { M, op } = arma(3, ['mex']); op(0, { t: 'pagar', a: M.pl[1].id, x: 60000 }); const b = M.pl.map((q) => q.bal); op(0, { t: 'tablero', ...CAJAS.super }); assert.equal(M.uni, 1); assert.match(M.pl[0].antes9, /180,000/); assert.match(M.pl[1].antes9, /300,000/); assert.ok(M.pl.every((q, i) => q.bal >= b[i] && q.bal % 100 === 0));
+  const c = M.pl.map((q) => q.bal); op(0, { t: 'tablero', ...CAJAS.marvel }); assert.deepEqual(M.pl.map((q) => q.bal), c); assert.ok(!M.news[0].c);
+});
