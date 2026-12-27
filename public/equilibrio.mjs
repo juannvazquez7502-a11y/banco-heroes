@@ -28,6 +28,11 @@ export const empareja = (t) => {
 // Cuánto compra el dinero de cada caja: lo que cuesta en promedio una propiedad de su tablero contra la de referencia (204 en la escala de 1,500).
 // Si casi es igual, se queda en 1. También ajusta la Salida, para que dar una vuelta rinda parecido en todos.
 export const REFERENCIA = 204;
+// Con un solo dinero los precios se quedan como en la caja. Se empieza con más si esos tableros son caros, y la Salida paga lo mismo en todos.
+const caro = (t) => { const l = (t.cat || []).filter((q) => q.price > 0 && 'cdfn'.includes(q.k)); return l.length < 8 || t.mesa ? 1 : Math.max(0.5, Math.min(2, ((l.reduce((a, q) => a + q.price, 0) / l.length) * 1500) / t.ini / REFERENCIA)); };
+export const carestia = (l) => l.reduce((a, t) => a + caro(t), 0) / l.length;
+export const arranqueUno = (l, tienda) => Math.round((arranque(l, tienda) * carestia(l)) / 50) * 50;
+export const salidaUno = (t, k) => (Math.max(1, Math.round((200 * k) / 50)) * 50 * t.ini) / 1500; // la misma en todos, diga lo que diga la caja
 export const mide = (t) => {
   const l = (t.cat || []).filter((q) => q.price > 0 && 'cdfn'.includes(q.k)); if (l.length < 8 || t.mesa || t.ed === 'otra') return;
   const x = ((l.reduce((a, q) => a + q.price, 0) / l.length) * 1500) / t.ini / REFERENCIA, k = Math.round(Math.max(0.5, Math.min(2, x)) * 10) / 10; if (Math.abs(k - 1) < 0.08) return;

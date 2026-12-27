@@ -9,7 +9,8 @@ const almacen = {
     : await sql`update banco_heroes.mesas set v = ${marca + 1}, m = ${sql.json(M)} where code = ${c} and v = ${marca}`).count === 1,
   borrar: async (c: string) => { await sql`delete from banco_heroes.mesas where code = ${c}`; },
   leeFoto: async (k: string) => (await sql`select img from banco_heroes.fotos where clave = ${k}`)[0]?.img || '',
-  ponFoto: async (k: string, x: string) => { await sql`insert into banco_heroes.fotos (clave, code, img) values (${k}, ${k.slice(0, 5)}, ${x}) on conflict (clave) do update set img = excluded.img`; },
+  // nueva: solo se guarda si nadie puso otra antes.
+  ponFoto: async (k: string, x: string, nueva?: number) => { if (nueva) await sql`insert into banco_heroes.fotos (clave, code, img) values (${k}, ${k.slice(0, 5)}, ${x}) on conflict (clave) do nothing`; else await sql`insert into banco_heroes.fotos (clave, code, img) values (${k}, ${k.slice(0, 5)}, ${x}) on conflict (clave) do update set img = excluded.img`; },
   leePaquete: async (k: string) => (await sql`select datos from banco_heroes.paquetes where clave = ${k}`)[0]?.datos || null,
   cabe: async () => { await sql`delete from banco_heroes.mesas where creada < now() - interval '14 days'`; const [r] = await sql`select count(*)::int as n from banco_heroes.mesas where creada > now() - interval '1 day'`; return r.n < 60; },
 };

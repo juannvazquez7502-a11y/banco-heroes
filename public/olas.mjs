@@ -22,5 +22,5 @@ export const viste = (h, dib) => {
 // Hasta dónde llega el color: debajo del dibujo de la entrada, o debajo de tu dinero.
 export const mide = () => {
   const o = document.getElementById('olas'), q = document.querySelector('.ent,.tarj.lana .fila') || document.querySelector('.top'); if (!o?.style?.setProperty || !q?.getBoundingClientRect) return;
-  const b = q.getBoundingClientRect().bottom + scrollY; if (b > 0) o.style.setProperty('--oh', Math.round(b) + 'px');
+  const b = q.matches?.('.top.app') ? q.offsetHeight : q.getBoundingClientRect().bottom + scrollY; if (b > 0) o.style.setProperty('--oh', Math.round(b) + 'px');
 };

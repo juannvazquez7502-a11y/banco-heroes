@@ -39,7 +39,7 @@ export const CAJA = {
 };
 // En una mesa pareja, lo que paga su Salida se ajusta a lo que rinde en los demás tableros.
 const PAREJA = Object.fromEntries(Object.entries(CAJA).filter(([, r]) => r.par).map(([k, r]) => [k, { ...r, ...r.par }]));
-export const reglaDe = (t) => (t.sm && PAREJA[t.ed]) || (Object.hasOwn(CAJA, t.ed) ? CAJA[t.ed] : {});
+export const reglaDe = (t) => { const r = ((t.sm || t.u) && PAREJA[t.ed]) || (Object.hasOwn(CAJA, t.ed) ? CAJA[t.ed] : {}); if (!t.u || !r.estrellas || !t.sal) return r; const k = t.sal / r.estrellas[0]; return { ...r, estrellas: r.estrellas.map((x) => x * k), subir: r.subir * k }; };
 // Cómo se sale de donde está preso este jugador. Con la expansión de cárcel mandan sus reglas.
 export const celdaDe = (t, p = {}) => { const r = reglaDe(t); return { d: 1, t: 3, n: 'paga', ...((p.sitio && r.sitios?.[p.sitio]) || r.cel) }; };
 export const NOMSITIO = { oceania: 'Oceanía', marias: 'Islas Marías' };

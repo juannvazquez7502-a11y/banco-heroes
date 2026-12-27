@@ -25,7 +25,7 @@ export const motorJuntos = ({ no, mov, vivos, jug, aviso, cantidad, fortuna, jun
         if (M.pres.filter((r) => r.por === p.id && !r.ok).length > 3) no('Tienes muchas propuestas pendientes');
         const c = cantidad(M, p, o.x), de = o.pide ? q : p, a = o.pide ? p : q; if (!Number.isInteger(c)) no('Revisa la cantidad'); if (!o.pide && c > p.bal) no('No te alcanza para prestar eso'); if (c > M.inicio) no('Es mucho: presta hasta lo mismo con lo que empezaron');
         if (M.pres.filter((r) => r.ok && r.a === a.id).length > 2) no(a === p ? 'Ya debes tres préstamos. Paga uno primero' : `${a.n} ya debe tres préstamos`);
-        M.pres.push({ id: 'd' + M.seq++, de: de.id, a: a.id, por: p.id, c, t: Math.round((c * (100 + o.pct)) / 100), pct: o.pct, n: o.n, k: p.tab, ok: 0, en: 0 });
+        M.pres.push({ id: 'd' + M.seq++, de: de.id, a: a.id, por: p.id, c, t: M.uni ? Math.round((c * (100 + o.pct)) / 10000) * 100 : Math.round((c * (100 + o.pct)) / 100), pct: o.pct, n: o.n, k: p.tab, ok: 0, en: 0 });
       },
       prestado(M, p, o) {
         const r = M.pres.find((x) => x.id === o.id && !x.ok) || no('Esa propuesta ya no existe'), mia = r.por === p.id; if (![r.de, r.a].includes(p.id) || (mia && o.ok)) no('Esa propuesta no es para ti'); if (!o.ok) { fuera(M, r); if (!mia) aviso(M, `${p.n} no aceptó el préstamo de ${jug(M, r.por).n}`); return; }

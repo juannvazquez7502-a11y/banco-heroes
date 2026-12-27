@@ -71,14 +71,19 @@ export const CARTAS = [
 export const INICIO = 150000;
 // t.fx dice cuánto vale hoy su moneda: 1 es lo de siempre.
 // t.pod dice cuántos billetes de esa caja compran lo mismo que uno de referencia: donde todo cuesta más, hacen falta más billetes.
-export const aComun = (t, a) => Math.round((a * INICIO * (t.fx || 1)) / (t.ini * (t.pod || 1)));
+// Con t.u la mesa usa un solo dinero: todo se ve y se escribe en UNO, y siempre en pesos enteros.
+export const UNO = { id: 'uno', n: 'Puro Billete', sim: '$', sg: '$', ini: 1500, u: 1 };
+export const mon = (t) => (t?.u ? UNO : t);
+export const peso = (c) => Math.round(c / 100) * 100;
+export const aComun = (t, a) => { const c = Math.round((a * INICIO * (t.fx || 1)) / (t.ini * (t.pod || 1))); return t.u && Math.abs(c) >= 100 ? peso(c) : c; };
 // Un porcentaje del dinero inicial en la moneda de un tablero. Aunque la moneda cambie de valor, la cantidad que se ve siempre es redonda.
 export const monto = (t, inicio, n) => aComun(t, (Math.round((inicio * n * (t.pod || 1)) / 100 / 1000) * 1000 * t.ini) / INICIO);
-export const deComun = (t, c) => (c * t.ini * (t.pod || 1)) / INICIO / (t.fx || 1);
+export const deComun = (t0, c) => { const t = mon(t0); return (c * t.ini * (t.pod || 1)) / INICIO / (t.fx || 1); };
 
 // La cantidad más redonda que vale exactamente esos centavos.
-export const limpia = (t, c) => { const v = deComun(t, c), u = t.ini / 1500; if (u < 1 || !Number.isInteger(c)) return v; for (const z of [100, 50, 10, 5, 1]) { const r = Math.round(v / (z * u)) * z * u; if (r && aComun(t, r) === c) return r; } return v; };
-export const dinero = (t, c) => {
+export const limpia = (t0, c) => { const t = mon(t0), v = deComun(t, c), u = t.ini / 1500; if (u < 1 || !Number.isInteger(c)) return v; for (const z of [100, 50, 10, 5, 1]) { const r = Math.round(v / (z * u)) * z * u; if (r && aComun(t, r) === c) return r; } return v; };
+export const dinero = (t0, c) => {
+  const t = mon(t0);
   const v0 = limpia(t, c), u0 = t.ini / 1500, v = u0 > 1 && t.ini < 999999 && Math.abs(v0) >= u0 * 10 ? Math.round(v0 / u0) * u0 : v0, s = v < 0 ? '−' : '', x = Math.abs(v);
   const f = (n, d) => n.toLocaleString('es-MX', { maximumFractionDigits: d });
   // M es el símbolo de moneda de Monopoly; los millones se escriben con palabra para no confundirlos.

@@ -25,7 +25,7 @@ test('pedir partes: también a quien la tiene completa, y el que tiene más mand
 
 test('pedir partes: no deja hacer trampas', () => {
   const { S, q, id } = arma(4), a = S.p(1).id, pide = (l, m = 100) => ({ t: 'pideparte', id, mul: m, l });
-  S.no(0, pide({}), /a quién/); S.no(0, pide({ [a]: 30 }), /no tiene tanto/); S.no(0, pide({ [a]: 5 }), /10 en 10/); S.no(0, pide({ [a]: -10 }), /10 en 10/); S.no(0, pide({ [S.p(0).id]: 10 }), /rival/); S.no(0, pide({ [a]: 10 }, 1), /ofreces/); S.no(0, pide({ [a]: 10 }, 0), /ofreces/); S.no(0, pide({ [S.p(3).id]: 10 }), /no tiene tanto/); S.no(0, { ...pide({ [a]: 10 }), id: 'nada' }, /ya no existe/);
+  S.no(0, pide({}), /a quién/); S.no(0, pide({ [a]: 30 }), /no tiene tanto/); S.no(0, pide({ [a]: 2.5 }), /de 1 a 100/); S.no(0, pide({ [a]: -10 }), /de 1 a 100/); S.no(0, pide({ [S.p(0).id]: 10 }), /rival/); S.no(0, pide({ [a]: 10 }, 1), /ofreces/); S.no(0, pide({ [a]: 10 }, 0), /ofreces/); S.no(0, pide({ [S.p(3).id]: 10 }), /no tiene tanto/); S.no(0, { ...pide({ [a]: 10 }), id: 'nada' }, /ya no existe/);
   S.op(0, pide({ [a]: 20 })); S.op(0, pide({ [a]: 10 })); assert.equal(S.M.pedidos.length, 1, 'la nueva cambia a la anterior'); const r = S.M.pedidos[0].id;
   S.no(2, { t: 'cierraparte', id: r, ok: 1 }, /no es para ti/); S.no(0, { t: 'cierraparte', id: r, ok: 1 }, /no es para ti/); S.p(0).bal = 0; S.no(1, { t: 'cierraparte', id: r, ok: 1 }, /ya no le alcanza/); assert.equal(q().s[a], 20);
   S.no(0, pide({ [a]: 10 }), /No te alcanza/); S.op(0, { t: 'cierraparte', id: r }); assert.equal(S.M.pedidos.length, 0);

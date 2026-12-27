@@ -20,9 +20,9 @@ const arma = (calles, trans, serv) => [
 ];
 const CLASICO = arma(['Avenida Mediterráneo', 'Avenida Báltica', 'Avenida Oriental', 'Avenida Vermont', 'Avenida Connecticut', 'Plaza San Carlos', 'Avenida Estados', 'Avenida Virginia', 'Plaza Santiago', 'Avenida Tennessee', 'Avenida Nueva York', 'Avenida Kentucky', 'Avenida Indiana', 'Avenida Illinois', 'Avenida Atlántico', 'Avenida Ventnor', 'Jardines Marvin', 'Avenida Pacífico', 'Avenida Carolina del Norte', 'Avenida Pensilvania', 'Plaza Park', 'El Muelle'],
   ['Ferrocarril Reading', 'Ferrocarril Pensilvania', 'Ferrocarril B. & O.', 'Ferrocarril Vía Rápida'], ['Compañía de Electricidad', 'Compañía de Agua']);
-// Súper Banco: 16 calles en 8 pares. La renta sola es la mitad del precio y se dobla con el par.
+// Súper Banco: 16 calles en 8 pares. La renta sola es la mitad del precio y se dobla con el par. La caja no trae casas: aquí sí se ponen, a lo que cuestan en el clásico.
 const PAR = [0, 1, 2, 3, 5, 6, 8, 9, 11, 12, 14, 15, 17, 18, 20, 21];
-const SUPER = PAR.map((i) => ({ n: CLASICO[i].n, col: CLASICO[i].col, price: CLASICO[i].price, rs: [CLASICO[i].price / 2], hc: 0, k: 'd' }));
+const SUPER = PAR.map((i) => ({ n: CLASICO[i].n, col: CLASICO[i].col, price: CLASICO[i].price, rs: [CLASICO[i].price / 2, ...[2.5, 3.5, 5, 6, 7].map((k, j) => Math.max(CLASICO[i].rs[j + 1], Math.round((CLASICO[i].price * k) / 10) * 5))], hc: CLASICO[i].hc, k: 'd' }));
 const COLS = ['Café', 'Celeste', 'Rosa', 'Naranja', 'Roja', 'Amarilla', 'Verde', 'Azul'];
 const vistos = {};
 const BASE = arma(CALLES.map((c) => `${COLS[c[0]]} ${(vistos[c[0]] = (vistos[c[0]] || 0) + 1)}`), [1, 2, 3, 4].map((i) => 'Transporte ' + i), ['Servicio 1', 'Servicio 2']);

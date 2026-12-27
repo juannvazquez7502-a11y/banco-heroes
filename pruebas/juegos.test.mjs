@@ -55,7 +55,7 @@ test('Las sillas: siempre falta una, quien se queda de pie sale y gana uno', () 
   assert.equal(n, 1); const d = M.pl.map((p, i) => p.bal - b[i]), c = pc(M, 8); id.forEach((q, i) => assert.equal(d[i], q === ult[0] ? c : q === ult[1] ? Math.round(c / 2) : 0)); assert.deepEqual(M.pl.map((p) => p.rul.length), id.map((q) => (q === ult[0] ? 1 : 0)));
 });
 test('Si nadie juega o se van, el dinero regresa y la partida sigue', () => {
-  for (const k of JUEGOS) { const { M, tk } = mesa(3); suelta(M, k); let v = 0; while (M.sorp.r && v++ < 12) { T = M.sorp.r.fin; reloj(M, T); } assert.equal(M.sorp.r, null, k); assert.ok(M.sorp.t > T); assert.ok(tk.every((t) => JSON.stringify(ver(M, t)))); }
+  for (const k of JUEGOS) { const { M, tk } = mesa(3); suelta(M, k); let v = 0; while (M.sorp.r && v++ < 24) { T = M.sorp.r.fin; reloj(M, T); } assert.equal(M.sorp.r, null, k); assert.ok(M.sorp.t > T); assert.ok(tk.every((t) => JSON.stringify(ver(M, t)))); }
   { const { M, tk } = mesa(3), r = suelta(M, 'gallos'), b = sal(M); op(M, tk[0], { q: 'apuesta', v: 0, m: 10 }); op(M, tk[1], { q: 'apuesta', v: 1, m: 5 }); operar(M, tk[0], { t: 'terminar' }, 'fin'); assert.ok(M.fin); assert.deepEqual(sal(M), b, 'al terminar se regresan las apuestas'); assert.equal(M.sorp.r, null); void r; }
   { const { M, tk, id } = mesa(4), r = suelta(M, 'penales'), b = sal(M), o = id.findIndex((q) => q !== r.tira && q !== r.para); op(M, tk[o], { q: 'apuesta', v: 0, m: 10 }); M.pl.find((p) => p.id === r.tira).out = 1; M.hasta = 0; vence(M); assert.equal(M.pl[o].bal, b[o]); assert.equal(M.sorp.r, null); }
 });

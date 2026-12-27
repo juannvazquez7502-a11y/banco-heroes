@@ -41,6 +41,13 @@ export const atender = async (almacen, d) => {
         const clave = `${code}-${d.id}`; foto(M, d.tok, String(d.id), d.img); if (d.img === undefined) return [200, { img: await almacen.leeFoto(clave) }];
         M.v++; await almacen.ponFoto(clave, d.img); if (await almacen.guardar(code, M, g.marca)) return [200, { vista: ver(M, d.tok) }]; continue;
       }
+      // Los dibujos del enlace personal: los puede poner quien esté en la mesa y tenga la clave. No cambian las fotos que ya hay.
+      if (d.a === 'dibujos') {
+        const k = String(d.k || ''); if (!d.tok || !M.pl.some((p) => p.tok === d.tok)) throw new Falla('Vuelve a entrar a la mesa'); const x = /^[a-z0-9]{24}$/.test(k) && await almacen.leePaquete?.(k); if (!x) return [404, { error: 'Ese enlace de dibujos no sirve' }];
+        const l = M.tab.filter((t) => t.ed === x.caja).flatMap((t) => Object.entries(x.fotos || {}).filter(([i, z]) => t.cat?.[i] && !M.fotos?.[`${t.id}_${i}`] && typeof z === 'string' && z.length < 110000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(z)).map(([i, z]) => [`${t.id}_${i}`, z]));
+        if (!l.length) return [200, { vista: ver(M, d.tok) }]; for (const [id, z] of l) await almacen.ponFoto(`${code}-${id}`, z, 1); // el 1 es: solo si nadie puso otra
+        M.fotos ??= {}; for (const [id] of l) M.fotos[id] = M.v + 1; M.dib = { k, c: x.caja }; M.v++; if (await almacen.guardar(code, M, g.marca)) return [200, { vista: ver(M, d.tok) }]; continue;
+      }
       let r;
       if (d.a === 'unir') { deCaja(d, M); r = unir(M, d); }
       else if (d.a === 'op') r = (reloj(M, Date.now(), 1), operar(M, d.tok, d.op, d.k));

@@ -59,7 +59,7 @@ const TEXTO = {
   compra: (x) => `te llevas un vale de {${x}} para tu siguiente compra al banco, vaquita o casa`, renta: (x) => `te llevas un vale de {${x}} para tu siguiente renta o impuesto`,
   cobra: (x) => `en la siguiente renta que te paguen, el banco te da {${x}} más`, vuelo: (x) => `te llevas un vale de {${x}} para tu siguiente vuelo`, forzar: (x) => `la siguiente vez que uses la casilla Intercambio forzado, cobras {${x}}`,
   nivel: (x, y) => `tu propiedad más barata sube un nivel; si no se puede, cobras {${y}}`, socio: (x) => `te regalan una parte (10 %) de una vaquita barata; si no hay, cobras {${x}}`, cocho: (x) => `el banco mete {${x}} a tu Guardadito`,
-  divisas: (x) => `cobras {${x}} por cada tipo de dinero que hay en la mesa, hasta {${TOPE}}`, bote: (x) => `te llevas {${x}} del premio grande de la Lotería`,
+  divisas: (x) => `cobras {${x}} por cada tablero que hay en la mesa, hasta {${TOPE}}`, bote: (x) => `te llevas {${x}} del premio grande de la Lotería`,
   tesoro: (x) => (x >= TOPE ? TEXTO.banco(x) : `cobras {${x}} más {${POR}} por cada tesoro tuyo, hasta {${TOPE}}`), gemas: (x) => (x >= TOPE ? TEXTO.banco(x) : `cobras {${x}} más {${POR}} por cada gema tuya, hasta {${TOPE}}`), mas: (x) => `avanzas 1 casilla más y cobras {${x}}`,
 };
 const mayus = (s) => s[0].toUpperCase() + s.slice(1) + '.';

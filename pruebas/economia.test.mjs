@@ -44,7 +44,7 @@ test('chasquido: gasta las seis gemas y cada rival da el 10 %', () => {
 const CL = [{ ed: 'm-clasico', n: 'S', sim: 'M', ini: 1500, sal: 200 }];
 test('vaquita: renta por partes, el socio también paga, el banco cobra lo suyo y al juntar 100 ya no pagas', () => {
   const S = mesa(3, {}, CL), id = () => S.M.props[0].id, P = S.M.tab[0].cat[21].price * 100; let b = S.p(0).bal; S.op(0, { t: 'comprar', i: 21, pct: 40 }); assert.equal(S.p(0).bal, b - P * 0.4); assert.ok(S.ver(1).vaca); assert.equal(S.ver(1).mercado[0].hay, 60);
-  S.no(1, { t: 'entrarle', id: id(), pct: 70 }, /solo queda 60/); S.no(1, { t: 'entrarle', id: id(), pct: 15 }, /10 en 10/); S.op(1, { t: 'entrarle', id: id(), pct: 30 }); assert.deepEqual(Object.values(S.M.props[0].s), [40, 30]);
+  S.no(1, { t: 'entrarle', id: id(), pct: 70 }, /solo queda 60/); S.no(1, { t: 'entrarle', id: id(), pct: 1.5 }, /de 1 a 100/); S.op(1, { t: 'entrarle', id: id(), pct: 30 }); assert.deepEqual(Object.values(S.M.props[0].s), [40, 30]);
   S.op(2, { t: 'caigo', tab: 't0', i: 21 }); let r = S.M.req[0], c = S.M.pl.map((p) => p.bal); S.op(2, { t: 'responder', id: r.id, ok: 1 }); assert.deepEqual(S.M.pl.map((p, i) => p.bal - c[i]), [r.c * 0.4, r.c * 0.3, -r.c]);
   S.op(0, { t: 'caigo', tab: 't0', i: 21 }); r = S.M.req[0]; assert.equal(r.de, S.p(1).id); c = S.M.pl.map((p) => p.bal); S.op(0, { t: 'responder', id: r.id, ok: 1 }); assert.deepEqual(S.M.pl.map((p, i) => p.bal - c[i]), [-r.c * 0.6, r.c * 0.3, 0]);
   S.op(1, { t: 'entrarle', id: id(), pct: 30 }); assert.equal(S.M.props[0].o, S.p(1).id); assert.equal(S.ver(2).mercado[0].hay, 0); S.no(2, { t: 'entrarle', id: id(), pct: 10 }, /Te ganaron/); assert.equal(S.M.vaca, null);
