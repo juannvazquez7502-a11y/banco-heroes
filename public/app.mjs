@@ -392,7 +392,7 @@ const TABLERO = (() => {
   return `<svg viewBox="0 0 110 110"><clipPath id="tabR"><rect x=".5" y=".5" width="109" height="109" rx="13"/></clipPath><g clip-path="url(#tabR)" fill="#f4fbf3" stroke="#14202c" stroke-width=".55"><rect x=".5" y=".5" width="109" height="109" fill="#bfe3cc"/>${L.map(lado).join('')}</g><rect x=".5" y=".5" width="109" height="109" rx="13" fill="none" stroke="#14202c" stroke-width=".8"/></svg>`;
 })();
 const PIEZAS = 'globo hotel casa tren ficha guante dados'.split(' ');
-const entrada = () => `<header class="ent"><div class="ent-e" aria-hidden="true">${[1, 2, 3, 4, 5].map((i) => `<u class="trozo z${i}"></u>`).join('')}<div class="ent-t">${TABLERO}</div>${PIEZAS.map((k) => `<span class="p-${k}">${k === 'ficha' ? icono(miFicha()) : dib(k)}</span>`).join('')}</div><h1>Puro Billete</h1><p>Turista y Monopoly en un solo mundo</p></header>`;
+const entrada = () => `<header class="ent mun9"><div class="mun9i"><img src="ic/mundos.webp" width="1344" height="756" alt="México, una ciudad de cómic y un banco unidos en un solo tablero" fetchpriority="high"></div><h1>Puro Billete</h1><p>Turista y Monopoly en un solo mundo</p></header>`;
 const casCod = (v) => { const x = String(v || '').toUpperCase(); return [0, 1, 2, 3, 4].map((i) => `<i${i === Math.min(x.length, 4) ? ' class="ya"' : ''}>${esc(x[i] || '')}</i>`).join(''); };
 document.addEventListener('input', (e) => { if (e.target.id === 'codigo') $('#casCod').innerHTML = casCod(e.target.value); });
 const miFicha = () => (HEROES[form.h] ? form.h : HEROES[guarda.get('heroe')] ? guarda.get('heroe') : 'coche'), portada = () => `<header class="ent fina"><span class="mia">${icono(miFicha())}</span><h1>Puro Billete</h1></header>`;
