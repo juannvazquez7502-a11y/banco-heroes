@@ -27,11 +27,11 @@ import { reglaDe, devuelta } from './cajas.mjs';
 export const JOYAS = [
   ['garras', 'Garras de acero', 60, 100, 'El banco te regresa lo que pagas por salir de la cárcel.'],
   ['escudo', 'Escudo de vibranio', 200, 20, 'Cuando pagas una renta, el banco te regresa 20 %.'],
-  ['reloj', 'Reloj al revés', 200, 30, 'Cuando los dados te mandan para atrás, el banco te da {30}. Si juegan sin dados negativos, te da cuando sumas 5 o menos.'],
+  ['reloj', 'Reloj al revés', 200, 30, 'Cuando los dados te mandan para atrás, el banco te da {30}. Si escogieron que los dados no manden para atrás, te lo da cuando sumas 5 o menos.'],
   ['telarana', 'Lanzatelarañas', 250, 25, 'Cuando otro jugador cobra Salida, te da {25} de su dinero.'],
   ['suertudo', 'Dado de la suerte', 250, 35, 'Cuando sacas dobles, el banco te da {35}.'],
   ['varita', 'Varita escarlata', 250, 50, 'Cuando un evento te hace pagarle al banco, pagas la mitad.'],
-  ['punos', 'Puños gigantes', 300, 20, 'Cuando construyes, el banco te regresa 20 % de lo que le pagaste. No sirve en los juegos donde el banco te regresa todo al vender.'],
+  ['punos', 'Puños gigantes', 300, 20, 'Cuando construyes, el banco te regresa 20 % de lo que le pagaste. No sirve si en tu juego el banco te regresa todo al vender casas.'],
   ['collar', 'Collar de pantera', 300, 80, 'Cuando usas tu poder, el banco te da {80}.'],
   ['ojo', 'Ojo místico', 300, 50, 'Si una carta te quita dinero, el banco te regresa la mitad. Si una carta te da dinero, el banco te da la mitad más.'],
   ['martillo', 'Martillo del trueno', 350, 20, 'Cuando te pagan una renta, el banco te da 20 % más.'],
@@ -57,7 +57,7 @@ export const FXSUBE = ['llegaron muchos turistas', 'el banco compró muchas', 'h
 // Con cuál conviene pagar c: el que hoy vale más y alcanza solo. Si casi empatan, el de donde estás. Lo usan el banco y la pantalla.
 export const conviene = (ids, div, fx, aqui, c) => { const hay = ids.filter((k) => div[k] > 0), ok = hay.filter((k) => div[k] >= c), l = ok.length ? ok : hay.length ? hay : [aqui], m = Math.max(...l.map(fx)); return l.includes(aqui) && fx(aqui) > m - 0.01 ? aqui : l.find((k) => fx(k) === m); };
 export const CAMBIO = [
-  'Cada dinero vale según lo que compra en su tablero. Por eso el número no es igual en todas tus tarjetas, pero todas compran lo mismo.',
+  'El dinero de cada tablero es distinto. Por eso ves otro número en cada tarjeta. Al empezar, todas te alcanzan para lo mismo.',
   'Cada tablero usa su propio dinero.', 'Puedes pagar con el que quieras. La app hace la cuenta.', 'Cada dinero sube y baja de valor solo, al azar.', 'Flecha verde: ese dinero sube. Con él alcanza para más.', 'Flecha roja: ese dinero baja. Con él alcanza para menos.', 'Carita verde: ese dinero es el mejor para pagar.', 'Carita roja: con ese dinero gastas de más.', 'Antes de pagar ves cuánto tienes, cuánto pagas y cuánto te queda.', 'En los eventos también escoges con cuál apuestas o pagas.', 'Quien cobra recibe el mismo dinero con el que le pagaron.', `Cambiar un dinero por otro cuesta ${CUOTA} %. Pagar no cuesta nada extra.`,
 ];
 
@@ -82,14 +82,14 @@ export const PORQUE = [
 ];
 // Noticias: [buenas, malas]. Las de gemas parecen de cripto; las de fondos, de empresas.
 export const NOTAS = {
-  gema: [['una tienda grande ya las acepta', 'una ballena compró muchísimas', 'un famoso las recomendó', 'un banco abrió un fondo de gemas'], ['hackearon una casa de cambio', 'una ballena vendió todas las suyas', 'un país las prohibió', 'corrió el rumor de que eran falsas']],
+  gema: [['una tienda grande ya las acepta', 'alguien muy rico compró muchísimas', 'un famoso las recomendó', 'un banco empezó a comprar gemas'], ['unos hackers entraron a una tienda de gemas', 'alguien muy rico vendió todas las suyas', 'un país las prohibió', 'corrió el rumor de que eran falsas']],
   wal: [['hubo ventas enormes', 'abrió muchas tiendas nuevas'], ['la gente compró menos', 'cerró varias tiendas']],
   amx: [['más gente cambió de celular', 'mejoró su señal'], ['se cayó la red', 'mucha gente cambió de compañía']],
   fem: [['hizo mucho calor y vendió más refrescos', 'abrió muchas tiendas'], ['subió el precio del azúcar', 'llovió y nadie salió a comprar']],
   bim: [['a todos les gustó su pan nuevo', 'vendió más en otros países'], ['subió el precio del trigo', 'se descompuso una fábrica']],
   nor: [['más gente abrió su cuenta', 'todos pagaron a tiempo'], ['mucha gente no pagó sus deudas', 'se cayó su aplicación']],
   cmx: [['van a construir una carretera', 'hay muchas obras nuevas'], ['se pararon varias obras', 'subió el precio de la luz']],
-  casas: [['bajaron los créditos para vivienda', 'hay más gente buscando casa'], ['subieron los créditos para vivienda', 'sobran casas sin vender']],
+  casas: [['ahora es más barato pedir prestado para una casa', 'hay más gente buscando casa'], ['ahora es más caro pedir prestado para una casa', 'sobran casas sin vender']],
   trenes: [['viene puente y todos viajan', 'bajó la gasolina'], ['hay huelga de transportes', 'subió la gasolina']],
-  hoteles: [['empezó la temporada alta', 'anunciaron un concierto enorme'], ['se cancelaron las vacaciones', 'cayeron las reservaciones']],
+  hoteles: [['empezó la temporada alta', 'anunciaron un concierto enorme'], ['se cancelaron las vacaciones', 'poca gente apartó cuarto']],
 };

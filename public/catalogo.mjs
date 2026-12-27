@@ -79,7 +79,7 @@ export const deComun = (t, c) => (c * t.ini * (t.pod || 1)) / INICIO / (t.fx || 
 // La cantidad más redonda que vale exactamente esos centavos.
 export const limpia = (t, c) => { const v = deComun(t, c), u = t.ini / 1500; if (u < 1 || !Number.isInteger(c)) return v; for (const z of [100, 50, 10, 5, 1]) { const r = Math.round(v / (z * u)) * z * u; if (r && aComun(t, r) === c) return r; } return v; };
 export const dinero = (t, c) => {
-  const v = limpia(t, c), s = v < 0 ? '−' : '', x = Math.abs(v);
+  const v0 = limpia(t, c), u0 = t.ini / 1500, v = u0 > 1 && t.ini < 999999 && Math.abs(v0) >= u0 * 10 ? Math.round(v0 / u0) * u0 : v0, s = v < 0 ? '−' : '', x = Math.abs(v);
   const f = (n, d) => n.toLocaleString('es-MX', { maximumFractionDigits: d });
   // M es el símbolo de moneda de Monopoly; los millones se escriben con palabra para no confundirlos.
   const pre = t.sg || (t.sim === 'C' ? '' : t.sim), pos = !t.sg && t.sim === 'C' ? ' créditos' : '';

@@ -5,18 +5,18 @@ import { JUEGOS, CONAPUESTA, armaJuego, sigueJuego, revisaJ, deshaz } from './ju
 export const EVENTOS = [
   ['energia', 'todos', 'Energía para todos', 'rayo', 'El poder de todos vuelve a estar listo.', 0, 0],
   ['auge', 'todos', 'Fiebre en la bolsa', 'auge', 'Todas las gemas y las acciones valen más de repente.', 0, 0],
-  ['meta', 'todos', 'Todos juntos', 'dados', 'Cada quien toca su dado y todo se suma. Si juntos llegan al número que pide la app, todos cobran. Si no llegan, todos pagan.', 5, 3],
+  ['meta', 'todos', 'Todos juntos', 'dados', 'Cada quien tira sus dos dados y todo se suma. Si llegan al número que pide la app, todos cobran. Si no llegan, todos pagan.', 5, 3],
   ['rapido', 'todos', '¡El más rápido!', 'reloj', 'Sale un botón en todos los celulares. El primero que lo toca cobra. Quien no lo toca a tiempo paga.', 6, 3],
-  ['equipos', 'algunos', 'Duelo de equipos', 'trato', 'La app hace dos equipos. Cada quien toca su dado. El equipo que saca más cobra y el otro paga. Si un equipo tiene más personas, la app hace la cuenta para que sea parejo.', 6, 4],
-  ['mayor', 'uno', 'El tiro más alto', 'corona', 'Cada quien toca su dado. Quien saca más cobra. Quien saca menos recibe un castigo.', 8, 5],
+  ['equipos', 'algunos', 'Duelo de equipos', 'trato', 'La app hace dos equipos. Cada quien tira sus dos dados. El equipo que saca más cobra y el otro paga. Si un equipo tiene más personas, la app hace la cuenta para que sea parejo.', 6, 4],
+  ['mayor', 'uno', 'El tiro más alto', 'corona', 'Cada quien tira sus dos dados. Quien saca más cobra. Quien saca menos recibe un castigo.', 8, 5],
   ['regalo', 'uno', 'Propiedad de regalo', 'casa', 'La app escoge a una persona al azar. Esa persona se queda gratis una propiedad sin dueño, la que quiera.', 0, 0],
-  ['mision', 'uno', 'Misión con reloj', 'martillo', 'A una persona le toca sacar 7 o más con su dado. Todos lo ven. Si lo logra, cobra. Si no, recibe un castigo.', 8, 5],
+  ['mision', 'uno', 'Misión con reloj', 'martillo', 'A una persona le toca sacar 7 o más con sus dos dados. Todos lo ven. Si lo logra, cobra. Si no, recibe un castigo.', 8, 5],
   ['amnistia', 'todos', 'Puertas abiertas', 'candado', 'Todos los que están en la cárcel salen gratis.', 0, 0],
   ['gema', 'uno', 'Te cae una gema', 'guante', 'Una persona recibe gratis una gema del infinito. Sale al azar.', 0, 0],
   ['alivio', 'todos', 'Borrón y cuenta nueva', 'hipoteca', 'A quien tiene hipotecas se le borra una gratis. Esa propiedad vuelve a cobrar renta.', 0, 0],
-  ['bajo', 'todos', 'El tiro más bajo', 'zapato', 'Cada quien toca su dado. Quien saca menos cobra. Quien saca más paga.', 7, 4],
-  ['dobles', 'todos', 'Caza dobles', 'dados', 'Cada quien toca su dado. Si te salen dos números iguales, cobras mucho. Si no, pagas poquito.', 10, 1],
-  ['cerca', 'todos', 'Tiro al blanco', 'ojo', 'La app dice un número y cada quien toca su dado. Quien queda más cerca cobra. Quien queda más lejos paga.', 7, 4],
+  ['bajo', 'todos', 'El tiro más bajo', 'zapato', 'Cada quien tira sus dos dados. Quien saca menos cobra. Quien saca más paga.', 7, 4],
+  ['dobles', 'todos', 'Caza dobles', 'dados', 'Cada quien tira sus dos dados. Si salen dos números iguales, cobras mucho. Si no, pagas poquito.', 10, 1],
+  ['cerca', 'todos', 'Tiro al blanco', 'ojo', 'La app dice un número y cada quien tira sus dos dados. Quien queda más cerca cobra. Quien queda más lejos paga.', 7, 4],
   ['cofres', 'todos', 'Tres cofres', 'cofre', 'Escoges un cofre. Uno tiene premio, uno está vacío y uno tiene una trampa que te cobra.', 7, 5],
   ['unico', 'todos', 'Número único', 'regla', 'Escoges un número en secreto. Si nadie más lo escogió, cobras. Si alguien escogió el mismo, pagas.', 5, 3],
   ['robar', 'todos', '¿Compartes o robas?', 'bolsa', 'Escoges en secreto: compartir o robar. Si todos comparten, todos cobran. Si solo una persona roba, cobra el doble y los demás pagan. Si roban dos o más, todos pagan.', 4, 3],
@@ -31,8 +31,8 @@ export const EVENTOS = [
   ['toro', 'todos', 'El jaripeo', 'toro', 'Un jinete se sube a un toro. Apuestas si aguanta 8 segundos o se cae.', 0, 0],
   ['volado', 'todos', 'Águila o sol', 'moneda', 'Se lanza una moneda. Apuestas a qué lado cae.', 0, 0],
   ['pares', 'todos', 'Par o non', 'dados', 'Se tiran dos dados. Apuestas si la suma sale par o non.', 0, 0],
-  ['palo', 'todos', 'El palo encebado', 'palo', 'Apuestas y una persona sube un palo resbaloso. Mientras más sube, más ganas. Si se resbala antes de que te bajes, pierdes tu apuesta.', 0, 0],
-  ['cohete', 'todos', 'El cohete', 'cohete', 'Apuestas y el cohete sube. Mientras más sube, más ganas. Si explota antes de que te bajes, pierdes tu apuesta.', 0, 0],
+  ['palo', 'todos', 'El palo encebado', 'palo', 'Apuestas y una persona sube un palo resbaloso. Mientras más sube, más ganas. Si se resbala antes de que toques ¡Me bajo!, pierdes tu apuesta.', 0, 0],
+  ['cohete', 'todos', 'El cohete', 'cohete', 'Apuestas y el cohete sube. Mientras más sube, más ganas. Si explota antes de que toques ¡Me bajo!, pierdes tu apuesta.', 0, 0],
   ['box', 'todos', 'Pelea de box', 'guantes', 'Salen dos boxeadores y le apuestas a uno, mucho o poco. Entre menos le apuesten, más paga.', 0, 0],
   ['alebrijes', 'todos', 'Pelea de alebrijes', 'alebrije', 'Salen dos criaturas mágicas y le apuestas a una. Entre menos le apuesten, más paga.', 0, 0],
   ['trajineras', 'todos', 'Carrera de trajineras', 'trajinera', 'Corren cuatro trajineras en Xochimilco y le apuestas a una.', 0, 0],
@@ -44,32 +44,32 @@ export const EVENTOS = [
   ['globos', 'todos', 'Dardos y globos', 'globos', 'Avientan un dardo. Apuestas a qué color de globo truena.', 0, 0],
   ['rehilete', 'todos', 'La ruleta de la feria', 'rehilete', 'Gira la ruleta de la feria. Apuestas a qué dibujo sale.', 0, 0],
   ['cucaracha', 'todos', 'La cucaracha', 'cucaracha', 'Una cucaracha corre por la cocina. Apuestas a cuál de tres hoyos se mete.', 0, 0],
-  ['cantoya', 'todos', 'Globo de Cantoya', 'cantoya', 'Apuestas y el globo sube. Mientras más sube, más ganas. Si se quema antes de que te bajes, pierdes tu apuesta.', 0, 0],
-  ['torre', 'todos', 'La torre de tacos', 'torre', 'Apuestas y la torre crece. Mientras más alta, más ganas. Si se cae antes de que te bajes, pierdes tu apuesta.', 0, 0],
-  ['combi', 'todos', 'La combi sin frenos', 'combi', 'Apuestas y la combi baja sin frenos. Mientras más avanza, más ganas. Si choca antes de que te bajes, pierdes tu apuesta.', 0, 0],
-  ['chile', 'todos', 'Concurso de chiles', 'chile', 'Apuestas y una persona come chiles cada vez más picosos. Mientras más come, más ganas. Si se enchila antes de que te bajes, pierdes tu apuesta.', 0, 0],
+  ['cantoya', 'todos', 'Globo de Cantoya', 'cantoya', 'Apuestas y el globo sube. Mientras más sube, más ganas. Si se quema antes de que toques ¡Me bajo!, pierdes tu apuesta.', 0, 0],
+  ['torre', 'todos', 'La torre de tacos', 'torre', 'Apuestas y la torre crece. Mientras más alta, más ganas. Si se cae antes de que toques ¡Me bajo!, pierdes tu apuesta.', 0, 0],
+  ['combi', 'todos', 'La combi sin frenos', 'combi', 'Apuestas y la combi baja sin frenos. Mientras más avanza, más ganas. Si choca antes de que toques ¡Me bajo!, pierdes tu apuesta.', 0, 0],
+  ['chile', 'todos', 'Concurso de chiles', 'chile', 'Apuestas y una persona come chiles cada vez más picosos. Mientras más come, más ganas. Si se enchila antes de que toques ¡Me bajo!, pierdes tu apuesta.', 0, 0],
   ['penales', 'todos', 'Penales', 'balon', 'Una persona tira y otra para. Las dos escogen un lado en secreto y todos apuestan si es gol.', 0, 0],
   ['calabaza', 'todos', 'Un, dos, tres, calabaza', 'calabaza', 'Tocas para avanzar cuando la calabaza no te ve. Quien avance menos paga.', 0, 4],
   ['chancla', 'todos', 'La chancla', 'chancla', 'Salen cucarachas y las aplastas. Quien aplaste menos paga.', 0, 4],
   ['simon', 'todos', 'Simón dice', 'simon', 'Se prenden colores en orden y los repites. Quien se equivoque paga. Si todos aciertan, paga quien tardó más.', 0, 4],
   ['semaforo', 'todos', 'El semáforo', 'semaforo', 'Tocas en cuanto se ponga verde. Quien toque antes paga. Si nadie se adelanta, paga quien tardó más.', 0, 4],
-  ['cronos', 'todos', 'Para el reloj', 'cronos', 'El reloj se tapa y lo paras en el segundo que pide la app. Quien quede más lejos paga.', 0, 4],
+  ['cronos', 'todos', 'Para el reloj', 'cronos', 'La app dice cuántos segundos. El reloj se tapa y lo paras cuando creas que ya pasaron. Quien quede más lejos paga.', 0, 4],
   ['brinca', 'todos', 'Brinca la cuerda', 'brinca', 'Brincas antes de que la cuerda te pegue. Va cada vez más rápido. Quien brinque menos paga.', 0, 4],
-  ['jarrito', 'todos', 'El jarrito', 'jarrito', 'Por turnos, cada quien le echa agua a un jarrito. A quien se le derrame paga.', 0, 4],
-  ['cocodrilo', 'todos', 'El cocodrilo', 'cocodrilo', 'Por turnos, cada quien toca un diente. A quien muerda el cocodrilo paga.', 0, 4],
+  ['jarrito', 'todos', 'El jarrito', 'jarrito', 'Por turnos, cada quien le echa agua a un jarrito. Si se derrama en tu turno, pagas.', 0, 4],
+  ['cocodrilo', 'todos', 'El cocodrilo', 'cocodrilo', 'Por turnos, cada quien toca un diente. Si el cocodrilo te muerde, pagas.', 0, 4],
   ['dulces', 'todos', '¿Cuántos dulces hay?', 'dulces', 'Ves un frasco con dulces unos segundos y dices cuántos había. Quien quede más lejos paga.', 0, 4],
-  ['embiste', 'todos', 'Ahí viene el toro', 'embiste', 'Aguantas en el ruedo y corres cuando quieras. A quien alcance el toro paga. Si todos corren a tiempo, paga quien corrió primero.', 0, 4],
+  ['embiste', 'todos', 'Ahí viene el toro', 'embiste', 'Viene un toro. Toca ¡Corro! cuando quieras. Si te alcanza, pagas. Si todos corren a tiempo, paga quien corrió primero.', 0, 4],
   ['cuerda', 'todos', 'Jalar la cuerda', 'cuerda', 'Dos equipos tocan lo más rápido que puedan. El que jale más cobra. El otro no paga.', 5, 0],
   ['sillas', 'todos', 'Las sillas', 'silla', 'Cuando se calla la música, tocas una silla. Siempre falta una. Quien gana cobra y gira la ruleta de premios. Nadie paga.', 8, 0],
   ['cable', 'todos', 'Corta el cable', 'rayo', 'Escoges uno de cuatro cables. Uno explota. Si el tuyo no explota, cobras. Si explota, pagas.', 3, 6],
-  ['ultimo', 'todos', 'El último paga', 'reloj', 'Sale un botón en todos los celulares. Tócalo rápido. Todos los que lo tocan cobran, menos el último, que paga. Si alguien no lo toca a tiempo, paga esa persona y los demás cobran.', 3, 5],
-  ['votacion', 'todos', '¿La subastamos?', 'martillo', 'La app escoge una propiedad sin dueño y todos votan si se subasta. Con una sola persona que no quiera, no hay subasta. Los demás la pueden convencer con dinero o con un giro de ruleta. Quien no contesta a tiempo cuenta como sí.', 0, 0],
+  ['ultimo', 'todos', 'El último paga', 'reloj', 'Sale un botón en todos los celulares. Tócalo rápido. El último que lo toca paga y los demás cobran. Si alguien no lo toca a tiempo, solo paga esa persona y los demás cobran.', 3, 5],
+  ['votacion', 'todos', '¿La subastamos?', 'martillo', 'La app escoge una propiedad sin dueño y todos votan si se subasta. Si no votas a tiempo, tu voto es sí. Si una sola persona vota que no, no hay subasta. Los demás la pueden convencer con dinero o con un giro de ruleta.', 0, 0],
   ['redada', 'uno', 'Redada', 'cadena', 'Una persona se va a la cárcel. Sale al azar.', 0, 0],
   ['dormido', 'uno', 'Se quedó dormido', 'reloj', 'Una persona pierde su siguiente turno. Sale al azar.', 0, 0],
   ['apagon', 'todos', 'Apagón', 'rayo', 'Nadie puede usar su poder. Vuelve a estar listo cuando cobras Salida.', 0, 0],
   ['rompe', 'uno', 'Se rompió una gema', 'alma', 'A una persona que tiene gemas se le rompe una. Sale al azar.', 0, 0],
   ['desplome', 'todos', 'Truena la bolsa', 'crisis', 'Todas las gemas y las acciones valen menos de repente.', 0, 0],
-  ['embargo', 'uno', 'Embargo', 'martillo', 'A una persona le ponen en subasta una propiedad o una parte. Sale al azar. El dinero que ofrezcan es para esa persona.', 0, 5],
+  ['embargo', 'uno', 'Subasta sorpresa', 'martillo', 'A una persona le subastan una propiedad, o solo una parte de ella. Sale al azar. El dinero de la subasta es para esa persona.', 0, 5],
 ];
 const MALOS = ['desplome', 'embargo', 'redada', 'dormido', 'apagon', 'rompe'];
 // Los datos de un evento. Si la mesa trae uno que ya no existe, no se cae nada.
@@ -77,19 +77,19 @@ export const evento = (k) => EVENTOS.find((e) => e[0] === k) || [k, 'todos', 'Ev
 // Cómo se juega cada reto: apretando el dado, escogiendo algo en secreto o tocando un botón.
 export const DADO = ['meta', 'equipos', 'mayor', 'bajo', 'dobles', 'cerca'], BOTON = ['rapido', 'ultimo'];
 export const ELIGE = { cofres: () => ['Izquierda', 'Centro', 'Derecha'], unico: (n) => Array.from({ length: Math.max(3, n) }, (_, i) => String(i + 1)), robar: () => ['Compartir', 'Robar'], cable: () => ['Rojo', 'Azul', 'Verde', 'Amarillo'] };
-export const PISTA = { papa: '¡Pásala rápido!', votacion: '¿Quieres que se subaste?', mision: 'Saca 7 o más', mayor: 'El más alto gana', equipos: 'Gana el equipo más alto', bajo: 'El más bajo gana', dobles: 'Saca dos iguales', cofres: 'Premio, vacío o trampa', unico: 'Que nadie más lo escoja', robar: '¿Qué haces?', cable: 'Uno explota' };
+export const PISTA = { papa: '¡Pásala rápido!', votacion: '¿Quieres que se subaste?', mision: 'Saca 7 o más', mayor: 'El más alto gana', equipos: 'Gana el equipo más alto', bajo: 'El más bajo gana', dobles: 'Saca dos iguales', cofres: 'Uno da premio, uno está vacío y uno te cobra', unico: 'Escoge un número que nadie más escoja', robar: 'Todos comparten: todos ganan. Roba uno: gana doble y los demás pagan. Roban más: todos pagan', cable: 'Uno explota. Si escoges ese, pagas' };
 const RETOS = [...JUEGOS, 'votacion', 'papa', 'mision', ...DADO, ...BOTON, ...Object.keys(ELIGE)];
 export const tono = (k) => (RETOS.includes(k) ? 'reto' : MALOS.includes(k) ? 'malo' : 'bueno');
 export const TONOS = { bueno: 'Evento bueno', malo: 'Evento malo', reto: 'Reto' };
-export const CASTIGO = 'Sale al azar y puede ser una de tres cosas: pagas dinero, se pone en subasta una propiedad tuya, o se pone en subasta solo una parte. En la subasta, el dinero que ofrezcan es para ti. Si nadie ofrece, te la quedas y pagas dinero. Un evento nunca te deja debiendo.';
-export const MISIONES = { gema: 'Compra una gema', fondo: 'Compra acciones en la Bolsa', tiro: 'Saca 7 o más con tu dado' };
+export const CASTIGO = 'Sale al azar una de tres cosas. Pagas dinero, se subasta una propiedad tuya o se subasta solo una parte de ella. El dinero de la subasta es para ti. Si nadie ofrece, te la quedas y pagas dinero. Un evento nunca te cobra más de lo que tienes.';
+export const MISIONES = { gema: 'Compra una gema', fondo: 'Compra acciones en la Bolsa', tiro: 'Saca 7 o más con tus dos dados' };
 export const PRIMERO = 150, DESDE = 180, HASTA = 360; // segundos: el primero, y entre uno y otro
 export const AIRE = 60; // segundos libres entre que acaba una subasta y sale otro evento: nunca van pegados
 const ELIJA = 30, TIRA = 30, VE = 3200; // segundos para apretar el dado, y lo que se queda a la vista la suma completa
 export const MINIMO = 0.05; // lo menos que cuenta en la misión de invertir, del dinero inicial
 // Los avisos de un reto que se juega en pantalla duran poco: luego luego sale el dado o el botón.
 export const arranca = (x) => x.k === 'evento' && (tono(x.e.k) !== 'reto' || x.e.fase === 'reto'), INTRO = 2300; // el letrero de EVENTO EN CURSO sale al empezar, no en el resultado
-export const dura = (x) => (x.k !== 'evento' ? (x.ir ? 3.2 : /^Sorteo de la Lotería/.test(x.m) ? 2.6 : 1) : x.e.ya ? 0.7 : 2.4);
+export const dura = (x) => (x.k !== 'evento' ? (x.ir ? 3.2 : /^Sorteo de la Lotería/.test(x.m) ? 2.6 : 1) : x.e.ya ? 0.7 : x.e.fase === 'reto' ? 3.6 : 2.4);
 const lista = (l) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l.at(-1)), s2 = (l, a, b) => (l.length > 1 ? b : a);
 
 // x: { vivos, toca, fortuna(p), paga(p, c, por), cobra(p, c), castiga(p, c), libres, gema(p), azar(n), mezcla(l), ocupado }

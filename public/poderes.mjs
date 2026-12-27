@@ -55,7 +55,7 @@ export const extraEn = (k, t) => { const [e, x, y, n] = PODERES[k].x[familia(t.e
 export const conTope = (x, n) => Math.min(Math.max(TOPE, x), x + POR * n);
 export const porDivisa = (x, n) => Math.min(TOPE, x * n);
 const TEXTO = {
-  banco: (x) => `cobras {${x}} del banco`, rico: (x) => `el rival con más dinero te da {${x}}`, azar: (x) => `un rival te da {${x}}; sale al azar`,
+  banco: (x) => `cobras {${x}} del banco`, rico: (x) => `el rival con más dinero te da {${x}}`, azar: (x) => `un rival al azar te da {${x}}`,
   compra: (x) => `te llevas un vale de {${x}} para tu siguiente compra al banco, vaquita o casa`, renta: (x) => `te llevas un vale de {${x}} para tu siguiente renta o impuesto`,
   cobra: (x) => `en la siguiente renta que te paguen, el banco te da {${x}} más`, vuelo: (x) => `te llevas un vale de {${x}} para tu siguiente vuelo`, forzar: (x) => `la siguiente vez que uses la casilla Intercambio forzado, cobras {${x}}`,
   nivel: (x, y) => `tu propiedad más barata sube un nivel; si no se puede, cobras {${y}}`, socio: (x) => `te regalan una parte (10 %) de una vaquita barata; si no hay, cobras {${x}}`, cocho: (x) => `el banco mete {${x}} a tu Guardadito`,
@@ -68,7 +68,7 @@ export const textoExtra = (k, t) => { const [e, x, y] = extraEn(k, t); return ma
 export const textoAqui = (k, t) => (t.mesa && (PODERES[k].mueve || k === 'zapato') ? `Aquí los dados se tiran en la mesa: en lugar de moverte, cobras {${EN_MESA}}.` : PODERES[k].d);
 // Para elegir personaje y para el manual, cuando todavía no hay tablero.
 export const textoFamilia = (k, f) => {
-  const [e, x, y, n] = PODERES[k].x[f], con = n ? ` Con niveles de renta, cobras {${n}}.` : '', d = { nivel: 'Con niveles de renta, tu propiedad más barata sube uno', vuelo: `Con vuelos, ${TEXTO.vuelo(x)}`, forzar: `En Súper Banco, ${TEXTO.forzar(x)}` }[e];
+  const [e, x, y, n] = PODERES[k].x[f], con = n ? ` Con niveles de renta, cobras {${n}}.` : '', d = { nivel: 'En tableros con niveles de renta, tu propiedad más barata sube un nivel', vuelo: `Con vuelos, ${TEXTO.vuelo(x)}`, forzar: `En Súper Banco, ${TEXTO.forzar(x)}` }[e];
   return d ? `${d}.${con} En los demás, cobras {${y}}.` : mayus(TEXTO[e](x, y)) + con;
 };
 export const VALES = { compra: 'para tu siguiente compra al banco, vaquita o casa', renta: 'para tu siguiente renta o impuesto', cobra: 'más en la siguiente renta que te paguen', vuelo: 'para tu siguiente vuelo', forzar: 'la siguiente vez que uses la casilla Intercambio forzado' };

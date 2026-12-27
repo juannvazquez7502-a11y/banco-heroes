@@ -653,3 +653,12 @@ html:has(#ev[open] :is(.anun6,.chip3)) :is(.em-b,.em-h){display:none}
 .nu7{display:inline-block;font-size:26px;padding:0 10px;border-radius:12px;background:#fff;color:#15162b}
 #dlg .cu7 p.mut{background:none;color:#4a5063;font-size:13px;margin:0;padding:0}
 .conq[hidden]{display:none}
+
+/* r81 */.mas8{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:24px;background:var(--card);box-shadow:var(--som);padding:12px 16px;min-height:64px;margin:0 0 18px}.mas8 .dib{width:44px;height:44px;flex:none}.mas8 b{display:block;font-size:17px;line-height:1.2}.mas8 small{display:block;font-size:14px;font-weight:500;color:var(--mut)}
+details.mas9{margin:0 0 14px}details.mas9>summary{min-height:48px;align-content:center;font-weight:600;cursor:pointer}.stack>details.mas9{margin:0}
+main>.guia~.tarj.lana,main>.ini5~.tarj.lana,main>.ask~.tarj.lana{margin-top:-26px}
+
+/* r83 */
+.como8{margin:2px 0;font-size:16.5px;line-height:1.35;font-weight:600;max-width:32ch;text-wrap:pretty;color:#fff;text-align:center}@media(max-height:620px){.como8{font-size:14.5px;max-width:38ch}}@media(orientation:landscape) and (max-height:480px){.esce.even .como8{font-size:14px;max-width:34ch;grid-column:2;grid-row:auto}.esce.even:has(>.como8)>:is(.chip3,.para){display:none}.reto4 .num3{font-size:15px}}@media(max-height:700px){.reto4>.pena{font-size:12.5px;line-height:1.25;padding-inline:0}}@media(min-height:621px) and (max-height:700px){.como8{font-size:15px}}
+#app[inert]{opacity:.6}
+.hoja8>summary{font-size:18px;font-weight:700}
