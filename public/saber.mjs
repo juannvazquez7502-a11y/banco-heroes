@@ -4,11 +4,13 @@ import { habla, calla } from './sonidos.mjs';
 const LET = ['A', 'B', 'C'], sano = (v, a, b) => Math.max(a, Math.min(b, v));
 const pieza = (caja, x) => {
   const e = document.createElement('div'), K = x.r().k, abajo = x.dado(); e.className = `sb sb-${K}${x.quieto ? ' q' : ''}`; e.setAttribute('role', 'group');
-  let mio = -1, tic = -1, sono = 0, vistas = 0, hecho = '', fuera = 0;
+  let mio = -1, tic = -1, sono = 0, vistas = 0, hecho = '', fuera = 0, foto = '';
   const emos = (l, n) => `<div class="sb-em">${l.map((z, i) => `<span class="${i < n ? 'ya' : ''}${i === n - 1 ? ' nu' : ''}">${i < n ? z : '?'}</span>`).join('')}</div>`;
-  const sil = (r, ya) => `<div class="sb-po${ya ? ' ya' : ''}"><img class="sb-si" src="ic/${ya && r.det ? 't' : 's'}-${r.sil}.webp" alt="Silueta negra" draggable="false">${ya ? '' : '<b aria-hidden="true">?</b>'}</div>`;
+  const sil = (r, ya) => `<div class="sb-po${ya ? ' ya' : ''}${ya && foto ? ' col' : ''}"><img class="sb-si" src="ic/${ya && r.det ? 't' : 's'}-${r.sil}.webp" alt="${ya ? '' : 'Silueta negra'}" draggable="false">${ya && foto ? '<img class="sb-si sb-co" alt="" draggable="false">' : ''}${ya ? '' : '<b aria-hidden="true">?</b>'}</div>`;
   e.innerHTML = '<div class="sb-ho"></div><div class="sb-ba" aria-hidden="true"><i></i></div>'; caja.replaceChildren(e);
   const ho = e.querySelector('.sb-ho'), ba = e.querySelector('.sb-ba i'); if (x.r().sil) new Image().src = `ic/s-${x.r().sil}.webp`;
+  // El personaje a color se pide antes, para que salga al instante con la respuesta.
+  if (x.r().col) x.color(x.r().sil).then((s) => { if (fuera || !/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(s)) return; const i = new Image(); i.src = s; i.decode().then(() => { foto = s; if (!fuera) pinta(); }, () => 0); });
   // Si la respuesta no llegó al banco, se puede tocar otra vez.
   const suelta = () => { if (!fuera && mio >= 0 && x.r() && !x.r().ver && !x.r().re[x.yo]) { mio = -1; pinta(); } };
   const toca = (q) => {
@@ -18,7 +20,7 @@ const pieza = (caja, x) => {
   abajo.addEventListener('click', toca);
   const pon = (z, h) => { if (z.dataset.h !== h) { z.dataset.h = h; z.innerHTML = h; return 1; } return 0; };
   // La respuesta con su dibujo y un dato.
-  const sabe = (r) => `<div class="sb-ya${r.sil ? '' : ' solo'}">${r.sil ? sil(r, 1) : ''}<div><strong>${x.esc(r.ops[r.bien])}</strong>${r.emo ? `<span class="sb-ee" aria-hidden="true">${r.emo.join(' ')}</span>` : ''}${x.esc(r.dato || '')}</div></div>`;
+  const sabe = (r) => `<div class="sb-ya${r.sil ? ' sbgde' : ' solo'}">${r.sil ? sil(r, 1) : ''}<div><strong>${x.esc(r.ops[r.bien])}</strong>${r.emo ? `<span class="sb-ee" aria-hidden="true">${r.emo.join(' ')}</span>` : ''}${x.esc(r.dato || '')}</div></div>`;
   const pinta = () => {
     const r = x.r(); if (!r) return; const ms = x.ms(), yo = r.re[x.yo], ver = !!r.ver, v = yo ? yo.v : ver ? -1 : mio, dur = r.dur;
     ba.style.transform = `scaleX(${ver ? 0 : sano(1 - Math.max(0, ms) / dur, 0, 1).toFixed(3)})`; ba.parentNode.classList.toggle('poco', !ver && ms > dur - 6000); ba.parentNode.classList.toggle('fuera', ver);
@@ -28,10 +30,10 @@ const pieza = (caja, x) => {
       const n = r.cad ? Math.min(4, 1 + Math.floor(ms / r.cad)) : 0; let h;
       if (r.pre) h = `<p class="sb-pr">${x.esc(r.pre)}</p>${r.emo ? emos(r.emo, 3) : ''}${ver ? `<p class="sb-da">${x.esc(r.dato || '')}</p>` : ''}`;
       else if (ver) h = sabe(r);
-      else if (r.sil) h = sil(r) + (r.ult ? `<p class="sb-vo">${x.esc(r.ult)}</p>` : '');
+      else if (r.sil) h = sil(r) + (r.ult ? `<p class="sb-vo${n > 1 ? '' : ' es'}">${x.esc(r.ult)}</p>` : '');
       else if (r.pis) h = `<ol class="sb-pi">${r.pis.slice(0, n).map((t, i) => `<li${i && i === n - 1 ? ' class="nu"' : ''}><i>${i + 1}</i>${x.esc(t)}</li>`).join('')}</ol>`;
       else h = `${emos(r.emo, Math.min(3, n))}${n > 3 ? `<p class="sb-vo">${x.esc(r.ult)}</p>` : ''}`;
-      pon(ho, h); if (!ver && n > vistas) { if (vistas) { if (r.ult && n > 3) habla(r.ult); else if (n < 4) x.suena('tic', 0.5); } vistas = n; }
+      if (pon(ho, h) && ver && foto) { const c = ho.querySelector('.sb-co'); if (c) c.src = foto; } if (!ver && n > vistas) { if (vistas) { if (r.ult && n === (r.sil ? 2 : 4)) habla(r.ult); else if (n < 4 && !r.sil) x.suena('tic', 0.5); } vistas = n; }
     }
     if (ver && !sono) { sono = 1; calla(); x.suena(v === r.bien ? 'bueno' : 'malo'); }
     x.meta(ms < 0 ? 'Prepárate' : ver ? (v === r.bien ? '¡Le atinaste!' : v >= 0 ? 'Esa no era' : 'No contestaste') : v >= 0 ? 'Ya contestaste' : r.pre ? 'Escoge la correcta' : '¿Quién es?');

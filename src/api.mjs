@@ -25,6 +25,8 @@ export const atender = async (almacen, d) => {
       if (!g) return [404, { error: 'No existe una mesa con ese código' }];
       const M = g.M;
       if (d.a === 'mesa') return [200, { ocupados: M.pl.map((p) => [p.h, p.n]), tableros: M.tab.map((t) => t.n), fin: M.fin }];
+      // El personaje a color: solo el de la pregunta que está en juego, y solo si la mesa tiene la clave del enlace personal.
+      if (d.a === 'cara') { if (!d.tok || !M.pl.some((p) => p.tok === d.tok)) throw new Falla('Vuelve a entrar a la mesa'); const r = M.sorp?.r; return [200, { img: (M.dib && r?.col && r.sil === d.s && await almacen.leeCara?.(M.dib.k, r.sil)) || '' }]; }
       if (d.a === 'vuelvo') return [200, vuelvo(M, d)];
       if (d.a === 'deja') { const falta = deja(M, d.tok, d); M.v++; if (await almacen.guardar(code, M, g.marca)) return [200, { vista: ver(M, d.tok), falta }]; continue; }
       if (d.a === 'borrar') { borrable(M, d.tok); await almacen.borrar(code); return [200, { ok: 1 }]; }
@@ -45,7 +47,7 @@ export const atender = async (almacen, d) => {
       if (d.a === 'dibujos') {
         const k = String(d.k || ''); if (!d.tok || !M.pl.some((p) => p.tok === d.tok)) throw new Falla('Vuelve a entrar a la mesa'); const x = /^[a-z0-9]{24}$/.test(k) && await almacen.leePaquete?.(k); if (!x) return [404, { error: 'Ese enlace de dibujos no sirve' }];
         const l = M.tab.filter((t) => t.ed === x.caja).flatMap((t) => Object.entries(x.fotos || {}).filter(([i, z]) => t.cat?.[i] && !M.fotos?.[`${t.id}_${i}`] && typeof z === 'string' && z.length < 110000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(z)).map(([i, z]) => [`${t.id}_${i}`, z]));
-        if (!l.length) return [200, { vista: ver(M, d.tok) }]; for (const [id, z] of l) await almacen.ponFoto(`${code}-${id}`, z, 1); // el 1 es: solo si nadie puso otra
+        if (!l.length) { if (M.dib) return [200, { vista: ver(M, d.tok) }]; M.dib = { k, c: x.caja }; M.v++; if (await almacen.guardar(code, M, g.marca)) return [200, { vista: ver(M, d.tok) }]; continue; } for (const [id, z] of l) await almacen.ponFoto(`${code}-${id}`, z, 1); // el 1 es: solo si nadie puso otra
         M.fotos ??= {}; for (const [id] of l) M.fotos[id] = M.v + 1; M.dib = { k, c: x.caja }; M.v++; if (await almacen.guardar(code, M, g.marca)) return [200, { vista: ver(M, d.tok) }]; continue;
       }
       let r;

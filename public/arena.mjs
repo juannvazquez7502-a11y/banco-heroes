@@ -80,7 +80,7 @@ export const arena = (h) => {
     const c = caja(e, r.k); if (c) {
       const id = r.id; let q = r; dado.ja = { ...r.ja }; golpes = dado.ja[yo()] || 0; const vive = () => cual === `${id}/${r.k}` && $('.foro5', e) === c;
       const op = (o) => { const va = () => { if (!vive()) return; if (!h.libre()) return void setTimeout(va, 60); h.op({ t: 'juego', ...o }); }; va(); };
-      const x = { r: () => q, ms: () => ya(q), yo: yo(), cara: (z) => (h.J(z) ? cara(z) : ''), nom: (z) => (h.J(z) ? n1(z) : ''), ico: h.icono, esc: h.esc, vivos: () => q.va.filter((z) => h.J(z) && !h.J(z).out), quieto: quieto(), suena: h.suena, op, ja: () => dado.ja, pum: () => !!(dado.pum && dado.de === id), manda: (n) => { golpes = Math.max(golpes, n); envia(q, 1); }, meta: (t) => pone(e, 'meta', `<em class="num3">${t}</em>`), abajo: (t) => pone(e, 'dado', t), dado: () => $('[data-p=dado]', e) };
+      const x = { r: () => q, ms: () => ya(q), yo: yo(), cara: (z) => (h.J(z) ? cara(z) : ''), nom: (z) => (h.J(z) ? n1(z) : ''), ico: h.icono, color: (s) => (h.V()?.dib ? h.api({ a: 'cara', s }).then((j) => j?.img || '', () => '') : Promise.resolve('')), esc: h.esc, vivos: () => q.va.filter((z) => h.J(z) && !h.J(z).out), quieto: quieto(), suena: h.suena, op, ja: () => dado.ja, pum: () => !!(dado.pum && dado.de === id), manda: (n) => { golpes = Math.max(golpes, n); envia(q, 1); }, meta: (t) => pone(e, 'meta', `<em class="num3">${t}</em>`), abajo: (t) => pone(e, 'dado', t), dado: () => $('[data-p=dado]', e) };
       foro = RECREO[r.k](c, x); foro.nuevo = (z) => { q = z; };
     }
     foro.nuevo(r); foro.pon?.(r); if (!mira) { const f = foro; cada(50, () => { const z = f.r || r; f.paso?.(ya(z)); if (z.ja && golpes > (dado.ja[yo()] || 0)) envia(z); }); }

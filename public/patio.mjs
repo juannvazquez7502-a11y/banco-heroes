@@ -102,7 +102,7 @@ export const COMOP = [
   ['El cocodrilo', ['Por turnos, cada quien toca un diente. Uno hace que muerda y nadie sabe cuál es.', 'Si te muerde, pagas.']],
   ['¿Cuántos dulces hay?', ['Ves un frasco con dulces por unos segundos. Luego se tapa y dices cuántos había.', 'Quien quede más lejos paga.']],
   ['Ahí viene el toro', ['Viene un toro por todos. Toca ¡Corro! cuando quieras correr.', 'Si el toro te alcanza, pagas. Si todos corren a tiempo, paga quien corrió primero.']],
-  ['¿Quién es el personaje?', ['Es alguien muy famoso. A veces sale su silueta negra. A veces salen tres emojis, uno por uno, y al final una pista que también se oye. Si es cantante, suena un ritmo como el de su música. Escoges quién es entre tres nombres.', 'Quien le atina cobra. Quien falla o no contesta paga.']],
+  ['¿Quién es el personaje?', ['Es alguien muy famoso. A veces sale su silueta negra, y con los más difíciles sale una pista que también se oye. A veces salen tres emojis, uno por uno, y al final una pista que también se oye. Si es cantante, suena un ritmo como el de su música. Escoges quién es entre tres nombres.', 'Quien le atina cobra. Quien falla o no contesta paga.']],
   ['¿Qué sabes de México?', ['Sale una pregunta de comida, fiestas, lugares, animales o historia de México. A veces viene con emojis o con tres pistas. Escoges una de tres respuestas.', 'Quien le atina cobra. Quien falla o no contesta paga.']],
   ['Si no juegas', ['En estos juegos nadie apuesta. Quien pierde paga y los demás no cobran. Solo en las preguntas cobra quien le atina.', 'Todos juegan. Si no tocas nada, cuenta como que perdiste. En los juegos por turnos, la app juega por ti al azar.']],
 ];

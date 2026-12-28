@@ -185,3 +185,9 @@ main>.viva10:has(~.vivac>.ask,~.ask,~.reto3.act){margin-bottom:14px!important}.g
 .quien .fi11{display:block;font-size:13px;font-weight:600;line-height:1.1;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.t10 li>b small{display:block;font-size:13px;font-weight:500;line-height:1.15;opacity:.85}
 /* el chip ya no se asoma detrás del dinero */
 .tb.cred5 .lim5{background:#0b0c17e6}
+
+/* La respuesta en grande: primero la silueta y enseguida el personaje a color */
+.sb-ho:has(.sb-ya.sbgde){padding:0;overflow:hidden}.sb-ya.sbgde{grid-template-columns:1fr;gap:0;text-align:center}.sb-ya.sbgde>div:last-child{padding:9px 14px 12px;text-wrap:balance}.sb-ya.sbgde .sb-po{border-radius:0;padding:8px}.sb-ya.sbgde .sb-po:before{background:radial-gradient(circle at 50% 50%,#fff 0 25%,#fff9 38%,#fff0 60%),repeating-conic-gradient(from 2deg at 50% 50%,#fff 0 2deg,#41bdd6 2.6deg 7deg,#a9e3ef 7.6deg 9deg,#2ba6c4 9.6deg 14deg)}
+.sb-ya.sbgde .sb-si{width:min(62%,25dvh,250px)}.sb-po.col{display:grid;place-items:center}.sb-po.col .sb-si{grid-area:1/1}.sb:not(.q) .sb-co{animation:sbC .5s .25s cubic-bezier(.3,1.5,.5,1) both}@keyframes sbC{from{opacity:0;transform:scale(.9);filter:brightness(4)}}.sb-po.col .sb-si:first-child{animation:sbS .01s .7s both}.q .sb-po.col .sb-si:first-child{opacity:0;animation:none}@keyframes sbS{to{opacity:0}}.sb-vo.es{visibility:hidden}
+@media(max-width:350px),(max-height:620px){.sb-ya.sbgde .sb-si{width:min(56%,22dvh)}.sb-ya.sbgde>div:last-child{padding:6px 10px 8px}}
+@media(max-height:700px) and (min-height:621px){.sb-ya.sbgde .sb-si{width:min(58%,22dvh)}.sb-ho:has(.sb-vo) .sb-si{width:min(60%,28dvh)}}
