@@ -412,12 +412,17 @@ export const HISTORIA = [
   [["González Camarena","Mario Molina","Rodolfo Neri Vela"],"Guillermo González Camarena era muy joven cuando inventó su tele a color.",["De niño armaba aparatos con piezas viejas","Fundó el Canal 5 de televisión","Inventó una forma de ver la tele a color"]],
 ];
 // dur: cuánto hay para contestar. cad: cada cuánto sale otra pista.
+import { MATE, CULTURA, ACERTIJO, PREMIOS } from './catafixia.mjs';
+const cata = (tema, l) => [[l.map((q, i) => [...q, tema[0] + i]), ([, , pre, voz]) => ({ pre, voz, tema })]];
 const FORMAS = {
+  mate: cata('mate', MATE), cultura: cata('cultura', CULTURA), acertijo: cata('acertijo', ACERTIJO),
   quien: [[FAMOSOS, ([, , emo, ult, son]) => ({ emo, ult, ...(son ? { son } : {}), dur: 22000, cad: 3500 })], [SILUETAS, ([, , sil, det, son, ult, col]) => ({ sil, ...(col ? { col } : {}), ...(det ? { det } : {}), ...(son ? { son } : {}), ...(ult ? { ult, cad: 6000 } : {}), dur: ult ? 19000 : 16000 })]],
   trivia: [[MEXICO, ([, , pre, emo]) => ({ pre, ...(emo ? { emo } : {}), dur: 20000 })], [HISTORIA, ([, , pis]) => ({ pis, dur: 22000, cad: 4500 })]],
 };
 // Sale una al azar que esa mesa no haya visto. Cuando ya vio casi todas, se vuelven a revolver.
 export const pregunta = (M, k, azar, mezcla) => {
+  // La Catafixia pide tres de distinto tipo y reparte los premios detrás de las cortinas.
+  if (k === 'catafixia') return { qs: mezcla(['mate', 'cultura', azar(2) ? 'acertijo' : 'cultura']).map((z) => pregunta(M, z, azar, mezcla)), pz: mezcla([0, 1, 2]).map((g) => [...PREMIOS[g][azar(PREMIOS[g].length)].slice(0, 3), g]) };
   const L = FORMAS[k].flatMap(([l, f]) => l.map((q) => [q, f])), ya = ((M.sab ??= {})[k] ??= []); if (ya.length >= L.length - 10) ya.splice(0, ya.length - 10);
   const van = L.map((_, i) => i).filter((i) => !ya.includes(i)), i = van[azar(van.length)], [q, f] = L[i], or = mezcla([0, 1, 2]); ya.push(i);
   return { ...f(q), ops: or.map((z) => q[0][z]), bien: or.indexOf(0), dato: q[1] };

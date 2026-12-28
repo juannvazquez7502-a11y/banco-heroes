@@ -60,6 +60,7 @@ export const EVENTOS = [
   ['dulces', 'todos', '¿Cuántos dulces hay?', 'dulces', 'Ves un frasco con dulces unos segundos y dices cuántos había. Quien quede más lejos paga.', 0, 4],
   ['embiste', 'todos', 'Ahí viene el toro', 'embiste', 'Viene un toro. Toca ¡Corro! cuando quieras. Si te alcanza, pagas. Si todos corren a tiempo, paga quien corrió primero.', 0, 4],
   ['quien', 'todos', '¿Quién es el personaje?', 'quien', 'Sale una silueta negra o unos emojis, y escoges quién es. Si le atinas, cobras. Si fallas o no contestas, pagas.', 5, 4],
+  ['catafixia', 'todos', 'La Catafixia', 'catafixia', 'Salen tres preguntas. Si contestas bien dos, escoges una de tres cortinas y te llevas lo que esconde. Si no, te dan un peso.', 12, 0],
   ['trivia', 'todos', '¿Qué sabes de México?', 'trivia', 'Sale una pregunta de México con tres respuestas. Si le atinas, cobras. Si fallas o no contestas, pagas.', 5, 4],
   ['cuerda', 'todos', 'Jalar la cuerda', 'cuerda', 'Dos equipos tocan lo más rápido que puedan. El que jale más cobra. El otro no paga.', 5, 0],
   ['sillas', 'todos', 'Las sillas', 'silla', 'Cuando se calla la música, tocas una silla. Siempre falta una. Quien gana cobra y gira la ruleta de premios. Nadie paga.', 8, 0],

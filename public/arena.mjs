@@ -2,9 +2,9 @@
 import { BARAJA, FERIA, VUELA, nLados, nomLado, LADOS, FICHAS, TOPE, DURA, DUELO, JALA, LUNA, CONAPUESTA, PATIO, SABER, VUELO, momios, sube, tarda, jalan, tira3 } from './juegos.mjs';
 import { gallo, pelea, CSS as c1 } from './gallos.mjs'; import { luchador, lucha, CSS as c2 } from './luchas.mjs';
 import { cohete, porteria, penal, CSS as c3 } from './volados.mjs'; import { cuerda, sillas, CSS as c4 } from './fiesta.mjs'; import { feria, lado, palo, CSS as c5 } from './feria.mjs';
-import * as barrio from './barrio.mjs'; import * as kermes from './kermes.mjs'; import { vuelos, CSS as c8 } from './sube.mjs'; import * as recreo from './recreo.mjs'; import * as patiob from './patiob.mjs'; import { JUEGO as saber } from './saber.mjs'; import { cinta, funcion, prepara, sirve } from './cinta.mjs';
+import * as barrio from './barrio.mjs'; import * as kermes from './kermes.mjs'; import { vuelos, CSS as c8 } from './sube.mjs'; import * as recreo from './recreo.mjs'; import * as patiob from './patiob.mjs'; import { JUEGO as saber } from './saber.mjs'; import { JUEGO as cata } from './catafixia.mjs'; import { cinta, funcion, prepara, sirve } from './cinta.mjs';
 export const ESTILO = c1 + c2 + c3 + c4 + c5;
-const F0 = { lado, juega: feria }, DE = (k) => [barrio, kermes].find((m) => m.K.includes(k)) || F0, VUELAN = { cohete, palo, ...vuelos }, RECREO = { ...recreo.JUEGO, ...patiob.JUEGO, ...saber };
+const F0 = { lado, juega: feria }, DE = (k) => [barrio, kermes].find((m) => m.K.includes(k)) || F0, VUELAN = { cohete, palo, ...vuelos }, RECREO = { ...recreo.JUEGO, ...patiob.JUEGO, ...saber, ...cata };
 const PREGUNTA = { bolita: '¿Dónde va a quedar?', corre: '¿Qué carta sale primero?', pinata: '¿Con cuántos golpes se rompe?', toro: '¿Aguanta 8 segundos?', volado: '¿Qué va a caer?', pares: '¿Cómo sale la suma?', trajineras: '¿Cuál llega primero?', trompos: '¿Cuál gira más tiempo?', tacos: '¿Quién come más?', canicas: '¿Cuál queda más cerca?', rana: '¿Dónde cae la ficha?', globos: '¿Cuál va a tronar?', rehilete: '¿Qué dibujo sale?', cucaracha: '¿En qué hoyo se mete?' };
 
 export const arena = (h) => {
@@ -79,7 +79,7 @@ export const arena = (h) => {
   const patio = (r, e) => {
     const c = caja(e, r.k); if (c) {
       const id = r.id; let q = r; dado.ja = { ...r.ja }; golpes = dado.ja[yo()] || 0; const vive = () => cual === `${id}/${r.k}` && $('.foro5', e) === c;
-      const op = (o) => { const va = () => { if (!vive()) return; if (!h.libre()) return void setTimeout(va, 60); h.op({ t: 'juego', ...o }); }; va(); };
+      const op = (o) => new Promise((ok) => { const va = () => { if (!vive()) return ok(); if (!h.libre()) return void setTimeout(va, 60); Promise.resolve(h.op({ t: 'juego', ...o })).then(ok, ok); }; va(); });
       const x = { r: () => q, ms: () => ya(q), yo: yo(), cara: (z) => (h.J(z) ? cara(z) : ''), nom: (z) => (h.J(z) ? n1(z) : ''), ico: h.icono, color: (s) => (h.V()?.dib ? h.api({ a: 'cara', s }).then((j) => j?.img || '', () => '') : Promise.resolve('')), esc: h.esc, vivos: () => q.va.filter((z) => h.J(z) && !h.J(z).out), quieto: quieto(), suena: h.suena, op, ja: () => dado.ja, pum: () => !!(dado.pum && dado.de === id), manda: (n) => { golpes = Math.max(golpes, n); envia(q, 1); }, meta: (t) => pone(e, 'meta', `<em class="num3">${t}</em>`), abajo: (t) => pone(e, 'dado', t), dado: () => $('[data-p=dado]', e) };
       foro = RECREO[r.k](c, x); foro.nuevo = (z) => { q = z; };
     }
@@ -102,7 +102,7 @@ export const arena = (h) => {
     // Lo que llega en cada consulta sin jugada nueva.
     vive(x, r) { if (!r?.j) return; if (x.ja) dado.ja = x.ja; if (x.pum) dado = { ...dado, pum: x.pum, meta: x.meta, de: r.id }; },
     cierra,
-    pie: (r, plata) => ({ cuerda: `Si gana tu equipo, cobras ${plata(r.c)}. Si pierde, no pagas`, sillas: `Quien gane cobra ${plata(r.c)} y gira la ruleta de premios. El segundo lugar cobra la mitad`, penales: [r.tira, r.para].includes(yo()) ? 'Apuestan entre ustedes dos. Quien gana se lleva lo que apostó la otra persona. Si alguien puso de más, le regresan lo que sobra' : '' }[r.k] || VUELO[r.k]?.pie || (SABER.includes(r.k) && `Si le atinas, cobras ${plata(r.c)}. Si no, pagas ${plata(r.pena)}`) || (PATIO.includes(r.k) && `Quien pierda paga ${plata(r.pena)}`) || 'Si fallas, pierdes lo que apostaste'),
+    pie: (r, plata) => ({ cuerda: `Si gana tu equipo, cobras ${plata(r.c)}. Si pierde, no pagas`, sillas: `Quien gane cobra ${plata(r.c)} y gira la ruleta de premios. El segundo lugar cobra la mitad`, penales: [r.tira, r.para].includes(yo()) ? 'Apuestan entre ustedes dos. Quien gana se lleva lo que apostó la otra persona. Si alguien puso de más, le regresan lo que sobra' : '' }[r.k] || VUELO[r.k]?.pie || (SABER.includes(r.k) && `Si le atinas, cobras ${plata(r.c)}. Si no, pagas ${plata(r.pena)}`) || (r.k === 'catafixia' && `El premio grande vale ${plata(r.c)}. Aquí nadie paga`) || (PATIO.includes(r.k) && `Quien pierda paga ${plata(r.pena)}`) || 'Si fallas, pierdes lo que apostaste'),
     A: { juV(v) { sel.v = Number(v); h.otra(); }, juL(v) { sel.l = Number(v); h.otra(); }, juM(v) { sel.m = Number(v); h.otra(); }, juOtra(v) { sel.otra = Number(v); sel.x = ''; h.otra(); },
       juVa() { const o = { t: 'juego', q: 'apuesta', v: sel.v, l: sel.l, con: h.con() }; if (sel.otra && !pobre()) { const x = h.num('jux'); if (!(x > 0)) return h.falla('Escribe cuánto apuestas'); h.op({ ...o, x }); } else h.op({ ...o, m: pobre() ? 1 : sel.m || 1 }); },
       juBaja() { h.op({ t: 'juego', q: 'baja', ms: Math.round(foro?.ms ?? 0) }); } },

@@ -9,7 +9,7 @@ let kk = 0; const op = (M, t, q, o = {}) => operar(M, t, { t: 'juego', q, ...o }
 const pagan = (M, b) => M.pl.map((p, i) => (p.bal < b[i] ? 1 : p.bal > b[i] ? -1 : 0)), sal = (M) => M.pl.map((p) => p.bal);
 
 test('todos salen, tienen texto y si nadie juega se acaban solos y alguien paga', () => {
-  for (const k of PATIO) { const { M, tk } = mesa(3), r = suelta(M, k), b = sal(M); assert.equal(evento(k)[6], 4); assert.ok(r.ini > T - 1, k + ' empieza después del aviso'); let v = 0; while (M.sorp.r && v++ < 40) { vence(M); assert.ok(tk.every((t) => !/undefined|NaN/.test(JSON.stringify(ver(M, t).ev)))); } assert.equal(M.sorp.r, null, k); const s = pagan(M, b); assert.ok(s.includes(1) && !s.includes(-1), k + s); const l = M.ev.lin[0]; assert.equal(l.e.fase, 'pierde'); assert.ok(l.e.res && !/undefined|NaN/.test(l.m + l.e.res), l.m); }
+  for (const k of PATIO.filter((z) => z !== 'catafixia')) { const { M, tk } = mesa(3), r = suelta(M, k), b = sal(M); assert.equal(evento(k)[6], 4); assert.ok(r.ini > T - 1, k + ' empieza después del aviso'); let v = 0; while (M.sorp.r && v++ < 40) { vence(M); assert.ok(tk.every((t) => !/undefined|NaN/.test(JSON.stringify(ver(M, t).ev)))); } assert.equal(M.sorp.r, null, k); const s = pagan(M, b); assert.ok(s.includes(1) && !s.includes(-1), k + s); const l = M.ev.lin[0]; assert.equal(l.e.fase, 'pierde'); assert.ok(l.e.res && !/undefined|NaN/.test(l.m + l.e.res), l.m); }
 });
 test('nadie ve lo secreto', () => {
   for (const [k, l] of [['embiste', ['bum', 'tar']], ['jarrito', ['tope']], ['cocodrilo', ['mala']]]) { const { M, tk } = mesa(3); suelta(M, k); const s = ver(M, tk[0]).sorp; for (const x of l) assert.ok(!(x in s.r), k + x); if (k === 'embiste') { assert.equal(s.resta, 0); assert.equal(s.r.fin, 0); } }
