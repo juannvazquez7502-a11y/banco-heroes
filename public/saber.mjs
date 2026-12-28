@@ -37,7 +37,7 @@ const pieza = (caja, x) => {
       else h = `${emos(r.emo, Math.min(3, n))}${n > 3 ? `<p class="sb-vo">${x.esc(r.ult)}</p>` : ''}`;
       if (pon(ho, h) && ver && foto) { const c = ho.querySelector('.sb-co'); if (c) c.src = foto; } if (!ver && n > vistas) { if (vistas) { if (r.ult && n === (r.sil ? 2 : 4)) habla(r.ult); else if (n < 4 && !r.sil) x.suena('tic', 0.5); } vistas = n; }
     }
-    if (ver && !sono) { sono = 1; calla(); x.suena(v === r.bien ? 'bueno' : 'malo'); if (grita) setTimeout(() => { if (!fuera && !voz(r.ops[r.bien])) habla(`¡Es ${r.ops[r.bien]}!`); }, 420); }
+    if (ver && !sono) { sono = 1; calla(); x.suena(v === r.bien ? 'bueno' : 'malo'); if (grita) setTimeout(() => { if (!fuera && !voz(r.ops[r.bien])) habla(`¡${/^Los /.test(r.ops[r.bien]) ? 'Son' : 'Es'} ${r.ops[r.bien]}!`); }, 420); }
     x.meta(ms < 0 ? 'Prepárate' : ver ? (v === r.bien ? '¡Le atinaste!' : v >= 0 ? 'Esa no era' : 'No contestaste') : v >= 0 ? 'Ya contestaste' : r.pre ? 'Escoge la correcta' : '¿Quién es?');
     const h = ms < 0 ? '<div class="sb-op esp"></div>' : `<div class="sb-op">${r.ops.map((t, i) => `<button data-sb="${i}" class="${ver ? (i === r.bien ? 'si' : i === v ? 'mal' : 'gris') : v === i ? 'mia' : v >= 0 ? 'gris' : ''}"${ver || v >= 0 ? ' disabled' : ''}><i>${ver && i === r.bien ? '✓' : ver && i === v ? '✕' : LET[i]}</i><span>${x.esc(t)}</span>${ver ? `<em>${x.vivos().filter((id) => r.re[id]?.v === i).map((id) => x.cara(id)).join('')}</em>` : ''}</button>`).join('')}</div>`;
     if (h !== hecho) { hecho = h; x.abajo(h); }
