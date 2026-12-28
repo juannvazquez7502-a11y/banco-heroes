@@ -40,7 +40,18 @@ const brisa = (t, d, a, b, v = 0.3) => {
 };
 const bombo = (t = 0, v = 0.7, f = 150) => { onda(f, t, 0.32, v, { a: f * 0.42 }); onda(f * 2, t, 0.12, v * 0.4, { a: f }); toque(t, 500, v * 0.3, 0.05); };
 const palmas = (t, v = 0.4) => { toque(t, 1300, v, 0.05); toque(t + 0.011, 1700, v * 0.7, 0.07); };
+// Para los estilos de música: la nota por su número, una cuerda y un metal.
+const M = (n) => 440 * 2 ** ((n - 69) / 12), cuer = (n, t = 0, v = 0.2, d = 0.3) => { onda(M(n), t, d, v, { e: 0.2, o: 'triangle' }); onda(M(n) * 2, t, d * 0.4, v * 0.25); };
+const metal = (n, t = 0, d = 0.3, v = 0.15) => { onda(M(n), t, d, v, { sube: 0.03, o: 'sawtooth', e: 0.25 }); onda(M(n), t, d, v * 0.8, { sube: 0.02 }); };
 const S = {
+  // El estilo de quien canta: ritmos inventados aquí, de unos 4 segundos. No son canciones de nadie.
+  'es-mariachi'() { const q = 0.27; [0, 1, 2, 3].forEach((c) => { const b = [48, 43, 48, 43][c], t = c * 3 * q; cuer(b, t, 0.42, 0.4); [1, 2].forEach((k) => [60, 64, 67].forEach((n) => cuer(n, t + k * q, 0.1, 0.12))); }); [[67, 0, 1], [72, 1, 1], [76, 2, 1], [79, 3, 2], [77, 5, 1], [76, 6, 1], [74, 7, 1], [71, 8, 1], [72, 9, 3]].forEach(([n, t, d]) => { metal(n, t * q, d * q, 0.13); metal(n - (n === 77 || n === 74 ? 3 : 4), t * q, d * q, 0.09); }); },
+  'es-reggaeton'() { const s = 0.158; for (let c = 0; c < 3; c++) { const t = c * 8 * s; [0, 2, 4, 6].forEach((k) => bombo(t + k * s, 0.55, 130)); [3, 6].forEach((k) => palmas(t + k * s, 0.5)); [[45, 0], [45, 3], [48, 4], [43, 6]].forEach(([n, k]) => onda(M(n), t + k * s, 0.24, 0.34, { o: 'triangle' })); [[69, 0], [72, 1.5], [76, 3], [74, 4.5], [72, 6]].forEach(([n, k]) => cuer(n, t + k * s, 0.16, 0.2)); } },
+  'es-corrido'() { const q = 0.2; for (let c = 0; c < 5; c++) { const t = c * 4 * q, b = [45, 40, 41, 40, 45][c]; metal(b - 12, t, 0.3, 0.3); metal(b - 5, t + 2 * q, 0.26, 0.26); [1, 3].forEach((k) => [69, 72, 76].forEach((n) => cuer(n, t + k * q, 0.11, 0.12))); [[81, 0], [84, 0.5], [83, 1], [81, 1.5], [80, 2], [81, 3]].forEach(([n, k]) => cuer(n - (c % 2 ? 5 : 0), t + k * q, 0.13, 0.22)); } },
+  'es-pop'() { const q = 0.25; for (let c = 0; c < 4; c++) { const t = c * 4 * q, b = [48, 55, 57, 53][c]; [0, 2].forEach((k) => bombo(t + k * q, 0.5)); [1, 3].forEach((k) => palmas(t + k * q, 0.4)); [0, 1.5, 2.5].forEach((k) => onda(M(b - 12), t + k * q, 0.2, 0.32, { o: 'triangle' })); [0, 4, 7].forEach((n) => onda(M(b + 12 + (n === 4 && b === 57 ? 3 : n)), t, 0.8, 0.07, { o: 'triangle', sube: 0.03, e: 0.4 })); [[24, 0], [28, 1], [31, 1.5], [28, 2.5], [26, 3]].forEach(([n, k]) => cuer(b + n - (b > 50 ? 12 : 0), t + k * q, 0.14, 0.3)); } },
+  'es-balada'() { const q = 0.27; for (let c = 0; c < 4; c++) { const t = c * 4 * q, a = [[48, 55, 64, 67], [45, 52, 60, 64], [41, 53, 57, 65], [43, 55, 59, 62]][c]; a.forEach((n, k) => { cuer(n, t + k * q, 0.24, 1.2); if (k) cuer(n + 12, t + k * q, 0.07, 0.9); }); onda(M([76, 72, 69, 71][c]), t, 1.05, 0.13, { sube: 0.12, e: 0.6 }); } },
+  'es-cumbia'() { const q = 0.165; for (let c = 0; c < 6; c++) { const t = c * 4 * q, b = [45, 45, 50, 50, 52, 45][c]; onda(M(b), t, 0.26, 0.42); onda(M(b + 7), t + 2 * q, 0.2, 0.3); onda(M(b + 4), t + 3 * q, 0.2, 0.26); [0, 2, 3].forEach((k) => toque(t + k * q, 3200, k ? 0.13 : 0.24, k ? 0.04 : 0.12)); [1, 3].forEach((k) => gota(3, t + k * q, 0.2, 0.09)); [[69, 0], [72, 1], [76, 2]].forEach(([n, k]) => metal(n + (b - 45), t + k * q, 0.13, 0.08)); } },
+  'es-estadio'() { for (let c = 0; c < 4; c++) { const t = c * 1.48; [0, 0.37].forEach((k) => { bombo(t + k, 0.8, 120); bombo(t + k + 0.018, 0.4, 95); toque(t + k, 260, 0.3, 0.09); }); [0, 0.013, 0.027, 0.041].forEach((k, i) => palmas(t + 0.74 + k, 0.5 - i * 0.08)); } },
   // Emojis: cada uno es una melodía cortita con su propio carácter.
   'em-risa'() { [7, 9, 8, 7, 9, 8, 10].forEach((n, i) => { gota(n, i * 0.12, 0.34, 0.13); mar(n, i * 0.12, 0.3, 0.3); }); cri(12, 0.86, 0.22); },
   'em-llora'() { [9, 7, 5, 4].forEach((n, i) => onda(N(n), i * 0.36, 0.62, 0.3, { a: N(n) * 0.94, sube: 0.07, e: 0.6 })); aire([-1, 2], 0, 2, 0.09); [1.55, 1.8, 2.05].forEach((t, i) => gota(10 - i, t, 0.26, 0.2)); },
@@ -103,6 +114,9 @@ const TS = {
 };
 let tema = ''; export const ambiente = (k) => { tema = k; };
 export const SONIDOS = Object.keys(S), POR_TEMA = Object.fromEntries(Object.entries(TS).map(([k, l]) => [k, Object.keys(l)]));
+// Lee una pista en voz alta con la voz del celular. No imita a nadie.
+export const calla = () => { try { globalThis.speechSynthesis?.cancel(); } catch {} };
+export const habla = (t) => { if (mudo || !t || !globalThis.speechSynthesis) return; try { calla(); const u = new SpeechSynthesisUtterance(t), l = speechSynthesis.getVoices(); u.voice = l.find((z) => /es[-_]MX/i.test(z.lang)) || l.find((z) => /es[-_](US|419)/i.test(z.lang)) || l.find((z) => /^es/i.test(z.lang)) || null; u.lang = u.voice?.lang || 'es-MX'; u.rate = 0.95; speechSynthesis.speak(u); } catch {} };
 export const suena = (k, x) => { const f = TS[tema]?.[k] || S[k]; if (mudo || !f) return false; despierta(); if (dormido && ctx) { const t = performance.now(); ctx.resume().then(() => { dormido = false; if (mudo) ctx.suspend(); else if (performance.now() - t < 600) f(x); }).catch(() => {}); return true; } if (!ctx || ctx.state !== 'running') return false; try { f(x); return true; } catch { return false; } };
 
 // Qué suena para mí al ver el resultado. dif: cuánto cambió mi saldo. triste: me cobraron o me descontaron.

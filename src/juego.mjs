@@ -13,6 +13,7 @@ import { conviene, FX, FXSUBE, FXBAJA, CUOTA, FONDOS, GEMAS, JOYAS, sirveJoya, A
 import { EMOTES } from '../public/emotes.mjs';
 import { DADO, RULETA } from '../public/estilos.mjs';
 import { motorPoderes } from './poderes.mjs';
+import { pregunta } from './preguntas.mjs';
 import { motorJuntos } from './juntos.mjs';
 import { motorNegocios } from './negocios.mjs';
 import { motorSorteo } from './sorteo.mjs';
@@ -1305,7 +1306,7 @@ const empenadas = (M, q) => M.props.filter((w) => w.o === q.id && w.mort && !w.s
 const callado = (M, g) => { const { lin, cartas } = M.tmp, a = lin.length, b = cartas.length; g(); lin.length = a; cartas.length = b; };
 // Lo que los eventos necesitan de la mesa.
 const paraEventos = (M, t) => ({
-  vivos: enOrden(M).filter((q) => !q.out), toca: leToca(M), ocupado: !!M.sub || M.hasta > t, aMedias: aMedias(M, t), fortuna: (q) => fortuna(M, q), libres: M.tab.reduce((a, z) => a + z.cat.length, 0) - M.props.length, azar: (n) => randomInt(n), mezcla: revolver,
+  vivos: enOrden(M).filter((q) => !q.out), toca: leToca(M), ocupado: !!M.sub || M.hasta > t, aMedias: aMedias(M, t), fortuna: (q) => fortuna(M, q), libres: M.tab.reduce((a, z) => a + z.cat.length, 0) - M.props.length, azar: (n) => randomInt(n), mezcla: revolver, pregunta: (k) => pregunta(M, k, (n) => randomInt(n), revolver),
   gema: (q) => q.bal > 1.5 * Math.min(...GEMAS.map(([g, , b]) => cuestan(M.inv[g].p, b, 1))), paga: (q, c, por) => { mov(M, null, q, c, por); M.tmp.mvs = []; }, cobra: (q, c) => multa(M, q, c), castiga: (q, c, z) => castiga(M, q, c, z), tiene: (q) => !M.sub && rematables(M, q).length > 0,
   props: (q) => M.props.filter((w) => parte(w, q.id) > 0).length, casas: (q) => M.props.reduce((a, w) => a + (w.o === q.id && w.h ? (w.h > 4 ? 3 : w.h) : 0), 0), invertido: (q) => invertido(M, q),
   pasa: (a, b, c) => { const z = Math.min(c, Math.max(0, a.bal)); if (z) callado(M, () => mov(M, a, b, z, 'Evento', { real: 1, de: mejorDe(M, a, z) })); if (z) apunta(M, a, b); M.tmp.mvs = []; return z; },

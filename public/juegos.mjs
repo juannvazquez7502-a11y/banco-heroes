@@ -1,5 +1,5 @@
 // Eventos que se juegan en vivo. Unos son de apostar y dos dan premio sin apostar: cuerda y sillas.
-import { PATIO, COMOP, armaP, juegaP, sigueP, revisaP, jalaP, vivoP, tapaP, sorteaDiente } from './patio.mjs'; export { PATIO };
+import { PATIO, SABER, COMOP, armaP, juegaP, sigueP, revisaP, jalaP, vivoP, tapaP, sorteaDiente } from './patio.mjs'; export { PATIO, SABER };
 export const GALLOS = [['giro', 'El Giro'], ['diablo', 'Diablo Rojo'], ['pinto', 'Pinto Loco'], ['nieve', 'Copo de Nieve'], ['rayo', 'Rayo Azul'], ['oro', 'Don Dorado'], ['punk', 'Cresta Punk'], ['abuelo', 'El Abuelo']];
 export const LUCHAS = [['tigre', 'Tigre Volador'], ['mole', 'Kid Mole'], ['trueno', 'Trueno Azul'], ['calaca', 'La Calaca'], ['nopal', 'El Nopal'], ['cosmo', 'Cosmo Kid'], ['toro', 'Toro Bravo'], ['luna', 'Reina Luna']];
 export const LADOS = ['Izquierda', 'Centro', 'Derecha'], FERIA = ['caballos', 'ajolotes', 'bolita', 'corre', 'pinata', 'toro', 'volado', 'pares', 'box', 'alebrijes', 'trajineras', 'chapulines', 'trompos', 'tacos', 'canicas', 'rana', 'globos', 'rehilete', 'cucaracha'], VUELA = ['cohete', 'palo', 'cantoya', 'torre', 'combi', 'chile'], CONAPUESTA = ['gallos', 'lucha', ...FERIA, ...VUELA, 'penales'], CONPREMIO = ['cuerda', 'sillas'], JUEGOS = [...CONAPUESTA, ...CONPREMIO, ...PATIO];
