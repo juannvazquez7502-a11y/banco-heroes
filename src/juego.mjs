@@ -10,7 +10,7 @@ import { MAZOS, ARTEFACTOS, cartaDeCaja } from '../public/especiales.mjs';
 import { reglaDe, celdaDe, devuelta, NOMSITIO } from '../public/cajas.mjs';
 import { MULTIVERSO, TAJADA, DIGNO, TESORO, HERMANOS, HACIENDA, TURISMO, MANDO, MINIMO, mandoDe, secretaria, personaje, paisDe, esPais, aerolinea } from '../public/sinergias.mjs';
 import { conviene, FX, FXSUBE, FXBAJA, CUOTA, FONDOS, GEMAS, JOYAS, sirveJoya, ARREBATO, EMPENO, PASO, OFRECE, REMATE, CHASQUIDO, BOTE, COMISION, AHORRO, PULSO, LOTE, PISO, TECHO, picoDe, cuestan, dejan, partesDe, sacas, JALON, NOTAS } from '../public/economia.mjs';
-import { EMOTES } from '../public/emotes.mjs';
+import { EMOTES, EMO_SALE } from '../public/emotes.mjs';
 import { DADO, RULETA } from '../public/estilos.mjs';
 import { motorPoderes } from './poderes.mjs';
 import { pregunta } from './preguntas.mjs';
@@ -1399,7 +1399,7 @@ export const emote = (M, tok, k, t = Date.now()) => {
 export const tictac = (M) => ritmo(M, Date.now());
 export const vivoEv = (M) => enVivoJ(M, Date.now());
 export const jalon = (M, tok, n) => { const p = M.pl.find((x) => x.tok === tok) || no('Vuelve a entrar a la mesa'), t = Date.now(); return !M.fin && !p.out && M.hasta <= t && jalaCuerda(M, p.id, n, t); };
-export const emotes = (M, t = Date.now()) => (M.em || []).filter((e) => t - e.t < 6000).map(({ n, p, k }) => ({ n, p, k }));
+export const emotes = (M, t = Date.now()) => (M.em || []).filter((e) => t - e.t < 6000).map((e) => ({ n: e.n, p: e.p, k: e.k, en: e.t + EMO_SALE - t })); // en: cuánto falta para que salga
 
 // El administrador puede ponerle a una escritura la foto de su tarjeta. La imagen se guarda aparte; aquí solo se anota que existe.
 export const foto = (M, tok, id, img) => {

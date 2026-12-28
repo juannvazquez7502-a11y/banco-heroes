@@ -662,3 +662,6 @@ main>.guia~.tarj.lana,main>.ini5~.tarj.lana,main>.ask~.tarj.lana{margin-top:-26p
 .como8{margin:2px 0;font-size:16.5px;line-height:1.35;font-weight:600;max-width:32ch;text-wrap:pretty;color:#fff;text-align:center}@media(max-height:620px){.como8{font-size:14.5px;max-width:38ch}}@media(orientation:landscape) and (max-height:480px){.esce.even .como8{font-size:14px;max-width:34ch;grid-column:2;grid-row:auto}.esce.even:has(>.como8)>:is(.chip3,.para){display:none}.reto4 .num3{font-size:15px}}@media(max-height:700px){.reto4>.pena{font-size:12.5px;line-height:1.25;padding-inline:0}}@media(min-height:621px) and (max-height:700px){.como8{font-size:15px}}
 #app[inert]{opacity:.6}
 .hoja8>summary{font-size:18px;font-weight:700}
+
+/* el emote va en camino */
+.em-b.va,.em-b.va:disabled{opacity:1;animation:emVa .36s ease-in-out infinite alternate}@keyframes emVa{to{transform:scale(1.14)}}@media(prefers-reduced-motion:reduce){.em-b.va{animation:none}}

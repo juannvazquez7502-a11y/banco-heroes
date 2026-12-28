@@ -18,7 +18,8 @@ export const EMOTES = [
   ['rico', 'Lluvia de billetes', `${billete(4, 8, 'e-llueve a')}${billete(86, 2, 'e-llueve b')}${billete(45, -4, 'e-llueve c')}<g class="e-cabeza">${cara('#ffd95a', '#eba51a')}${sombrero()}${P('M25 52h70l-3 13q-3 7-14 7-12 0-15-12h-6q-3 12-15 12-11 0-14-7z', '#17223a')}${L('M33 57l7 8M72 57l7 8', 4, '#8fe3ff')}${L('M44 84q20 8 34-7')}${P('M60 80q-10-7-19 1 9 5 19-1zM60 80q10-7 19 1-9 5-19-1z', '#fff', 3)}</g>`],
   ['sueno', 'Sueño', `<g class="e-respira">${cara('#4fd0c4', '#1f9a94')}${P('M22 45q8-30 42-32 32 0 42 26 5 14-1 21-10-14-17-17-32-13-66 2z', '#6a5bff')}${C(104, 62, 8, '#fff')}${L('M21 46q38-19 72-2', 9, '#fff')}${L('M30 66q9 8 18 0M72 66q9 8 18 0', 5.5)}${P('M54 86q8-6 16 0 0 10-8 10t-8-10z', '#145a63')}</g><g class="e-globo">${C(47, 82, 10, '#e2fbff', 3)}</g><g class="e-zeta a">${L('M88 26h10l-10 12h10', 4.500)}</g><g class="e-zeta b">${L('M102 8h13l-13 15h13', 5)}</g>`],
 ];
-export const EMO_MS = 3000, EMO_ESPERA = 2500; // cuánto se ve y cuánto hay que esperar para mandar otro
+// EMO_SALE: el banco espera este rato antes de que salga, para que ya les haya llegado a todos los celulares.
+export const EMO_SALE = 1500, EMO_MS = 3000, EMO_ESPERA = 2500; // cuánto se ve y cuánto hay que esperar para mandar otro
 const svg = (k) => `<svg viewBox="-4 -8 128 128" aria-hidden="true">${EMOTES.find((e) => e[0] === k)[2]}</svg>`;
 
 // El botón, la charola y los globos. Va encima de todo, también de los dados, y nunca detiene el juego.
@@ -45,11 +46,13 @@ export const emotera = ({ manda, quien, icono, esc, suena, guarda }) => {
   };
   b.onclick = () => abre(h.hidden);
   q('.em-n').onclick = () => { esconde = !esconde; guarda.set('sinEmo', esconde); dibujaN(); if (esconde) q('.em-a').textContent = ''; };
-  q('.em-g').onclick = (e) => { const k = e.target.closest('[data-e]')?.dataset.e; if (!k || performance.now() < libre) return; libre = performance.now() + EMO_ESPERA; abre(0); b.disabled = true; setTimeout(() => { b.disabled = false; }, EMO_ESPERA); const y = manda(k); if (y) sale(k, y, 1); };
+  q('.em-g').onclick = (e) => { const k = e.target.closest('[data-e]')?.dataset.e; if (!k || performance.now() < libre) return; libre = performance.now() + EMO_ESPERA; abre(0); b.disabled = true; b.classList.add('va'); setTimeout(() => { b.disabled = false; }, EMO_ESPERA);
+    // Quien lo manda lo ve cuando los demás, no antes. Mientras, su botón late.
+    const ya = () => b.classList.remove('va'); Promise.resolve(manda(k)).then((r) => { if (r) setTimeout(() => { ya(); sale(k, r.yo, 1); }, Math.max(0, r.en)); else ya(); }, ya); };
   document.addEventListener('pointerdown', (e) => { if (!h.hidden && !c.contains(e.target)) abre(0); }, { passive: true });
   return {
     muestra: (x) => { if (ve !== !!x) { ve = !!x; abre(0); ancla(); } else if (ve && !c.matches(':popover-open')) ancla(); },
     // Lo que mandaron los demás. Cada emote trae su número, así ninguno sale dos veces.
-    llegan: (l, code, yo) => { if (mesa !== code) { mesa = code; ult = 0; } for (const x of l) { if (x.n <= ult) continue; if (!quien(x.p)) break; ult = x.n; if (x.p !== yo && !esconde) sale(x.k, x.p, 0); } },
+    llegan: (l, code, yo) => { if (mesa !== code) { mesa = code; ult = 0; } for (const x of l) { if (x.n <= ult) continue; if (!quien(x.p)) break; ult = x.n; if (x.p !== yo) setTimeout(() => { if (mesa === code && !esconde) sale(x.k, x.p, 0); }, Math.max(0, x.en || 0)); } },
   };
 };

@@ -88,9 +88,12 @@ const toast = (m) => { if (tapado()) { dicho = m; return; } const e = $('#toast'
 const abrir = (h, fijo) => { if (tapado()) return void pendientes.push(() => abrir(h, fijo)); if (!h.includes('data-paga')) pagaA = null; $('#toast').textContent = ''; $('#dlg').innerHTML = h + (fijo ? '' : '<button data-a="cerrar" style="width:100%">Cerrar</button>'); VI.viste($('#dlg')); if (!$('#dlg').open) $('#dlg').showModal(); if (!$('#dlg [autofocus]')) { $('#dlg').tabIndex = -1; $('#dlg').focus({ preventScroll: true }); } $('#dlg').scrollTop = 0; VI.asoma($('#dlg')); };
 const cerrar = () => { pagaA = null; if ($('#dlg').open) $('#dlg').close(); };
 const falla = (m) => { const e = (abierta && $('#ev .err')) || $('#dlg[open] .err') || $('#app .err'); if (e) { e.textContent = m; e.scrollIntoView({ block: 'nearest' }); } else toast(m); };
+// medio: lo que tarda en llegar la respuesta del banco. Se descuenta para que todos los celulares vayan parejos.
+let medio = 0;
 const api = async (d) => {
+  const t0 = performance.now();
   const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d), signal: AbortSignal.timeout(12000) });
-  const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.error || 'Algo falló'), { n: r.status }); return j;
+  const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.error || 'Algo falló'), { n: r.status }); medio = Math.min(250, (performance.now() - t0) / 2); return j;
 };
 const T = (id) => V.tab.find((t) => t.id === id), J = (id) => V.pl.find((p) => p.id === id);
 // Hay un solo dinero: porque solo hay un tablero o porque la mesa lo usa para todos.
@@ -121,7 +124,7 @@ const op = async (o, bien) => {
 };
 
 // Emotes: el tuyo sale al tocarlo; los demás llegan con la siguiente consulta.
-const emos = emotera({ manda: (k) => { if (!V || !ses) return ''; api({ a: 'emote', code: ses.code, tok: ses.tok, k }).catch(() => {}); return V.yo.id; }, quien: (id) => V && J(id), icono, esc, suena, guarda });
+const emos = emotera({ manda: (k) => { if (!V || !ses) return null; const c = ses.code, yo = V.yo.id; return api({ a: 'emote', code: c, tok: ses.tok, k }).then((r) => (ses?.code === c && r.en !== undefined ? { yo, en: r.en - medio } : null)); }, quien: (id) => V && J(id), icono, esc, suena, guarda });
 const TX = (t, x) => (x.r ? { ...t, fx: x.r[t.id] || 1 } : t), noticia = (x) => x.m.replace(/ por \{\$\}$/, (z) => (/ puede comprarla por \{\$\}$/.test(x.m) ? '' : z)).replace('{$}', () => dinero(TX(aqui(), x), x.c || 0));
 // Avisos que solo te tocan a ti. Lo que ve toda la mesa sale en la pantalla completa.
 const TITULO = { trato: 'Intercambio', prestamo: 'Préstamo' }, cola = [];
@@ -319,7 +322,7 @@ const choque = async (antes) => {
 };
 const recibe = (v, luego) => {
   if (ses) anotaMesa(v); if (v.creador && ses) anotaSala(v); if (guarda.get('heroe') !== v.yo.h) guarda.set('heroe', v.yo.h);
-  const f0 = V ? fijo(V.yo) : 0; const din9 = V && !oculto ? plata(V.yo.bal) : ''; if (V) alDia(v.tab); const a = V; V = v; if (a && a.code === v.code && v.uni && v.tab.length > a.tab.length) { const q = { ids: a.tab.map((t) => t.id), uni: a.uni, bal: oculto || a.uni ? '' : v.yo.antes9 ?? din9 }; pendientes.push(() => choque(q)); } V.t0 = Date.now(); if (ses) { { const d = guarda.get('dib'); if (v.dib && (!d || (d.c === v.dib.c && d.k !== v.dib.k))) guarda.set('dib', v.dib); } setTimeout(ponDib); } if (luego) { if (luego.turno) pendientes = pendientes.filter((x) => !x.turno); pendientes.push(luego); }
+  const f0 = V ? fijo(V.yo) : 0; const din9 = V && !oculto ? plata(V.yo.bal) : ''; if (V) alDia(v.tab); const a = V; V = v; if (a && a.code === v.code && v.uni && v.tab.length > a.tab.length) { const q = { ids: a.tab.map((t) => t.id), uni: a.uni, bal: oculto || a.uni ? '' : v.yo.antes9 ?? din9 }; pendientes.push(() => choque(q)); } V.t0 = Date.now() - medio; if (ses) { { const d = guarda.get('dib'); if (v.dib && (!d || (d.c === v.dib.c && d.k !== v.dib.k))) guarda.set('dib', v.dib); } setTimeout(ponDib); } if (luego) { if (luego.turno) pendientes = pendientes.filter((x) => !x.turno); pendientes.push(luego); }
   if (llave && v.yo.llave === llave.k) { llave = null; if ($('#dlg').open) cerrar(); }
   const df = a && !canje(v) ? fijo(v.yo) - f0 : 0, dif = Math.abs(df) > 5 ? df : 0, triste = dif < 0 && DUELE.test(v.tx.find((x) => x.a === v.yo.id && x.b !== x.a)?.por || '');
   const m = v.yo.most, viejas = v.ev?.de === v.yo.id && v.ev.id !== visto ? 0 : a && m.length >= a.yo.most.length && a.yo.most.every((x, i) => x === m[i]) ? a.yo.most.length : 0; if (a) nuevas.push(...m.slice(viejas));
@@ -339,13 +342,13 @@ const sondear = async () => {
   if (ses && ses !== ida && !document.hidden && !ocupado) {
     const era = ses;
     try {
-      const r = await api({ a: 'ver', code: ses.code, tok: ses.tok, v: V?.v, b: V?.b }); setTimeout(empujaEst); if (sinRed) { sinRed = false; toast('Conexión recuperada'); } if (r.rit !== undefined) rit4 = Math.max(rit4, r.rit); if (r.viv && V) AR.vive(r.viv, V.sorp?.r); if (r.em && ses) { if (V) emos.llegan(r.em, ses.code, V.yo.id); }
+      const r = await api({ a: 'ver', code: ses.code, tok: ses.tok, v: V?.v, b: V?.b }); setTimeout(empujaEst); if (sinRed) { sinRed = false; toast('Conexión recuperada'); } if (r.rit !== undefined) rit4 = Math.max(rit4, r.rit); if (r.viv && V) AR.vive(r.viv, V.sorp?.r); if (r.em && ses) { if (V) emos.llegan(r.em.map((x) => ({ ...x, en: x.en - medio })), ses.code, V.yo.id); }
       if (!r.igual && !ocupado && (!V || r.v > V.v)) recibe(r); else if (r.inv && V && !ocupado) enVivo(r);
     } catch (e) {
       if (ses !== era) { /* ya salió de esa mesa */ } else if (e.n === 404) { olvidaSala(era.code); if (V?.fin) ida = era; else { form.code = ''; fuera('Esta mesa ya se borró'); } } else if (e.n === 400) { form.code = ses.code; fuera(e.message); } else if (!sinRed) { sinRed = true; toast('Sin conexión con el banco. Reintentando'); }
     }
   }
-  setTimeout(sondear, !V || V.fin || !V.sorp?.r ? (brisa.sinTocar() > 30000 ? 1500 : 1000) : V.sorp.r.pa || V.sorp.r.k === 'cuerda' ? 450 : V.sorp.r.k === 'sillas' || (V.sorp.r.j && V.sorp.r.fase === 2) ? 350 : 1000);
+  setTimeout(sondear, !V || V.fin || !V.sorp?.r ? (brisa.sinTocar() > 30000 ? 1200 : 1000) : V.sorp.r.pa || V.sorp.r.k === 'cuerda' ? 450 : V.sorp.r.k === 'sillas' || (V.sorp.r.j && V.sorp.r.fase === 2) ? 350 : 1000);
 };
 // Lo que sigue después de mover la ficha: se abre solo, sin buscar botones.
 const turno = () => {

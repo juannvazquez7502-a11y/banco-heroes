@@ -115,7 +115,13 @@ const TS = {
 let tema = ''; export const ambiente = (k) => { tema = k; };
 export const SONIDOS = Object.keys(S), POR_TEMA = Object.fromEntries(Object.entries(TS).map(([k, l]) => [k, Object.keys(l)]));
 // Lee una pista en voz alta con la voz del celular. No imita a nadie.
-export const calla = () => { try { globalThis.speechSynthesis?.cancel(); } catch {} };
+// La voz grabada: un audio por nombre en voz/. Se pide antes con trae y suena con voz. Si no llegó, dice false.
+const VOZ = new Map(); let dice = null;
+export const clave = (n) => n.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
+export const trae = (n) => { const k = clave(n); if (!VOZ.has(k)) { VOZ.set(k, null); fetch(`voz/${k}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => VOZ.set(k, b), () => VOZ.delete(k)); } };
+export const voz = (n) => { const b = VOZ.get(clave(n)); if (mudo || !b) return false; despierta(); if (!ctx) return false; const c = {}; calla(); dice = c; const va = () => ctx.decodeAudioData(b.slice(0)).then((z) => { if (dice !== c || mudo) return; const s = ctx.createBufferSource(); s.buffer = z; s.connect(ctx.destination); s.start(); c.s = s; });
+  (ctx.state === 'running' ? va() : ctx.resume().then(() => { dormido = false; return va(); })).catch(() => {}); return true; };
+export const calla = () => { try { dice?.s?.stop(); } catch {} dice = null; try { globalThis.speechSynthesis?.cancel(); } catch {} };
 export const habla = (t) => { if (mudo || !t || !globalThis.speechSynthesis) return; try { calla(); const u = new SpeechSynthesisUtterance(t), l = speechSynthesis.getVoices(); u.voice = l.find((z) => /es[-_]MX/i.test(z.lang)) || l.find((z) => /es[-_](US|419)/i.test(z.lang)) || l.find((z) => /^es/i.test(z.lang)) || null; u.lang = u.voice?.lang || 'es-MX'; u.rate = 0.95; speechSynthesis.speak(u); } catch {} };
 export const suena = (k, x) => { const f = TS[tema]?.[k] || S[k]; if (mudo || !f) return false; despierta(); if (dormido && ctx) { const t = performance.now(); ctx.resume().then(() => { dormido = false; if (mudo) ctx.suspend(); else if (performance.now() - t < 600) f(x); }).catch(() => {}); return true; } if (!ctx || ctx.state !== 'running') return false; try { f(x); return true; } catch { return false; } };
 

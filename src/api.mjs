@@ -37,7 +37,7 @@ export const atender = async (almacen, d) => {
       }
       // Los jalones de la cuerda no cuentan como jugada: van sumados y, si dos chocan, el siguiente envío lo arregla.
       if (d.a === 'jala') { if (jalon(M, d.tok, d.n) && !(await almacen.guardar(code, M, g.marca))) continue; return [200, { ok: 1 }]; }
-      if (d.a === 'emote') { if (emote(M, d.tok, d.k) && !(await almacen.guardar(code, M, g.marca))) continue; return [200, { ok: 1 }]; }
+      if (d.a === 'emote') { const ok = emote(M, d.tok, d.k); if (ok && !(await almacen.guardar(code, M, g.marca))) continue; const p = M.pl.find((q) => q.tok === d.tok).id; return [200, ok ? { ok: 1, en: emotes(M).find((e) => e.p === p).en } : { ok: 1 }]; }
       if (d.a === 'estilo') { if (estilo(M, d.tok, d)) { M.v++; if (!(await almacen.guardar(code, M, g.marca))) continue; } return [200, { ok: 1 }]; }
       if (d.a === 'foto') {
         const clave = `${code}-${d.id}`; foto(M, d.tok, String(d.id), d.img); if (d.img === undefined) return [200, { img: await almacen.leeFoto(clave) }];

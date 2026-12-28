@@ -6,6 +6,11 @@ test('con la clave correcta entrega los dibujos', async () => { assert.deepEqual
 test('con otra clave, mal escrita o vacía no entrega nada', async () => { for (const q of ['abcdefghij0123456789abce', k.toUpperCase(), k + 'a', '', undefined, { a: 1 }, "' or 1=1 --"]) assert.equal((await atender(al, { a: 'paquete', k: q }))[0], 404); });
 test('sin almacén de paquetes tampoco falla', async () => { assert.equal((await atender({}, { a: 'paquete', k }))[0], 404); });
 
+import { existsSync as hayVoz } from 'node:fs'; import { clave as claveVoz } from '../public/sonidos.mjs'; import * as PREG96 from '../src/preguntas.mjs';
+test('voz: cada personaje tiene su audio, y también la pregunta', () => {
+  const l = [...PREG96.SILUETAS, ...PREG96.FAMOSOS].map((z) => claveVoz(z[0][0])); assert.equal(l.length, 200); assert.equal(new Set(l).size, 200); for (const k of [...l, 'quiensera']) assert.ok(hayVoz(new URL('../public/voz/' + k + '.mp3', import.meta.url)), k);
+});
+
 // El personaje a color: solo para quien está en la mesa, solo el de la pregunta en juego y solo si la mesa tiene la clave.
 test('la imagen a color solo llega con la clave y cuando toca esa pregunta', async () => {
   const { crear, unir } = await import('../src/juego.mjs'), { EDICIONES } = await import('../public/catalogo.mjs'), e = EDICIONES.find((z) => z.id === 'm-clasico'), M = crear('ABCDE', [{ ed: e.id, n: e.n, ini: e.ini, sal: e.sal, sim: e.sim }], {}), { tok } = unir(M, { h: 'spider', n: 'J', pin: '1111' }); let G = M;
