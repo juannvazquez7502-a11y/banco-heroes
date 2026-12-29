@@ -1414,6 +1414,30 @@ export const borrable = (M, tok) => { admin(M, M.pl.find((x) => x.tok === tok) |
 // Si la única caja de la mesa dice que gana quien junte más dinero, las propiedades no cuentan al final.
 const soloDinero = (M) => !M.eq && M.tab.length === 1 && reglaDe(M.tab[0]).gana === 'dinero';
 // Lo único que sale hacia cada celular. Los saldos ajenos no se mandan hasta terminar.
+// Lo que anuncia el narrador y no es una jugada. Cada aviso trae su hora, para que todos los celulares lo digan juntos.
+export const anuncia = (M, t = Date.now()) => {
+  if (M.fin && t - M.fin > 15000) return 0;
+  const A = (M.nar ??= { n: 0, l: [], ll: M.orden ? M.pl.length : 0 }), n0 = A.n, l0 = A.l.length, ev = M.hasta > t ? M.hasta : 0, r = M.sorp?.r, s = M.sub; let quito = 0;
+  const pon = (k, en, x = {}) => A.l.push({ n: ++A.n, k, t: en, ...x }), quita = (f) => { const z = A.l.length; A.l = A.l.filter((x) => !f(x)); quito += z - A.l.length; };
+  A.l = A.l.filter((x) => x.t > t - 5000);
+  if (M.fin) { if (!A.fin) { A.fin = 1; quita((x) => x.t > t); pon('fin', Math.max(t + 1900, ev + 200)); } return A.n !== n0 ? 1 : 0; }
+  A.fin = 0;
+  // Alguien ofreció más, contestó o ya no hay subasta: la cuenta atrás ya no va.
+  quita((x) => (x.k === 'martillo' && (s?.id !== x.id || s.fin !== x.fin)) || (x.k === 'puja' && x.t > t + 300 && (s?.id !== x.id || s.c !== x.c)) || (x.k === 'tiempo' && r?.id !== x.id) || (x.k === 'diez' && (r || s || M.sorp?.t !== x.id)) || (['espera', 'termina'].includes(x.k) && x.t > t && M.tiro?.n !== x.id));
+  if (!M.orden && !M.tiro) { if (M.pl.length > A.ll) pon('llega', t + 1700, { p: M.pl.at(-1).id }); A.ll = M.pl.length; }
+  const vivos1 = M.pl.filter((q) => !q.out).length, listo = M.orden && vivos1 > 1;
+  if (listo && !A.ini) { A.ini = 1; if (!M.tiro?.n) pon('inicio', Math.max(t + 1900, ev + 200)); }
+  const p = listo ? abierto(M) || leToca(M) : '';
+  if (p && A.p !== p) { A.p = p; A.de = t; A.av = 0; quita((x) => x.k === 'turno' && x.t > t); pon('turno', Math.max(t + 1900, ev + 200), { p }); }
+  if (s && s.p && (A.s !== s.id || A.c !== s.c)) { A.s = s.id; A.c = s.c; pon('puja', Math.max(t + 1700, ev + 100), { p: s.p, c: s.c, id: s.id }); }
+  if (s && A.m !== s.id + s.fin && s.fin - t <= 6300 && s.fin - t > 4400) { A.m = s.id + s.fin; pon('martillo', s.fin - 3100, { id: s.id, fin: s.fin }); }
+  if (r && (r.dd || r.el || r.vo) && !r.j && r.faltan?.length && A.r !== r.id + '-' + r.fase && r.fin - t <= 7200 && r.fin - t > 5200) { A.r = r.id + '-' + r.fase; pon('tiempo', r.fin - 5000, { id: r.id }); }
+  if (listo && M.eq && M.tiro && M.sorp && !r && !s && A.d !== M.sorp.t && M.sorp.t - t <= 12500 && M.sorp.t - t > 9000) { A.d = M.sorp.t; pon('diez', Math.max(t + 1000, M.sorp.t - 10000), { id: M.sorp.t }); }
+  // Lleva mucho rato: primero le recuerda que tire; si ya tiró, que pase el turno. Una sola vez.
+  if (p && !A.av && !r && !s && !ev && t - A.de > (abierto(M) === p ? 90000 : 45000)) { A.av = 1; pon(abierto(M) === p ? 'termina' : 'espera', t + 1700, { p, id: M.tiro?.n }); }
+  if (r || s) A.de = Math.max(A.de || 0, t - 20000);
+  return A.n !== n0 || quito ? 1 : 0;
+};
 export const ver = (M, tok) => {
   sana(M);
   const p = M.pl.find((x) => x.tok === tok) || no('Vuelve a entrar a la mesa');
@@ -1429,6 +1453,7 @@ export const ver = (M, tok) => {
     pl: M.pl.map((x) => ({ id: x.id, n: x.n, h: x.h, tab: x.tab, jail: x.jail, out: x.out, pos: x.pos, cel: x.cel ? 1 : 0, tar: x.tar, pow: x.pow, nt: x.nt || 0, sd: x.sd, sr: x.sr })),
     // Quién es dueño de qué es público, como en la mesa; rentas, casas e hipotecas no.
     duenos: M.props.map((q) => ({ id: q.id, b: q.b, i: q.i, n: q.n, col: q.col, o: q.o, s: q.s, v: q.v, e: q.e })),
+    nar: (M.nar?.l || []).map((x) => ({ n: x.n, k: x.k, t: x.t, falta: x.t - Date.now(), ...(x.p ? { p: x.p } : {}), ...(x.c ? { c: x.c } : {}) })),
     ev: M.ev && M.hasta > Date.now() && !ajeno(M, p) ? { ...M.ev, lin: M.ev.lin.filter((l) => !l.solo || l.solo.includes(p.id)).map((l) => (l.e?.k === 'reparto' && l.e.cs ? { ...l, e: { ...l.e, cs: { [p.id]: l.e.cs[p.id] } } } : l)), falta: M.ev.t - Date.now() } : null,
     fotos: M.fotos, ...(M.dib ? { dib: M.dib } : {}), casas: M.casas || 'color', rojos: M.rojos === 0 ? 0 : 1, pases: M.pases, exp: M.exp, pozo: M.pozo, auto: M.auto, gano: M.gano, siete: p.ofe.includes('f06') && M.siete !== p.id ? M.siete : '', ruedas: Object.fromEntries(Object.keys(RUEDAS).map((k) => [k, pesos(M, k, p)])),
     sub: M.sub && { ...M.sub, ok: undefined, resta: Math.max(0, M.sub.fin - Date.now()) },

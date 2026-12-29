@@ -1,6 +1,7 @@
 // La incursión: cuando se juntan dos o más tableros, chocan como planetas y sus tarjetas se vuelven una sola.
 // Todo se mueve con transform y opacity, que es lo que menos trabajo le da al celular.
-const GOLPE = 2700, CARTAS = 3900, LISTO = 5000, SOLA = 14000; // choque de planetas, choque de tarjetas, final, y cuándo se quita sola
+// Choque de planetas, choque de tarjetas, final, y cuándo se quita sola. Si habla el narrador, la animación espera a que diga cada parte.
+export const RITMO = { GOLPE: 2700, CARTAS: 3900, LISTO: 5000, SOLA: 14000 };
 const CARAS = { 't-mex': [325, 360, 178], 't-marvel': [690, 372, 186], 't-marvel3': [690, 372, 186], 'm-super': [1040, 330, 190], todos: [672, 378, 372] }; // qué parte de la imagen de los mundos es cada planeta
 const azar = (a, b) => a + Math.random() * (b - a), COLS = ['#ed1b24', '#1fb25a', '#0072bb', '#fdc40c', '#f7941d', '#d6ecd9'];
 const pinta = (m) => { const c = CARAS[m.todos ? 'todos' : m.ed]; if (!c) return `<span class="in-t in-caja">${m.tapa}</span>`; const [x, y, r] = c, p = (v, t) => ((100 * (v - r)) / (t - 2 * r)).toFixed(2); return `<span class="in-t" style="background:url(ic/mundos.webp) ${p(x, 1344)}% ${p(y, 756)}%/${(134400 / (2 * r)).toFixed(1)}% auto no-repeat"></span>`; };
@@ -11,18 +12,19 @@ const mini = (m) => `<div class="in-c${m.todos ? ' in-todos' : ''}" style="--a:$
 const rayo = (x0, y0, x1, y1) => { const n = 7, dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy) || 1; let d = `M${x0.toFixed(0)} ${y0.toFixed(0)}`; for (let i = 1; i < n; i++) { const u = i / n, o = azar(-1, 1) * l * 0.13; d += `L${(x0 + dx * u - (dy / l) * o).toFixed(0)} ${(y0 + dy * u + (dx / l) * o).toFixed(0)}`; } return `${d}L${x1.toFixed(0)} ${y1.toFixed(0)}`; };
 
 // mundos: [{ ed, n, c1, c2, tapa, fondo, todos, bal }]. carta: la tarjeta única. texto: lo que dice al final. alFin: cuando se cierra.
-export const incursion = ({ mundos, carta, texto, suena = () => {}, vibra = () => {}, alFin = () => {} }) => {
+export const incursion = ({ mundos, carta, texto, suena = () => {}, vibra = () => {}, alFin = () => {}, ritmo, alSaltar = () => {} }) => {
+  const { GOLPE, CARTAS, LISTO, SOLA } = { ...RITMO, ...ritmo };
   const e = document.createElement('dialog'); e.id = 'incur'; e.className = mundos.length > 2 ? 'muchos' : ''; e.setAttribute('aria-label', 'Incursión: tus tableros se unen'); const N = mundos.length;
   e.innerHTML = `<div class="in-cielo" aria-hidden="true"></div><div class="in-rojo" aria-hidden="true"></div><div class="in-verde" aria-hidden="true"></div>
 <div class="in-fin"><div class="in-tit"><h2 class="in-t1" aria-hidden="true">¡Incursión!</h2><h2 class="in-t2">¡Ya son un solo mundo!</h2></div><div class="in-mun" aria-hidden="true"><i></i></div><div class="in-una">${carta}</div><p class="in-tx" role="status">${texto}</p><div class="in-bt"><button class="go">¡A jugar!</button><small aria-hidden="true">Toca para saltar</small></div></div>
 <div class="in-foro" aria-hidden="true"><svg class="in-ray"></svg>${mundos.map(planeta).join('')}${mundos.map(mini).join('')}<i class="in-on"></i><i class="in-on"></i>${Array.from({ length: 16 }, (_, i) => `<i class="in-tr" style="--k:${COLS[i % 6]}"></i>`).join('')}</div><div class="in-luz" aria-hidden="true"></div>`;
-  document.body.append(e); e.showModal(); const $ = (s) => e.querySelector(s), $$ = (s) => [...e.querySelectorAll(s)], l = [], relojes = []; let listo = false, fuera = false;
+  document.body.append(e); e.showModal(); const $ = (s) => e.querySelector(s), $$ = (s) => [...e.querySelectorAll(s)], l = [], relojes = []; let listo = false, fuera = false, solo9 = false, quieto9 = false;
   const mueve = (q, k, delay, duration, easing = 'linear') => { const a = q.animate(k, { delay, duration, easing, fill: 'both' }); l.push(a); return a; }, cuando = (t, f) => relojes.push(setTimeout(f, t));
-  const acaba = () => { if (listo) return; listo = true; relojes.splice(0).forEach(clearTimeout); l.forEach((a) => a.finish()); e.classList.add('ya'); $('.in-foro').remove(); $('.in-bt button').focus({ preventScroll: true }); cuando(SOLA - LISTO, cierra); };
-  const cierra = () => { if (fuera) return; fuera = true; relojes.splice(0).forEach(clearTimeout); l.forEach((a) => a.cancel()); if (e.open) e.close(); e.remove(); alFin(); };
+  const acaba = () => { if (listo) return; listo = true; if (!solo9) alSaltar(); relojes.splice(0).forEach(clearTimeout); l.forEach((a) => a.finish()); e.classList.add('ya'); $('.in-foro').remove(); $('.in-bt button').focus({ preventScroll: true }); cuando(SOLA - (quieto9 ? 0 : LISTO), cierra); };
+  const cierra = () => { if (fuera) return; fuera = true; alSaltar(); relojes.splice(0).forEach(clearTimeout); l.forEach((a) => a.cancel()); if (e.open) e.close(); e.remove(); alFin(); };
   // El primer toque lleva al final; el botón cierra.
   e.addEventListener('click', (q) => { if (listo) { if (q.target.closest('.in-bt button')) cierra(); } else acaba(); }); e.addEventListener('cancel', (q) => { q.preventDefault(); if (listo) cierra(); else acaba(); }); e.addEventListener('close', () => { if (!fuera) cierra(); });
-  if (matchMedia('(prefers-reduced-motion:reduce)').matches) { acaba(); return { cierra }; }
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) { solo9 = quieto9 = true; acaba(); return { cierra }; }
 
   const W = e.clientWidth, H = e.clientHeight, cen = (s) => { const r = $(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width, r.height]; }, [cx, cy, zw, zh] = cen('.in-mun'), [kx, ky, kw] = cen('.in-una>*'), lado = W > H * 1.1;
   const P = Math.min(zw * (N < 3 ? 0.37 : N < 5 ? 0.31 : 0.24), (zh + 40) * (N < 3 ? 0.62 : N < 5 ? 0.42 : 0.34), 230), rx = Math.min(zw / 2 - P * 0.68, P * (N < 3 ? 0.95 : 1.35)), ry = N < 3 ? P * 0.08 : Math.min(zh / 2 - P * 0.4, P * 1.1), ang = N === 2 ? [180, 0] : N === 3 ? [208, 332, 90] : mundos.map((_, i) => -90 + (i * 360) / N);
@@ -55,7 +57,7 @@ export const incursion = ({ mundos, carta, texto, suena = () => {}, vibra = () =
   mueve($('.in-t1'), [{ opacity: 0, transform: 'scale(2.4)' }, { opacity: 1, transform: 'scale(1)' }], 850, 300, 'cubic-bezier(.3,0,.2,1.3)'); mueve($('.in-t1'), [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.5)' }], GOLPE, 260);
   mueve($('.in-t2'), [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], GOLPE + 500, 380, 'ease-out'); mueve($('.in-tx'), [{ opacity: 0 }, { opacity: 1 }], CARTAS + 650, 350); mueve($('.in-bt button'), [{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'none' }], CARTAS + 750, 350, 'ease-out');
   // El reloj empieza cuando ya se pintó la pantalla: en un celular lento no se pierde la entrada.
-  l.forEach((a) => a.pause()); requestAnimationFrame(() => requestAnimationFrame(() => { if (listo || fuera) return; l.forEach((a) => a.play()); suena('incur'); cuando(GOLPE - 20, () => { suena('incurb'); vibra([140, 40, 80]); }); cuando(CARTAS - 20, () => { suena('incurc'); vibra(70); }); cuando(LISTO, acaba); }));
-  cuando(LISTO + 1500, acaba); // por si la pantalla estaba apagada
+  l.forEach((a) => a.pause()); requestAnimationFrame(() => requestAnimationFrame(() => { if (listo || fuera) return; l.forEach((a) => a.play()); cuando(GOLPE - 2700, () => suena('incur')); cuando(GOLPE - 20, () => { suena('incurb'); vibra([140, 40, 80]); }); cuando(CARTAS - 20, () => { suena('incurc'); vibra(70); }); cuando(LISTO, () => { solo9 = true; acaba(); }); }));
+  cuando(LISTO + 1500, () => { solo9 = true; acaba(); }); // por si la pantalla estaba apagada
   return { cierra };
 };

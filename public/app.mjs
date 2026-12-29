@@ -16,7 +16,8 @@ import { fotoDe } from './fotos.mjs';
 import { D } from './iconos.mjs';
 import { LAMINAS, CARTAS_LOT } from './laminas.mjs';
 import { conviene, INTER, CUOTA, CAMBIO, FONDOS, ACCIONES, GEMAS, JOYAS, queHace, sirveJoya, EMPENO, OFRECE, REMATE, CHASQUIDO, COMISION, AHORRO, JALON, LOTE, PULSO, ANIMO, cuestan, dejan, sacas, PORQUE } from './economia.mjs';
-import { suena, despierta, silencio, cualSuena } from './sonidos.mjs';
+import { suena, despierta, silencio, cualSuena, relata, calla, alistaVoz, quitaN, alCorriente } from './sonidos.mjs';
+import { cuenta, anuncio, TABLA, turno as turnoDe, texto as enTexto, audios, conocido, parecidos, GRABADOS, dura as duraN, incursionDicha } from './narrador.mjs';
 import * as brisa from './brisa.mjs';
 import { emotera } from './emotes.mjs';
 import { halos, COLOR } from './halo.mjs';
@@ -88,12 +89,18 @@ const toast = (m) => { if (tapado()) { dicho = m; return; } const e = $('#toast'
 const abrir = (h, fijo) => { if (tapado()) return void pendientes.push(() => abrir(h, fijo)); if (!h.includes('data-paga')) pagaA = null; $('#toast').textContent = ''; $('#dlg').innerHTML = h + (fijo ? '' : '<button data-a="cerrar" style="width:100%">Cerrar</button>'); VI.viste($('#dlg')); if (!$('#dlg').open) $('#dlg').showModal(); if (!$('#dlg [autofocus]')) { $('#dlg').tabIndex = -1; $('#dlg').focus({ preventScroll: true }); } $('#dlg').scrollTop = 0; VI.asoma($('#dlg')); };
 const cerrar = () => { pagaA = null; if ($('#dlg').open) $('#dlg').close(); };
 const falla = (m) => { const e = (abierta && $('#ev .err')) || $('#dlg[open] .err') || $('#app .err'); if (e) { e.textContent = m; e.scrollIntoView({ block: 'nearest' }); } else toast(m); };
-// medio: lo que tarda en llegar la respuesta del banco. Se descuenta para que todos los celulares vayan parejos.
-let medio = 0;
+// Todos los celulares se ponen a la hora del banco, para ir parejos. Cada respuesta trae a qué hora llegó la pregunta y a qué hora salió;
+// se usa la medida más rápida de los últimos minutos, que es la más exacta. medio: hace cuánto salió la última respuesta.
+let medio = 0, HORAS = [], hora = null;
+const ponHora = (t0, t3, h) => {
+  if (!h) return void (medio = Math.min(250, (t3 - t0) / 2));
+  HORAS = HORAS.filter((x) => t3 - x.t < 240000).slice(-40).concat({ t: t3, v: t3 - t0 - (h[1] - h[0]), d: (h[0] - t0 + h[1] - t3) / 2 }); hora = HORAS.reduce((a, x) => (x.v < a.v ? x : a)).d; medio = Math.max(0, Math.min(3000, t3 + hora - h[1]));
+};
+const aMiHora = (t, falta) => (hora !== null && t ? t - hora : performance.now() + falta - medio);
 const api = async (d) => {
   const t0 = performance.now();
   const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d), signal: AbortSignal.timeout(12000) });
-  const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.error || 'Algo falló'), { n: r.status }); medio = Math.min(250, (performance.now() - t0) / 2); return j;
+  const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.error || 'Algo falló'), { n: r.status }); ponHora(t0, performance.now(), j.hr); return j;
 };
 const T = (id) => V.tab.find((t) => t.id === id), J = (id) => V.pl.find((p) => p.id === id);
 // Hay un solo dinero: porque solo hay un tablero o porque la mesa lo usa para todos.
@@ -251,7 +258,19 @@ const breve = (x) => { const v = parejo(mon(aqui()), x); return v >= 1e6 ? v / 1
 const etiqueta = (k) => (x, corta) => (k === 'loteria' ? (corta ? x[0].split(':')[0] : x[2] > 9 ? x[0].replace(/\d+/, plata(x[2] * 100)) : x[0]) : x[2] > 9 ? x[0].replace(/\d+/, corta ? breve(x[2]) : montoDe(x[2])) : x[0]);
 const DELAEXP = ['Parada Libre', 'Corrupción', 'Súper corrupción', 'Todo a la Venta'];
 const DUELE = /^Renta|impuesto|cárcel|^Carta|Ruleta|Lotería|chasquido|corrup/i;
+// El narrador habla en todos los celulares a la vez: el banco dice a qué hora empieza cada frase. En Ajustes cada quien lo apaga.
+let narVisto = 0; const narra = () => guarda.get('narra') ?? true, CITAS = new Map();
+const dilo = (f, en, justo) => { if (!f.length || !V) return null; const hay9 = f.map((z) => audios([z], V.pl).every((k) => GRABADOS[k])); if (hay9.includes(true) && hay9.includes(false)) { const i = hay9.findIndex((x) => x !== hay9[0]); return [dilo(f.slice(0, i), en, justo), dilo(f.slice(i), en, justo)].flat(); } const cl = audios(f, V.pl), g = cl.every((k) => GRABADOS[k]); return relata(g ? cl : [], enTexto(f, V.pl), en, g ? duraN(cl) : undefined, justo, g ? cl.map((k) => GRABADOS[k]) : []); };
+// La cantidad se dice en el dinero del tablero donde está esa persona: así todos los celulares dicen lo mismo.
+const lanaDe = (id, c) => { const t = T(J(id)?.tab) || V.tab[0]; return dinero(t, c); }, tablaDe = (n) => TABLA[V.tab.find((t) => t.n === n)?.ed] || '';
+const narraEv = (ev) => { if (!V || !narra()) return; const f = cuenta(ev.lin.map((x) => ({ k: x.k, m: x.m, c: x.c, e: x.e, de: x.de, pa: V.sorp?.r?.pa, ini: arranca(x) })), V.pl, Number(ev.id) || 0, { lana: (x) => lanaDe(x.de || ev.de || x.e?.ids?.[0], x.c), tabla: tablaDe }), en = aMiHora(ev.t, ev.falta) + (ev.dados ? 3200 : ev.rueda ? 5400 : 200); if (f.length) { alCorriente(en); dilo(f, en); } };
+// Turnos, ofertas y cuentas atrás. Si el banco quita una (alguien ofreció más), aquí también se calla.
+const narraLista = (v, a) => {
+  const l = v.nar || []; for (const [n, c] of CITAS) if (!l.some((x) => x.n === n)) { if (c.en > performance.now()) quitaN(c); CITAS.delete(n); }
+  for (const x of l) { if (x.n <= narVisto) continue; narVisto = x.n; if (!a || !narra()) continue; const id = x.k === 'fin' ? lugares(v.ranking, v.gano, v.gana)[0]?.id : x.p, f = anuncio(x.k, v.pl.findIndex((q) => q.id === id), x.n, x.c ? lanaDe(id, x.c) : ''), c = dilo(f, aMiHora(x.t, x.falta), ['diez', 'tiempo', 'martillo', 'espera', 'termina'].includes(x.k)); if (c) CITAS.set(x.n, c); }
+};
 const toca = (ev, dif = 0, triste = false) => {
+  narraEv(ev);
   finEv = Date.now() + ev.falta + ev.d; // si el celular se durmió y ya pasó, no se queda enseñando algo viejo
   corta?.(); corta = null; clearTimeout(porAbrir);
   if ($('#dlg [data-toque],#dlg [data-reto]:not(.juego4)')) cerrar(); const p = J(ev.de); activo = true; clearTimeout(sonando); sonando = 0; $('#alerta').hidden = true; $('#alerta').hidePopover?.();
@@ -317,7 +336,14 @@ const choque = async (antes) => {
     const { incursion } = await Promise.race([import('./incursion.mjs'), new Promise((_, no) => setTimeout(no, 2500))]); if (choca9 !== yo) return; if (!V?.uni) return sigue(); const hoy = oculto ? '' : plata(V.yo.bal), nv = V.tab.filter((t) => !antes?.ids.includes(t.id)), nus = nv.map(nom9).join(' y '), rg = antes && !antes.uni && !V.yo.out && !oculto && V.news.find((x) => x.c > 0 && /^Se agregó .*El banco le dio/.test(x.m))?.c;
     const mundos = antes?.uni ? [{ todos: 1, n: 'Tu mundo', c1: '#1fb27a', c2: '#0a2a4a', tapa: '', bal: '' }, ...nv.map((t) => mundo9(t))] : V.tab.map((t) => mundo9(t, antes?.ids.includes(t.id) ? antes.bal : ''));
     const texto = !antes ? `Todos los tableros usan esta tarjeta.${hoy ? ` Empiezas con <b>${hoy}</b>.` : ''}` : antes.uni ? `${nus} ya usa la misma tarjeta.` : `${hoy ? `Tus ${antes.bal} se cambiaron al dinero de esta tarjeta.` : 'Tu dinero se cambió al de esta tarjeta.'}${rg ? ` El banco te dio <b>${plata(rg)}</b> más.` : ''}`;
-    m9 = choca9 = incursion({ mundos, carta: unaT(V.yo.tab, 1), texto, suena, vibra: (x) => navigator.vibrate?.(x), alFin: sigue });
+    // El narrador cuenta la incursión con voz de película y la animación va a su paso. Todos empiezan a la misma hora.
+    const nt = antes && V.news.find((x) => /^Se agregó /.test(x.m))?.t, h9 = nt ? aMiHora(nt, 0) + 3200 - performance.now() : 0; if (h9 > 0 && h9 < 3500) { await new Promise((r) => setTimeout(r, h9)); if (choca9 !== yo) return; if (!V?.uni) return sigue(); }
+    let ritmo, dichas = []; if (narra() && !mudo) {
+      const vz = (t) => TABLA[t.ed] || '', P9 = incursionDicha(V.tab.map(vz), antes?.uni ? nv.map(vz) : null), mide = (f) => { const cl = audios(f, V.pl); return cl.every((k) => GRABADOS[k]) ? duraN(cl) : 700 + enTexto(f, V.pl).length * 72; }, [m1, m2, m3] = P9.map(mide);
+      alistaVoz(P9.flatMap((f) => audios(f, V.pl)).filter((k) => GRABADOS[k])); calla(); const G = Math.max(2700, m1 + 350), K = G + Math.max(1200, m2 + 250); ritmo = { GOLPE: G, CARTAS: K, LISTO: K + 1300, SOLA: K + Math.max(10000, m3 + 5000) };
+      const e9 = performance.now() + 120; dichas = [dilo(P9[0], e9), dilo(P9[1], e9 + G + 150), dilo(P9[2], e9 + K + 500)];
+    }
+    m9 = choca9 = incursion({ mundos, ritmo, alSaltar: () => dichas.forEach(quitaN), carta: unaT(V.yo.tab, 1), texto, suena, vibra: (x) => navigator.vibrate?.(x), alFin: sigue });
   } catch { sigue(); }
 };
 const recibe = (v, luego) => {
@@ -336,6 +362,7 @@ const recibe = (v, luego) => {
   if (v.ev && v.ev.id !== visto) { visto = v.ev.id; if (!a) pinta(); toca(v.ev, dif, triste); } else { if (activo && !v.ev && Date.now() > finEv + 400) { corta?.(); corta = null; clearTimeout(porAbrir); activo = false; } if (dif) { suena(dif > 0 ? 'entra' : triste ? 'paga' : 'sale'); const nt = v.tx.filter((x) => !a.tx.some((y) => y.f === x.f)), z = nt[0]; luzDinero(dif, z && nt.every((x) => x.a === z.a && x.b === z.b && x.por === z.por) ? z : null); } if (!activo) fin(); }
   if (escLink) { const l = escLink; escLink = null; pendientes.push(() => desdeEsc(l)); }
   if (pagoLink) { const l = pagoLink; pagoLink = null; pendientes.push(() => desdeLink(l)); }
+  narraLista(v, a); if (!a && narra()) alistaVoz([...new Set([0, 1, 2].flatMap((s) => v.pl.flatMap((_, i) => audios(turnoDe(i, s), v.pl))))].filter((k) => GRABADOS[k]));
   despacha();
 };
 const sondear = async () => {
@@ -419,7 +446,10 @@ const elijeHeroe = () => {
   <div class="hero">${Object.entries(PODERES).filter(([i, x]) => x.f === f && (x.fis || form.ocupados.some((z) => z[0] === i))).map(([i, x]) => { const o = form.ocupados.find((z) => z[0] === i); return `<button type="button" data-a="heroe" data-v="${i}" aria-pressed="${k === i}" style="--c:${x.c}">${icono(i)}${x.n}<small>${o ? 'Es de ' + esc(o[1]) : x.t}</small></button>`; }).join('')}</div>
   ${p ? `<div class="panel poder" id="elegido"><div class="fila">${icono(k)}<div><small>${p.n}</small><b>${p.t}</b></div></div><p>${pesos(p.d)}</p>${Object.entries(FAMILIAS).map(([i, t]) => `<p><b>Además, en ${t}:</b> ${pesos(textoFamilia(k, i))}</p>`).join('')}<p class="mut">${cuando(k)} Una vez por vuelta: cuando cobras Salida vuelve a estar listo. ${!V || V.uni ? '' : 'Las cantidades cambian al dinero de cada tablero.'}</p></div>` : ''}`;
 };
-const datosYo = () => `<h2>Tú</h2>${campo('nombre', 'Tu nombre', form.nombre || guarda.get('nombre') || '', 'maxlength="18"')}${elijeHeroe()}<div class="err" role="alert"></div>`;
+// Nombres que sabe decir el narrador, para tocarlos en vez de escribirlos.
+const noms = (t) => { const s = conocido(t), l = parecidos(t, 7).filter((n) => n !== t.trim()).slice(0, 6); return `${t.trim() ? `<button type="button" class="oye" data-a="nomOye"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 10.5h5L15 5v18l-6-5.5H4z" fill="var(--yel)" stroke="#14161f" stroke-width="2" stroke-linejoin="round"/><path d="M19 10a6 6 0 0 1 0 8M22 6.5a11 11 0 0 1 0 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>${s ? `El narrador te dirá <b>${esc(s)}</b>` : 'Escucha cómo suena'}</span></button>` : '<small>El narrador dice estos nombres</small>'}${l.length ? `<div>${l.map((n) => `<button type="button" data-a="nomPon" data-v="${n}">${n}</button>`).join('')}</div>` : ''}`; };
+document.addEventListener('input', (e) => { if (e.target.id === 'nombre') $('#noms').innerHTML = noms(e.target.value); });
+const datosYo = () => `<h2>Tú</h2>${campo('nombre', 'Tu nombre', form.nombre || guarda.get('nombre') || '', 'maxlength="18" autocomplete="off"')}<div id="noms" class="noms">${noms(form.nombre || guarda.get('nombre') || '')}</div>${elijeHeroe()}<div class="err" role="alert"></div>`;
 // --- Portadas de las cajas
 const caratula = (ed, tid) => {
   const e = EDICIONES.find((x) => x.id === ed) || EDICIONES.at(-1), mia = guarda.get('fotos')?.[ed]?.caja, id = tid && `${tid}_caja`, v = id && V?.fotos?.[id];
@@ -1033,7 +1063,7 @@ const MM = {
   poderes: () => poderesMesa(),
   estilos: () => { estG = (DISD[estMio('sd')] || DISD.clasico)[2]; return '<h2>Tus diseños</h2><p class="mut">Solo son adorno. Todos los ven cuando te toca.' + (V.rojos ? ' El dado rojo siempre retrocede.' : '') + '</p><div class="estl"><div class="ver"><b id="estn" aria-live="polite"></b><button data-a="estS">Sorpresa</button><div id="estv"></div></div><div id="este" class="estl"></div></div>'; },
   avisos: () => `<h2>Avisos de la mesa</h2>${V.news.map((x) => `<div class="li"><div>${esc(noticia(x))}</div><span class="mut">${new Date(x.t).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}</span></div>`).join('')}`,
-  ajustes: () => `<h2>Ajustes</h2><div class="ocho tres8"><button data-a="mudo">${mudo ? 'Prender los sonidos' : 'Apagar los sonidos'}</button><button data-a="pila">${brisa.quieta() ? 'Prender las animaciones' : 'Ahorrar pila'}</button><button data-a="guiaNo">${guiado() ? 'Apagar la guía' : 'Prender la guía'}</button><button data-a="quiebra">Declarar bancarrota</button><button data-a="salir">Salir en este celular</button></div>`,
+  ajustes: () => `<h2>Ajustes</h2><div class="ocho tres8"><button data-a="mudo">${mudo ? 'Prender los sonidos' : 'Apagar los sonidos'}</button><button data-a="narra">${narra() ? 'Apagar el narrador' : 'Prender el narrador'}</button><button data-a="pila">${brisa.quieta() ? 'Prender las animaciones' : 'Ahorrar pila'}</button><button data-a="guiaNo">${guiado() ? 'Apagar la guía' : 'Prender la guía'}</button><button data-a="quiebra">Declarar bancarrota</button><button data-a="salir">Salir en este celular</button></div>`,
   admin: () => `<h2>Administrar</h2><div class="err" role="alert"></div><div class="ocho tres8"><label class="dibus">${dib('camara')}Poner mis dibujos<input type="file" id="dibus" accept=".json,application/json"></label>${V.fin || V.orden.length < 2 || !V.toca ? '' : `<button data-a="salta">${V.espera && V.espera !== V.toca ? `Seguir sin esperar a ${nom(V.espera)}` : `Saltar el turno de ${nom(V.toca)}`}</button>`}<button data-a="acomoda">Corregir la ficha de un jugador</button>${V.manual.length ? '<button data-a="manual">Corregir propiedades escritas a mano</button>' : ''}<button data-a="modoRojos">Dados para atrás</button><button data-a="modoCasas">Cuándo poner casas</button><button data-a="repartir">Repartir dinero a todos</button><button data-a="mastab">Agregar otro tablero</button>${V.sin ? '' : '<button data-a="expansion" data-v="sinergias">Prender las ayudas entre juegos</button>'}${EXPANSIONES.filter((e) => !V.exp[e[0]]).map((e) => `<button data-a="expansion" data-v="${e[0]}">${e[1]}</button>`).join('')}${V.fin ? '' : '<button data-a="fin">Terminar partida</button>'}<button class="roja" data-a="borraMesa">Borrar esta mesa</button></div>`,
 };
 const pintaFajos = () => { const d = $('#fajos'); if (!d) return; const t = TD($('#mon').value); d.innerHTML = oculto ? '<p class="mut">Saldo oculto.</p>' : `<div class="big" style="font-size:30px${V.yo.bal > 0 ? '' : ';margin-bottom:10px'}">${dinero(t, V.yo.bal)}</div>${V.yo.bal > 0 ? '<p class="mut" style="margin:0 0 10px">Esto alcanzas a pagar con los precios de hoy.</p>' : ''}${fajos(t, V.yo.bal)}`; };
@@ -1329,7 +1359,9 @@ const A = { ...OF.acciones, ...SO.acciones,
   fin() { pregunta('¿Terminar y mostrar cuánto tiene cada quien?', 'fin2', 'Terminar partida'); }, fin2() { op({ t: 'terminar' }); },
   quiebra() { pregunta('¿Declarar bancarrota? Sales del juego y pierdes tus propiedades. Se las queda quien te cobra renta. Si no debes renta, se las queda el banco. Antes revisa si tienes dinero en la Bolsa o en tu Guardadito.', 'quiebra2', 'Sí, bancarrota'); }, quiebra2() { op({ t: 'bancarrota' }); },
   salir() { abrir('<h2>¿Salir de la mesa?</h2><p>Tu lugar se queda guardado en este celular. Vuelves con un toque.</p><div class="stack"><button class="blue" data-a="salir2">Salir</button><button data-a="salirO">Salir y olvidar mi lugar aquí</button></div>'); }, salirO() { const { code: c, tok: t } = ses; A.salir2(); olvidaMesa(c, t); pinta(); },
-  otraMesa(c) { A.salir2(); form.code = c; pinta(); A.buscar(); }, pila() { const x = !brisa.quieta(); guarda.set('pila', x); brisa.ahorrar(x); A.mm('ajustes'); toast(x ? 'Fondos quietos: gasta menos pila' : 'Animaciones prendidas'); }, mudo() { mudo = !mudo; guarda.set('mudo', mudo); silencio(mudo); if (!mudo) suena('entra'); pinta(); if ($('#dlg').open) A.mm('ajustes'); },
+  otraMesa(c) { A.salir2(); form.code = c; pinta(); A.buscar(); }, narra() { const x = !narra(); guarda.set('narra', x); calla(); A.mm('ajustes'); if (x) { if (mudo) return toast('Prende también los sonidos'); relata([], '¡Aquí está su narrador!'); } toast(x ? 'El narrador habla en este celular' : 'El narrador ya no habla en este celular'); },
+  nomPon(v) { $('#nombre').value = v; form.nombre = v; $('#noms').innerHTML = noms(v); A.nomOye(); }, nomOye() { const n = $('#nombre').value.trim(); if (!n) return; if (mudo) return toast('Prende los sonidos para oírlo'); const pl = [{ n }], f = turnoDe(0, 0), cl = audios(f, pl); calla(); relata(cl.every((k) => GRABADOS[k]) ? cl : [], enTexto(f, pl)); },
+  pila() { const x = !brisa.quieta(); guarda.set('pila', x); brisa.ahorrar(x); A.mm('ajustes'); toast(x ? 'Fondos quietos: gasta menos pila' : 'Animaciones prendidas'); }, mudo() { mudo = !mudo; guarda.set('mudo', mudo); silencio(mudo); if (!mudo) suena('entra'); pinta(); if ($('#dlg').open) A.mm('ajustes'); },
   verSalas() { listaSalas(); },
   borraMesa(c) { c ||= ses.code; pregunta(`¿Borrar la mesa ${esc(c)}? Se borra para todos los jugadores. No se puede recuperar.`, 'borraMesa2', 'Sí, borrar', c); },
   borraMesas() { pregunta(`¿Borrar tus ${salas().length} mesas? Se borran para todos los jugadores. No se pueden recuperar.`, 'borraMesa2', 'Sí, borrar todas', '*'); },

@@ -1,6 +1,6 @@
 // Atiende las peticiones de los celulares. "almacen" guarda mesas: leer(code) -> {M, marca} | null, y guardar(code, M, marca) -> bool. borrar(code) quita la mesa y sus fotos.
 import { randomInt } from 'node:crypto';
-import { crear, unir, vuelvo, deja, operar, ver, foto, emote, emotes, tictac, vivoEv, jalon, estilo, borrable, reloj, precios, Falla } from './juego.mjs';
+import { crear, unir, vuelvo, deja, operar, ver, foto, emote, emotes, tictac, vivoEv, jalon, estilo, borrable, reloj, precios, anuncia, Falla } from './juego.mjs';
 
 import { FISICAS } from '../public/poderes.mjs';
 // Quien ya estaba en una mesa vieja con otra ficha sí puede volver a entrar.
@@ -8,7 +8,9 @@ const deCaja = (d, M) => { if (!FISICAS.includes(d.h) && !M?.pl.some((p) => p.h 
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const codigo = () => Array.from({ length: 5 }, () => LETRAS[randomInt(LETRAS.length)]).join('');
 
-export const atender = async (almacen, d) => {
+// Toda respuesta dice a qué hora llegó y a qué hora salió, para poner en hora a los celulares.
+export const atender = async (almacen, d) => { const a = Date.now(), r = await atiende(almacen, d); if (r[1] && typeof r[1] === 'object' && r[0] === 200 && d?.a !== 'paquete') Object.defineProperty(r[1], 'toJSON', { value() { return { ...this, hr: [a, Date.now()] }; } }); return r; };
+const atiende = async (almacen, d) => {
   try {
     if (d?.a === 'crear') {
       for (let i = 0; i < 5; i++) {
@@ -32,7 +34,7 @@ export const atender = async (almacen, d) => {
       if (d.a === 'borrar') { borrable(M, d.tok); await almacen.borrar(code); return [200, { ok: 1 }]; }
       if (d.a === 'ver') {
         // El reloj avanza con quien pregunta. Los precios nuevos no cuentan como jugada: solo bajan ellos.
-        const r = reloj(M); if (r > 1) M.v++; if (r && !(await almacen.guardar(code, M, g.marca))) continue;
+        const r = reloj(M), an = anuncia(M); if (r > 1 || an) M.v++; if ((r || an) && !(await almacen.guardar(code, M, g.marca))) continue;
         const r2 = M.v !== d.v ? ver(M, d.tok) : d.b === undefined || d.b === (M.rel?.n || 0) ? { igual: 1 } : { igual: 1, ...precios(M, d.tok) }, em = emotes(M), rit = tictac(M), viv = vivoEv(M); return [200, { ...r2, ...(em.length ? { em } : {}), ...(rit === undefined ? {} : { rit }), ...(viv ? { viv } : {}) }];
       }
       // Los jalones de la cuerda no cuentan como jugada: van sumados y, si dos chocan, el siguiente envío lo arregla.
@@ -54,7 +56,7 @@ export const atender = async (almacen, d) => {
       if (d.a === 'unir') { deCaja(d, M); r = unir(M, d); }
       else if (d.a === 'op') r = (reloj(M, Date.now(), 1), operar(M, d.tok, d.op, d.k));
       else throw new Falla('Petición desconocida');
-      M.v++;
+      anuncia(M); M.v++;
       if (await almacen.guardar(code, M, g.marca)) return r.error ? [400, r] : [200, d.a === 'op' ? { ...r, vista: ver(M, d.tok) } : { ...r, code }];
     }
     return [503, { error: 'La mesa está ocupada. Intenta otra vez' }];

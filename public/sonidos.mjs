@@ -4,7 +4,7 @@
 let ctx = null, sale = null, eco = null, soplo = null, mudo = false, siesta = 0, dormido = false;
 // Si nada suena en 20 segundos, el sonido del celular se apaga para no gastar pila. Se prende solo con lo siguiente que suene.
 const arrulla = () => { clearTimeout(siesta); siesta = setTimeout(() => { if (ctx?.state === 'running') { dormido = true; ctx.suspend(); } }, 20000); siesta.unref?.(); };
-export const silencio = (x) => { mudo = !!x; if (mudo && ctx) ctx.suspend(); else ctx?.resume(); };
+export const silencio = (x) => { mudo = !!x; if (mudo) calla(); if (mudo && ctx) ctx.suspend(); else ctx?.resume(); };
 // La salida: todo pasa por un filtro que quita lo chillón, y una parte por un eco corto y suave.
 const arma = () => {
   const lim = ctx.createDynamicsCompressor(), f = ctx.createBiquadFilter(), g = ctx.createGain(); f.type = 'lowpass'; f.frequency.value = 7200; f.Q.value = 0.3; g.gain.value = 0.62; g.connect(f).connect(lim).connect(ctx.destination); sale = g;
@@ -121,8 +121,29 @@ export const clave = (n) => n.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/
 export const trae = (n) => { const k = clave(n); if (!VOZ.has(k)) { VOZ.set(k, null); fetch(`voz/${k}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => VOZ.set(k, b), () => VOZ.delete(k)); } };
 export const voz = (n) => { const b = VOZ.get(clave(n)); if (mudo || !b) return false; despierta(); if (!ctx) return false; const c = {}; calla(); dice = c; const va = () => ctx.decodeAudioData(b.slice(0)).then((z) => { if (dice !== c || mudo) return; const s = ctx.createBufferSource(); s.buffer = z; s.connect(ctx.destination); s.start(); c.s = s; });
   (ctx.state === 'running' ? va() : ctx.resume().then(() => { dormido = false; return va(); })).catch(() => {}); return true; };
-export const calla = () => { try { dice?.s?.stop(); } catch {} dice = null; try { globalThis.speechSynthesis?.cancel(); } catch {} };
-export const habla = (t) => { if (mudo || !t || !globalThis.speechSynthesis) return; try { calla(); const u = new SpeechSynthesisUtterance(t), l = speechSynthesis.getVoices(); u.voice = l.find((z) => /es[-_]MX/i.test(z.lang)) || l.find((z) => /es[-_](US|419)/i.test(z.lang)) || l.find((z) => /^es/i.test(z.lang)) || null; u.lang = u.voice?.lang || 'es-MX'; u.rate = 0.95; speechSynthesis.speak(u); } catch {} };
+// El narrador. Cada frase trae la hora en que empieza (performance.now), la misma en todos los celulares.
+// Si un celular va tarde, entra a media frase para ir parejo con los demás. Si falta un audio, la lee la voz del celular.
+let filaN = [], libreN = performance.now(); const HECHO = new Map();
+const audioN = async (k) => { if (HECHO.has(k)) return HECHO.get(k); trae(k); for (let i = 0; i < 40 && VOZ.has(k) && !VOZ.get(k); i++) await new Promise((r) => setTimeout(r, 60)); const b = VOZ.get(k); if (!b || !ctx) return null; const z = await ctx.decodeAudioData(b.slice(0)); HECHO.set(k, z); return z; };
+const suenaN = async (c) => {
+  const lee = () => { const v = c.en - performance.now(); if (v < -2500 || !globalThis.speechSynthesis) return; c.t = setTimeout(() => { if (c.no || mudo) return; try { const u = lectora(c.x); u.rate = 1.05; c.u = u; speechSynthesis.speak(u); } catch {} }, Math.max(0, v)); };
+  if (!c.cl.length) return lee(); despierta(); if (!ctx) return lee();
+  try {
+    if (ctx.state !== 'running') { await ctx.resume(); dormido = false; } const l = await Promise.all(c.cl.map(audioN)); if (c.no || mudo) return; if (!l.every(Boolean)) return lee();
+    let t = ctx.currentTime + (c.en - performance.now()) / 1000 - (ctx.outputLatency || 0); c.l = [];
+    for (const [i, z] of l.entries()) { const s = ctx.createBufferSource(), tarde = Math.max(0, ctx.currentTime + 0.02 - t); s.buffer = z; s.clave = c.cl[i]; s.connect(ctx.destination); if (tarde < z.duration) { s.start(t + tarde, tarde); c.l.push(s); } t += c.ds[i] ? c.ds[i] / 1000 : z.duration; }
+  } catch { if (!c.no) lee(); }
+};
+// dura: cuánto dura la frase en ms. Sale de la lista de audios, no del celular, para que la que sigue empiece igual en todos.
+export const relata = (cl, x, en = performance.now(), dura = 700 + x.length * 72, justo = 0, ds = []) => { if (mudo || !x || document.hidden) return null; if (justo && libreN > en + 700) return null; const c = { cl, x, ds, pide: en, en: Math.max(en, libreN) }; c.fin = c.en + dura + 150; libreN = c.fin; filaN = filaN.filter((q) => q.en + 20000 > performance.now()).concat(c); suenaN(c); return c; };
+// Quita una frase que ya no viene al caso, sin tocar las demás.
+export const quitaN = (c) => { if (Array.isArray(c)) return c.forEach(quitaN); if (!c || c.no) return; c.no = 1; clearTimeout(c.t); for (const s of c.l || []) try { s.stop(); } catch {} filaN = filaN.filter((q) => q !== c); libreN = Math.max(0, ...filaN.map((q) => q.fin)); };
+// Si el narrador va atrasado, salta lo viejo que aún no decía y cuenta lo nuevo.
+export const alCorriente = (en) => { for (const c of [...filaN]) if (c.pide < en && c.en >= en) quitaN(c); };
+export const alistaVoz = (l) => { for (const k of l) trae(k); };
+export const calla = () => { libreN = 0; for (const c of filaN) { c.no = 1; clearTimeout(c.t); for (const s of c.l || []) try { s.stop(); } catch {} } filaN = []; try { dice?.s?.stop(); } catch {} dice = null; try { globalThis.speechSynthesis?.cancel(); } catch {} };
+const lectora = (t) => { const u = new SpeechSynthesisUtterance(t), l = speechSynthesis.getVoices(); u.voice = l.find((z) => /es[-_]MX/i.test(z.lang)) || l.find((z) => /es[-_](US|419)/i.test(z.lang)) || l.find((z) => /^es/i.test(z.lang)) || null; u.lang = u.voice?.lang || 'es-MX'; return u; };
+export const habla = (t) => { if (mudo || !t || !globalThis.speechSynthesis) return; try { calla(); const u = lectora(t); u.rate = 0.95; speechSynthesis.speak(u); } catch {} };
 export const suena = (k, x) => { const f = TS[tema]?.[k] || S[k]; if (mudo || !f) return false; despierta(); if (dormido && ctx) { const t = performance.now(); ctx.resume().then(() => { dormido = false; if (mudo) ctx.suspend(); else if (performance.now() - t < 600) f(x); }).catch(() => {}); return true; } if (!ctx || ctx.state !== 'running') return false; try { f(x); return true; } catch { return false; } };
 
 // Qué suena para mí al ver el resultado. dif: cuánto cambió mi saldo. triste: me cobraron o me descontaron.

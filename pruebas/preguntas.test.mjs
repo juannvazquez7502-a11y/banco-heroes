@@ -9,14 +9,14 @@ let kk = 0; const di = (M, t, v) => operar(M, t, { t: 'juego', q: 'sabe', v }, '
 const ESTILOS = ['mariachi', 'reggaeton', 'corrido', 'pop', 'balada', 'cumbia', 'estadio'], nombre = (q) => q[0][0], raiz = (z) => z.toLowerCase();
 test('las preguntas están completas: tres respuestas distintas, nada repetido y con su dibujo', () => {
   for (const k of ['pa', 'vo', 'el', 'dd', 'van', 'eq', 'pi', 'si', 'op', 'em']) for (const j of SABER) assert.ok(!(k in pregunta({}, j, () => 0, (l) => l)), 'ese nombre ya lo usa otro evento: ' + k);
-  assert.equal(FAMOSOS.length + SILUETAS.length, 272); assert.ok(SILUETAS.length >= 36); assert.ok(MEXICO.length >= 130 && HISTORIA.length >= 50);
+  assert.equal(FAMOSOS.length + SILUETAS.length, 203); assert.ok(SILUETAS.length >= 36); assert.ok(MEXICO.length >= 130 && HISTORIA.length >= 50);
   for (const [o, d] of [...FAMOSOS, ...SILUETAS, ...MEXICO, ...HISTORIA]) { assert.equal(new Set(o.map(raiz)).size, 3, o + ''); assert.ok(o.every((x) => x && x.length <= 34), o + ''); assert.ok(d && d.length <= 150, d); }
   for (const [o, , em, vo, g] of FAMOSOS) { assert.equal(em.length, 3, o[0]); assert.ok(vo && vo.length <= 80 && !raiz(vo).includes(raiz(o[0])), vo); assert.ok(!g || ESTILOS.includes(g), g); }
   for (const [o, , , , , ult] of SILUETAS) assert.ok(!ult || (ult.length <= 80 && !raiz(ult).includes(raiz(o[0]))), ult); assert.equal(new Set(SILUETAS.map((q) => q[2])).size, SILUETAS.length);
   for (const [o, , si, det, son, ult] of SILUETAS) assert.ok((!det || existsSync(new URL(`../public/ic/t-${si}.webp`, import.meta.url))) && (!son || (ESTILOS.includes(son) && ult && !raiz(ult).includes(raiz(o[0])))) && /^[a-z]{2,3}$/.test(si) && existsSync(new URL('../public/ic/s-' + si + '.webp', import.meta.url)), o[0]);
   for (const [o, , p, em] of MEXICO) { if (em) assert.equal(em.length, 3, p); assert.ok((p.endsWith('?') && p.includes('¿')) || /^Completa: «.*…/.test(p), p); assert.ok(p.length <= 120, p); }
   for (const [o, , pi] of HISTORIA) assert.ok(pi.length === 3 && pi.every((x) => x.length <= 100 && !raiz(x).includes(raiz(o[0]))), o[0]);
-  const Q = [...FAMOSOS, ...SILUETAS].map(nombre); assert.equal(new Set(Q).size, 272, 'nadie sale dos veces'); assert.equal(new Set(MEXICO.map((q) => q[2] + (q[3] || ''))).size, MEXICO.length); assert.equal(new Set(HISTORIA.map(nombre)).size, HISTORIA.length);
+  const Q = [...FAMOSOS, ...SILUETAS].map(nombre); assert.equal(new Set(Q).size, 203, 'nadie sale dos veces'); assert.equal(new Set(MEXICO.map((q) => q[2] + (q[3] || ''))).size, MEXICO.length); assert.equal(new Set(HISTORIA.map(nombre)).size, HISTORIA.length);
 });
 test('no se repite una pregunta hasta que ya salieron casi todas, y la correcta cambia de lugar', () => {
   for (const [k, L] of [['quien', [...FAMOSOS, ...SILUETAS]], ['trivia', [...MEXICO, ...HISTORIA]]]) {

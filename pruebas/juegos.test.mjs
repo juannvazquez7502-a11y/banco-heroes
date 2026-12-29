@@ -60,7 +60,7 @@ test('Si nadie juega o se van, el dinero regresa y la partida sigue', () => {
   { const { M, tk, id } = mesa(4), r = suelta(M, 'penales'), b = sal(M), o = id.findIndex((q) => q !== r.tira && q !== r.para); op(M, tk[o], { q: 'apuesta', v: 0, m: 10 }); M.pl.find((p) => p.id === r.tira).out = 1; M.hasta = 0; vence(M); assert.equal(M.pl[o].bal, b[o]); assert.equal(M.sorp.r, null); }
 });
 test('En la mesa de verdad: el jalón viaja aparte y la consulta trae la cuenta', async () => {
-  const { M, tk } = mesa(2), r = suelta(M, 'cuerda'); T = r.ini + 2000; M.v = 5; let G = structuredClone(M); const al = { leer: async () => ({ M: structuredClone(G), marca: G.v }), guardar: async (_, m, v) => { if (v !== G.v) return false; G = structuredClone(m); return true; } };
+  const { M, tk } = mesa(2), r = suelta(M, 'cuerda'); T = r.ini + 2000; M.v = 5; (await import('../src/juego.mjs')).anuncia(M); let G = structuredClone(M); const al = { leer: async () => ({ M: structuredClone(G), marca: G.v }), guardar: async (_, m, v) => { if (v !== G.v) return false; G = structuredClone(m); return true; } };
   assert.equal((await atender(al, { a: 'jala', code: 'ABCDE', tok: tk[0], n: 9 }))[0], 200); const [, j] = await atender(al, { a: 'ver', code: 'ABCDE', tok: tk[1], v: 5 }); assert.equal(j.igual, 1); assert.equal(j.viv.ja[M.pl[0].id], 9); assert.equal((await atender(al, { a: 'jala', code: 'ABCDE', tok: 'x', n: 9 }))[0], 400);
 });
 void JALA; void FICHAS; void TOPE; void CONAPUESTA;

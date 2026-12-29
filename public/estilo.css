@@ -203,3 +203,5 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}html:has(#ev[open] .r3)
 .tr86 select{width:auto;min-width:104px;flex:none;margin:0}
 .tr86.si{background:color-mix(in srgb,var(--g) 16%,transparent)}
 .tr86c{display:flex;align-items:center;gap:10px;font-weight:700}.tr86c svg,.tr86c img{width:32px;height:32px;flex:none}
+
+.noms{margin:-4px 0 18px}.noms small{display:block;color:var(--mut);font-size:15px;margin-bottom:6px}.noms div{display:flex;flex-wrap:wrap;gap:8px}.noms div button{min-height:44px;border-radius:22px;padding:4px 16px}.noms .oye{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-bottom:10px;font-weight:500}.noms .oye svg,.noms .oye img{width:28px;height:28px;flex:none}
