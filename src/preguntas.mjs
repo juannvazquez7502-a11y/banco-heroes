@@ -261,6 +261,11 @@ export const SILUETAS = [
   [["Gabito Ballesteros","Natanael Cano","Xavi"],"A los 8 años aprendió a tocar la guitarra. De niño estuvo en un mariachi infantil y también aprendió trompeta y violín.","git",0,"corrido","Con Peso Pluma y Junior H canta la canción «Lady Gaga». Es de Sonora.",1],
   [["Yahritza y su Esencia","Eslabon Armado","Grupo Frontera"],"En 2022, a los 15 años, Yahritza fue la artista latina más joven en el Hot 100 de Billboard. Ese año los nominaron al Latin Grammy.","giu",0,"corrido","Tres hermanos del estado de Washington. Cantan «Soy el único».",1],
   [["Sergio Vega","Valentín Elizalde","Chalino Sánchez"],"Creció en un ejido de Sonora, en una familia de 13 hijos. De joven cantó con sus hermanos en el grupo Los Hermanos Vega.","giv",0,"corrido","Cantante norteño de «Dueño de ti». Su apodo viene de un guerrero zulú.",1],
+  [["Alana Flores","AriGameplays","Rivers"],"Es presidenta de Raniza FC. Su equipo fue el primer campeón de la Kings League Américas: ganó la final en el Estadio Azteca, en 2024.","giw",0,"","Streamer de Monterrey y presidenta de Raniza FC en la Kings League.",1],
+  [["Los Polinesios","Las Perdidas","Enchufe TV"],"Los tres hermanos son Rafa, Karen y Lesslie. Rafa es el mayor.","gix",0,"","Son tres hermanos mexicanos que graban videos juntos.",1],
+  [["Chalino Sánchez","Valentín Elizalde","Lupillo Rivera"],"Al principio su música se vendía en casetes. En 2024, uno de sus discos más queridos volvió a salir en vinilo.","giy",0,"corrido","Sinaloense que cantaba «Nieves de enero» con Los Amables del Norte.",1],
+  [["Los Cadetes de Linares","Los Tigres del Norte","Los Relámpagos del Norte"],"Homero Guerrero fundó el grupo en 1960. Se cuenta que de niño soñaba con ir a una escuela militar, y de ahí salió el nombre.","giz",0,"corrido","Norteños famosos por las canciones «No hay novedad» y «Pueblito».",1],
+  [["Lorenzo de Monteclaro","Ramón Ayala","Cornelio Reyna"],"Se llama Lorenzo Hernández. De joven cantó en un concurso de aficionados de la radio de Torreón.","gja",0,"corrido","Cantante norteño de Cuencamé, Durango. Su gran éxito es \"El ausente\".",1],
 ];
 // Preguntas de México: respuestas, dato, pregunta y emojis.
 export const MEXICO = [

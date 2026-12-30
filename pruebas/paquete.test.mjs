@@ -8,7 +8,7 @@ test('sin almacén de paquetes tampoco falla', async () => { assert.equal((await
 
 import { existsSync as hayVoz } from 'node:fs'; import { clave as claveVoz } from '../public/sonidos.mjs'; import * as PREG96 from '../src/preguntas.mjs';
 test('voz: cada personaje tiene su audio, y también la pregunta', () => {
-  const l = [...PREG96.SILUETAS, ...PREG96.FAMOSOS].map((z) => claveVoz(z[0][0])); assert.equal(l.length, 257); assert.equal(new Set(l).size, 257); const falta = new Set([]); for (const k of falta) assert.ok(l.includes(k), k); for (const k of [...l.filter((z) => !falta.has(z)), 'quiensera']) assert.ok(hayVoz(new URL('../public/voz/' + k + '.mp3', import.meta.url)), k);
+  const l = [...PREG96.SILUETAS, ...PREG96.FAMOSOS].map((z) => claveVoz(z[0][0])); assert.equal(l.length, 262); assert.equal(new Set(l).size, 262); const falta = new Set([]); for (const k of falta) assert.ok(l.includes(k), k); for (const k of [...l.filter((z) => !falta.has(z)), 'quiensera']) assert.ok(hayVoz(new URL('../public/voz/' + k + '.mp3', import.meta.url)), k);
 });
 
 // El personaje a color: solo para quien está en la mesa, solo el de la pregunta en juego y solo si la mesa tiene la clave.
