@@ -19,7 +19,7 @@ test('salida: si la app no la vio, la pides y el administrador la acepta', () =>
 const dos = (casas) => { const S = mesa(2, { casas }, [C]); S.op(0, { t: 'comprar', i: 0 }); S.M.pl.forEach((p) => { p.bal = 1e6; p.vuelta = 1; }); Object.assign(S.p(0), { usa: 1, pos: 20 }); return [S, S.M.props[0].id]; };
 test('casas: en cualquier momento, sin el color y sin estar ahí', () => {
   const [S, id] = dos('libre'); assert.equal(S.ver(0).casas, 'libre'); assert.equal(S.ver(0).props[0].tc, CON_PARTE); assert.equal(S.ver(0).props[0].ahi, 1); for (let k = 0; k < CON_PARTE; k++) S.op(0, { t: 'casa', id }); assert.equal(S.M.props[0].h, CON_PARTE); S.no(0, { t: 'casa', id }, /todo el color/); S.no(0, { t: 'casas', b: 't0', col: S.M.props[0].col }, /todo el color/);
-  S.p(0).usa = 0; S.op(0, { t: 'comprar', i: 1 }); S.p(0).bal = 1e6; const col = S.M.props[0].col; for (let k = 0; k < 8 && S.M.props.some((q) => q.h < 5); k++) S.op(0, { t: 'casas', b: 't0', col }); assert.deepEqual(S.M.props.map((q) => q.h), [5, 5]);
+  S.p(0).usa = 0; S.op(0, { t: 'comprar', i: 1 }); S.p(0).bal = 1e6; const col = S.M.props[0].col; for (let k = 0; k < 12 && S.M.props.some((q) => q.h < 5); k++) S.op(0, { t: 'casas', b: 't0', col }); assert.deepEqual(S.M.props.map((q) => q.h), [5, 5]);
 });
 test('casas: la hipoteca de otro no te estorba si no se pide el color', () => { const [S, id] = dos('libre'); S.p(1).usa = 0; S.op(1, { t: 'comprar', i: 1 }); S.M.props[1].mort = 1; S.op(0, { t: 'casa', id }); assert.equal(S.M.props[0].h, 1); });
 test('casas: solo cuando caigo ahí', () => {

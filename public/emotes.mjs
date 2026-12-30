@@ -32,13 +32,14 @@ export const emotera = ({ manda, quien, icono, esc, suena, guarda }) => {
   const globos = () => [...c.querySelectorAll('.em-o')];
   // Si se abre una pantalla completa, se muda adentro para seguir encima y poder tocarse.
   const ancla = (otra) => {
-    if (dentro) return; dentro = 1; const e = document.querySelector('#ev'), d = document.querySelector('#dlg'), p = e?.open ? e : d?.open ? d : document.body;
+    if (dentro) return; dentro = 1; const e = document.querySelector('#ev'), d = document.querySelector('#dlg'), m = document.querySelector('#mapa[open]'), p = e?.open ? e : d?.open ? d : m || document.body;
     if (!ve) { if (c.isConnected) c.remove(); dentro = 0; return; }
-    if (otra || c.parentNode !== p || !c.matches(':popover-open')) { for (const g of globos()) g.style.setProperty('--emz', `${g.t0 - performance.now()}ms`); if (c.parentNode !== p) { p.append(c); if (p === d) abre(0); } try { c.hidePopover(); } catch {} void c.offsetWidth; try { c.showPopover(); } catch {} }
+    if (otra || c.parentNode !== p || !c.matches(':popover-open')) { for (const g of globos()) g.style.setProperty('--emz', `${g.t0 - performance.now()}ms`); if (c.parentNode !== p) { p.append(c); if (p === d || p === m) abre(0); } try { c.hidePopover(); } catch {} void c.offsetWidth; try { c.showPopover(); } catch {} }
     dentro = 0;
   };
   new MutationObserver((l) => ancla(l.some((x) => x.type === 'attributes'))).observe(document.querySelector('#ev'), { attributes: true, attributeFilter: ['open'], childList: true });
   new MutationObserver((l) => ancla(l.some((x) => x.type === 'attributes'))).observe(document.querySelector('#dlg'), { attributes: true, attributeFilter: ['open'], childList: true });
+  new MutationObserver((l) => { if (l.some((x) => [...x.addedNodes, ...x.removedNodes].some((n) => n.id === 'mapa'))) ancla(); }).observe(document.body, { childList: true });
   const sale = (k, id, mio) => {
     if (!EMOTES.some((e) => e[0] === k)) return; const p = quien(id); if (!p) return; const donde = q(mio ? '.em-y' : '.em-a'); [...donde.children].find((x) => x.dataset.p === id)?.remove();
     const g = document.createElement('div'); g.className = 'em-o'; g.dataset.p = id; g.t0 = performance.now(); g.innerHTML = `<div class="em-c">${svg(k)}</div>${mio ? '' : `<span class="em-q">${icono(p.h)}<b>${esc(p.n)}</b></span>`}<span class="oir">${esc(p.n)}: ${EMOTES.find((e) => e[0] === k)[1]}</span>`;

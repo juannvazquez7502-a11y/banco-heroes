@@ -9,10 +9,10 @@ export const MODOS = [
 const CASOS = [
   ['Mandas en todas las del color', 'Puedes poner casas y hotel, aunque tengas socios.'],
   ['Mandas en unas y tienes una parte de las demás', `Tú solo puedes poner hasta ${CON_PARTE} casas, y nada más en las que mandas. Si en tu juego solo se puede poner una mejora, puedes ponerla. Para poner más, propónselo a tus socios.`],
-  ['Quieres más casas o un hotel y hay socios', 'Cualquiera que tenga una parte lo puede proponer. Todas las de ese color deben tener dueño y ninguna puede estar hipotecada. Escoges una casa más o de una vez el hotel.'],
-  ['Alguien propone construir', 'A cada socio le sale cuánto le toca pagar. Se cobra según la parte de cada quien. Lo que nadie ha comprado lo paga quien propuso.'],
+  ['Quieres más casas o un hotel y hay socios', 'Cualquiera que tenga una parte lo puede proponer. Todas las de ese color deben tener dueño y ninguna puede estar hipotecada. Escoges la propiedad, y una casa más o de una vez el hotel.'],
+  ['Alguien propone construir', 'A cada socio le sale cuánto le toca pagar. Se cobra según la parte de cada quien. Lo que nadie ha comprado lo paga quien propuso. Quien tiene otra del color también debe aceptar, pero no paga.'],
   ['Una empresa tiene propiedades de ese color', 'Los socios de la empresa también tienen que aceptar. Lo que le toca a la empresa sale de su caja.'],
-  ['Todos los socios aceptan', 'La app cobra y construye en todo el color. Desde ahí todos cobran más renta según su parte.'],
+  ['Todos los socios aceptan', 'La app cobra y construye en esa propiedad. Desde ahí todos cobran más renta según su parte.'],
   ['Un socio no quiere', 'No se construye y nadie paga. Se puede volver a proponer después.'],
   ['No tienes nada de una del color', `Depende de la regla que escogieron. Si no se pide el color, pones hasta ${CON_PARTE} casas. Si se pide, primero compra aunque sea una parte.`],
   ['Tienes una parte, pero no mandas', 'No puedes construir sin permiso, pero sí proponerlo. También cobras tu parte de la renta.'],

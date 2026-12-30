@@ -72,7 +72,7 @@ test('partida al azar: cada saldo es la suma de sus movimientos y siempre en pes
 });
 test('las casas gratis no se pagan en el intercambio forzado', () => {
   const { M, op } = arma(), a = da(M, 't0', 14, 1), b = da(M, 't0', 15, 1), c = da(M, 't0', 0, 0); M.pl[1].obra = 1; op(1, { t: 'casa', id: a.id }); assert.equal(a.h, 1); const x = M.pl[1].bal;
-  const t = M.tab[0]; M.pl[0].usa = 1; M.pl[0].pos = t.cas.indexOf('X'); op(0, { t: 'forzar', mia: c.id, suya: b.id }); assert.equal(M.pl[1].bal, x); assert.ok(!/regresó/.test(M.news.map((z) => z.m).slice(0, 3).join())); assert.equal(a.h, 0);
+  const t = M.tab[0]; M.pl[0].usa = 1; M.pl[0].pos = t.cas.indexOf('X'); op(0, { t: 'forzar', mia: c.id, suya: a.id }); assert.equal(M.pl[1].bal, x); assert.ok(!/regresó/.test(M.news.map((z) => z.m).slice(0, 3).join())); assert.equal(a.h, 0);
 });
 // --- casos de los revisores
 const cuadran = (M) => { for (const q of M.pl) { const s = M.tx.reduce((z, x) => z + (x.b === q.id ? x.c : 0) - (x.a === q.id ? x.c : 0), 0); assert.equal(q.bal, s, q.n); assert.equal(q.bal % 100, 0, q.n + ' ' + q.bal); } };

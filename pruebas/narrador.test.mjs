@@ -17,8 +17,8 @@ test('cuenta la jugada con nombre y casilla, y no confunde a Juan con Juan Carlo
   assert.match(texto(turno(1, 0), pl), /Marisol!$/);
 });
 test('cada pedazo tiene su frase y su audio con nombre válido', () => {
-  const f = cuenta([{ k: 'turno', m: 'Juan avanza 12' }, { k: 'turno', m: 'Juan cayó en Chihuahua / Coahuila y puede comprarla por {$}' }], pl, 0); for (const a of audios(f, pl)) assert.match(a, /^n[nlfepc][a-z0-9]+$/); assert.deepEqual(audios(turno(2, 0), pl).slice(1), ['nnjuan', 'nncarlos']);
-  assert.ok(Object.values(DICE).every((x) => x && x.length < 80)); assert.ok(Object.entries(GRABADOS).every(([x, d]) => /^n[nlfepc][a-z0-9]+$/.test(x) && d > 100 && d < 9500));
+  const f = cuenta([{ k: 'turno', m: 'Juan avanza 12' }, { k: 'turno', m: 'Juan cayó en Chihuahua / Coahuila y puede comprarla por {$}' }], pl, 0); for (const a of audios(f, pl)) assert.match(a, /^(_a|n[nlfepc][a-z0-9]+)$/); assert.deepEqual(audios(turno(2, 0), pl).slice(1), ['nnjuan', 'nncarlos']);
+  assert.ok(Object.values(DICE).every((x) => x && x.length < 80)); assert.equal(audios([[{ f: 'y' }], [{ f: 'a' }]], pl).join(), 'nfy,_a,nfa', 'pausa entre frases'); assert.ok(Object.entries(GRABADOS).every(([x, d]) => /^(_a|n[nlfepc][a-z0-9]+)$/.test(x) && d > 100 && d < 9500));
 });
 
 test('dice los números y las cantidades como se ven escritas', () => {
@@ -50,7 +50,7 @@ test('vuelo, cambio forzado, lector de fortuna e incursión', () => {
   const o = (t) => ({ lana: () => '$200', tabla: () => t }), d2 = (m, t = '', s = 0) => texto(cuenta([{ k: 'turno', m }], pl, s, o(t)), pl);
   assert.equal(d2('Juan voló a Sonora'), '¡Abrochen sus cinturones! ¡Vamos a despegar! ¡Juan voló hasta Sonora! ¡Aterrizaje perfecto! ¡Gracias por volar con Puro Billete!');
   assert.match(d2('Juan voló a Sonora, de Mexicano. Al volar no se cobra Salida', 'México'), /Juan voló hasta Sonora! ¡México! ¡Tierra de fiesta y sabor! .*no se cobra la Salida/);
-  assert.match(d2('Juan cambió Sonora por Jalisco'), /Cambio forzado! ¡Juan se queda con Jalisco! ¡Y a cambio entrega Sonora! ¡Ni modo/); assert.match(d2('Juan cambió Sonora por Jalisco. El banco le regresó a José lo que costó lo construido en ese color'), /con Jalisco! ¡Y a cambio entrega Sonora! ¡Y las casas/);
+  assert.match(d2('Juan cambió Sonora por Jalisco'), /Cambio forzado! ¡Juan se queda con Jalisco! ¡Y a cambio entrega Sonora! ¡Ni modo/); assert.match(d2('Juan cambió Sonora por Jalisco. El banco le regresó a José lo que costó lo construido ahí'), /con Jalisco! ¡Y a cambio entrega Sonora! ¡Ni modo/);
   assert.match(d2('A Juan le salió la carta Tesoro en Asgard'), /Juan sacó una carta.*destino.*Tesoro en Asgard/); assert.ok(!/Lanza/.test(d2('A Juan le tocó Lanza telaraña y se lo quita a José')) || GRABADOS.nclanzatelarana, 'sin audio no la lee'); assert.ok(Object.keys(GRABADOS).filter((k) => k.startsWith('nc')).length >= 12); assert.match(d2('A Juan le salió la carta Algo nuevo'), /Juan sacó una carta/); assert.match(d2('Juan cambió a X sin pasar por Salida'), /tablero desconocido/);
   assert.ok(Object.keys(CARTAS_DICHAS).length > 40); const t = (a, b) => incursionDicha(a, b).map((f) => texto(f, pl)); assert.match(t(['México', 'Marvel'])[0], /incursión.*Dos tableros.*México! ¡Marvel!/); assert.match(t(['México', 'Marvel', 'Monopoly'], ['Monopoly'])[0], /nuevo tablero.*Monopoly!$/); assert.match(t(['', '', ''])[0], /Tres tableros.*desconocido!$/); assert.match(t(['México', 'Marvel'])[2], /un solo mundo/);
 });

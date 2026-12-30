@@ -125,13 +125,19 @@ export const voz = (n) => { const b = VOZ.get(clave(n)); if (mudo || !b) return 
 // Si un celular va tarde, entra a media frase para ir parejo con los demás. Si falta un audio, la lee la voz del celular.
 let filaN = [], libreN = performance.now(); const HECHO = new Map();
 const audioN = async (k) => { if (HECHO.has(k)) return HECHO.get(k); trae(k); for (let i = 0; i < 40 && VOZ.has(k) && !VOZ.get(k); i++) await new Promise((r) => setTimeout(r, 60)); const b = VOZ.get(k); if (!b || !ctx) return null; const z = await ctx.decodeAudioData(b.slice(0)); HECHO.set(k, z); return z; };
+// Cada audio trae 0.03 s antes de la voz y una colita después. La colita se oye debajo del que sigue, y así no se nota dónde se unen.
+const ANTES = 0.03, COLITA = 0.175, RELLENO = 1105 / 24000; let cuarto = null;
+// Todos pasan por el mismo cuarto: un eco muy corto que junta los pedazos.
+const elCuarto = () => { if (cuarto?.context === ctx) return cuarto; const g = ctx.createGain(), k = ctx.createDynamicsCompressor(), v = ctx.createConvolver(), w = ctx.createGain(), n = Math.round(ctx.sampleRate * 0.28), b = ctx.createBuffer(2, n, ctx.sampleRate); let r = 7; for (let q = 0; q < 2; q++) { const x = b.getChannelData(q); let u = 0; for (let i = 0; i < n; i++) { r = (r * 16807) % 2147483647; u += ((r / 1073741823 - 1) - u) * 0.35; x[i] = u * Math.exp((-6.5 * i) / n); } } v.buffer = b; w.gain.value = 0.16; k.threshold.value = -22; k.ratio.value = 2.5; k.attack.value = 0.008; k.release.value = 0.18; g.connect(k); g.connect(v); v.connect(w).connect(k); k.connect(ctx.destination); return (cuarto = g); };
 const suenaN = async (c) => {
   const lee = () => { const v = c.en - performance.now(); if (v < -2500 || !globalThis.speechSynthesis) return; c.t = setTimeout(() => { if (c.no || mudo) return; try { const u = lectora(c.x); u.rate = 1.05; c.u = u; speechSynthesis.speak(u); } catch {} }, Math.max(0, v)); };
   if (!c.cl.length) return lee(); despierta(); if (!ctx) return lee();
   try {
-    if (ctx.state !== 'running') { await ctx.resume(); dormido = false; } const l = await Promise.all(c.cl.map(audioN)); if (c.no || mudo) return; if (!l.every(Boolean)) return lee();
+    if (ctx.state !== 'running') { await ctx.resume(); dormido = false; } const l = await Promise.all(c.cl.map((k) => (k[0] === '_' ? 1 : audioN(k)))); if (c.no || mudo) return; if (!l.every(Boolean)) return lee();
     let t = ctx.currentTime + (c.en - performance.now()) / 1000 - (ctx.outputLatency || 0); c.l = [];
-    for (const [i, z] of l.entries()) { const s = ctx.createBufferSource(), tarde = Math.max(0, ctx.currentTime + 0.02 - t); s.buffer = z; s.clave = c.cl[i]; s.connect(ctx.destination); if (tarde < z.duration) { s.start(t + tarde, tarde); c.l.push(s); } t += c.ds[i] ? c.ds[i] / 1000 : z.duration; }
+    for (const [i, z] of l.entries()) { const d = c.ds[i] ? c.ds[i] / 1000 : 0; if (z === 1) { t += d; continue; }
+      // Unos celulares dejan un hueco al principio del audio: se nota porque dura de más, y se salta.
+      const s = ctx.createBufferSource(), de = d && z.duration - d - ANTES - COLITA > 0.036 ? RELLENO : 0, en = t - (d ? ANTES : 0), tarde = Math.max(0, ctx.currentTime + 0.02 - en); s.buffer = z; s.clave = c.cl[i]; s.connect(elCuarto()); if (de + tarde < z.duration) { s.start(en + tarde, de + tarde); c.l.push(s); } t += d || z.duration; }
   } catch { if (!c.no) lee(); }
 };
 // dura: cuánto dura la frase en ms. Sale de la lista de audios, no del celular, para que la que sigue empiece igual en todos.
@@ -140,7 +146,7 @@ export const relata = (cl, x, en = performance.now(), dura = 700 + x.length * 72
 export const quitaN = (c) => { if (Array.isArray(c)) return c.forEach(quitaN); if (!c || c.no) return; c.no = 1; clearTimeout(c.t); for (const s of c.l || []) try { s.stop(); } catch {} filaN = filaN.filter((q) => q !== c); libreN = Math.max(0, ...filaN.map((q) => q.fin)); };
 // Si el narrador va atrasado, salta lo viejo que aún no decía y cuenta lo nuevo.
 export const alCorriente = (en) => { for (const c of [...filaN]) if (c.pide < en && c.en >= en) quitaN(c); };
-export const alistaVoz = (l) => { for (const k of l) trae(k); };
+export const alistaVoz = (l) => { for (const k of l) if (k[0] !== '_') trae(k); };
 export const calla = () => { libreN = 0; for (const c of filaN) { c.no = 1; clearTimeout(c.t); for (const s of c.l || []) try { s.stop(); } catch {} } filaN = []; try { dice?.s?.stop(); } catch {} dice = null; try { globalThis.speechSynthesis?.cancel(); } catch {} };
 const lectora = (t) => { const u = new SpeechSynthesisUtterance(t), l = speechSynthesis.getVoices(); u.voice = l.find((z) => /es[-_]MX/i.test(z.lang)) || l.find((z) => /es[-_](US|419)/i.test(z.lang)) || l.find((z) => /^es/i.test(z.lang)) || null; u.lang = u.voice?.lang || 'es-MX'; return u; };
 export const habla = (t) => { if (mudo || !t || !globalThis.speechSynthesis) return; try { calla(); const u = lectora(t); u.rate = 0.95; speechSynthesis.speak(u); } catch {} };

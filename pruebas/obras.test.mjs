@@ -10,19 +10,19 @@ const color = (l, ed = L) => { const S = mesa(3, {}, ed), t = S.M.tab[0], c = t.
 const casa = (n, vende) => ({ t: 'casa', id: 'q9' + n, ...(vende ? { vende: 1 } : {}) });
 
 test('obras: quien manda en todo el color llega al hotel, aunque tenga socios, y cada quien paga su parte', () => {
-  const { S, c, q, k, tiro } = color([0, [0, { 0: 60, 1: 40 }], 0]); for (let v = 1; v <= 5; v++) { const b = S.M.pl.map((p) => p.bal); S.op(0, { t: 'casas', b: 't0', col: c }); assert.deepEqual([0, 1, 2].map((n) => q(n).h), [v, v, v]); assert.deepEqual(S.M.pl.map((p, i) => p.bal - b[i]), [-k * 2.6, -k * 0.4, 0]); tiro(); }
+  const { S, c, q, k, tiro } = color([0, [0, { 0: 60, 1: 40 }], 0]); for (let v = 1; v <= 5; v++) { const b = S.M.pl.map((p) => p.bal); for (const n of [0, 1, 2]) S.op(0, casa(n)); assert.deepEqual([0, 1, 2].map((n) => q(n).h), [v, v, v]); assert.deepEqual(S.M.pl.map((p, i) => p.bal - b[i]), [-k * 2.6, -k * 0.4, 0]); tiro(); }
 });
 test('obras: con el resto completo y solo una parte de la última, llegas a 2 casas y nada más', () => {
   const { S, c, q, tiro } = color([0, 0, [1, { 1: 90, 0: 10 }]]); assert.equal(S.ver(0).props.find((x) => x.id === 'q90').tc, 2);
-  for (const v of [1, 2]) { S.op(0, { t: 'casas', b: 't0', col: c }); assert.deepEqual([0, 1, 2].map((n) => q(n).h), [v, v, 0]); tiro(); }
+  for (const v of [1, 2]) { for (const n of [0, 1]) S.op(0, casa(n)); assert.deepEqual([0, 1, 2].map((n) => q(n).h), [v, v, 0]); tiro(); }
   S.no(0, { t: 'casas', b: 't0', col: c }, /mandar en todo/); S.no(0, casa(0), /mandar en todo/); S.no(0, casa(2), /no es tuya/); S.no(1, casa(2), /una parte de las que faltan/);
-  S.op(0, casa(1, 1)); S.no(0, casa(1, 1), /Vende parejo/); S.op(0, casa(1)); assert.equal(q(1).h, 2);
+  S.op(0, casa(1, 1)); S.op(0, casa(1, 1)); assert.deepEqual([q(0).h, q(1).h], [2, 0]); S.op(0, casa(1)); S.op(0, casa(1)); assert.equal(q(1).h, 2);
 });
 test('obras: si no tienes nada de una del color, no construyes', () => {
   for (const falta of [null, 1]) { const { S, c } = color([0, 0, falta]); S.no(0, casa(0), /una parte de las que faltan/); S.no(0, { t: 'casas', b: 't0', col: c }, /una parte de las que faltan/); }
 });
 test('obras: mitad y mitad, cada quien construye donde manda', () => {
-  const { S, q, tiro } = color([[0, { 0: 50, 1: 50 }], [1, { 0: 50, 1: 50 }], [0, { 0: 50, 1: 50 }]]); S.op(1, casa(1)); tiro(); S.op(1, casa(1)); S.no(1, casa(0), /no es tuya/); S.op(0, casa(0)); S.no(0, casa(0), /un nivel por tiro|parejo/); S.op(0, casa(2)); assert.deepEqual([0, 1, 2].map((n) => q(n).h), [1, 2, 1]);
+  const { S, q, tiro } = color([[0, { 0: 50, 1: 50 }], [1, { 0: 50, 1: 50 }], [0, { 0: 50, 1: 50 }]]); S.op(1, casa(1)); tiro(); S.op(1, casa(1)); S.no(1, casa(0), /no es tuya/); S.op(0, casa(0)); S.no(0, casa(0), /un nivel por tiro/); S.op(0, casa(2)); assert.deepEqual([0, 1, 2].map((n) => q(n).h), [1, 2, 1]);
 });
 test('obras: con socios sube un nivel por tiro; sin socios, los que quieras', () => {
   const { S, q, tiro } = color([[0, { 0: 70, 2: 30 }], 0, 0]); S.op(0, casa(0)); S.op(0, casa(1)); S.op(0, casa(2)); S.no(0, casa(0), /un nivel por tiro/); S.op(0, casa(1)); S.op(0, casa(2)); tiro(); S.op(0, casa(0)); assert.equal(q(0).h, 2);

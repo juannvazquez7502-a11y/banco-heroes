@@ -22,11 +22,11 @@ test('inversiones: privadas, con tope, comisión al retirar y no alimentan el po
   S.p(0).ofe.push('f03'); const d = S.p(0).bal; S.op(0, { t: 'invertir', f: 'ahorro', x: 100 }); assert.equal(S.p(0).bal, d - 10000, 'El banco no paga tus inversiones');
 });
 
-test('casas y hoteles: color completo, parejo, sin límite de piezas y todo un color de una vez', () => {
+test('casas y hoteles: color completo, cada una por separado y sin límite de piezas', () => {
   const S = mesa(2, {}, [{ ed: 'm-clasico', n: 'S', sim: 'M', ini: 1500, sal: 200 }]); S.p(0).bal = 9e6; S.op(0, { t: 'comprar', i: 0 }); S.no(0, { t: 'casas', b: 't0', col: S.M.props[0].col }, /completa/); S.op(0, { t: 'comprar', i: 1 });
-  const [a, b] = S.M.props.map((q) => q.id), col = S.M.props[0].col; S.op(0, { t: 'casa', id: a }); S.no(0, { t: 'casa', id: a }, /parejo: primero en/); assert.equal(S.M.ev.cartas[0].h, 1);
-  S.op(0, { t: 'casa', id: b }); for (let i = 0; i < 4; i++) S.op(0, { t: 'casas', b: 't0', col }); assert.deepEqual(S.M.props.map((q) => q.h), [5, 5]); assert.match(S.M.news[0].m, /puso un hotel/); S.no(0, { t: 'casas', b: 't0', col }, /no se puede/);
-  S.op(0, { t: 'casa', id: a, vende: 1 }); S.no(0, { t: 'casa', id: a, vende: 1 }, /Vende parejo/); S.op(0, { t: 'casas', b: 't0', col, vende: 1 }); assert.deepEqual(S.M.props.map((q) => q.h), [4, 4]);
+  const [a, b] = S.M.props.map((q) => q.id), col = S.M.props[0].col; S.op(0, { t: 'casa', id: a }); assert.equal(S.M.ev.cartas[0].h, 1); assert.deepEqual(S.M.props.map((q) => q.h), [1, 0]); S.op(0, { t: 'casa', id: a }); assert.deepEqual(S.M.props.map((q) => q.h), [2, 0]);
+  for (let i = 0; i < 3; i++) S.op(0, { t: 'casa', id: a }); assert.deepEqual(S.M.props.map((q) => q.h), [5, 0], 'hotel en una sola'); for (let i = 0; i < 5; i++) S.op(0, { t: 'casas', b: 't0', col }); assert.deepEqual(S.M.props.map((q) => q.h), [5, 5]); assert.match(S.M.news[0].m, /puso un hotel/); S.no(0, { t: 'casas', b: 't0', col }, /no se puede/);
+  S.op(0, { t: 'casa', id: a, vende: 1 }); S.op(0, { t: 'casa', id: a, vende: 1 }); S.op(0, { t: 'casas', b: 't0', col, vende: 1 }); assert.deepEqual(S.M.props.map((q) => q.h), [3, 4]);
 });
 
 test('gemas y Lotería: un giro por tiro, la casa gana en promedio y el bote crece', () => {

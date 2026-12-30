@@ -72,10 +72,10 @@ test('hipotecas: 10 % al recibir, sin hipoteca donde no hay y se vende al banco'
   const F = M1('t-fm'), f = dale(F, 0, 0), b = F.p(0).bal; f.mort = 1; F.op(0, { t: 'alBanco', id: f.id }); assert.equal(F.p(0).bal - b, f.price * 50); const C = M1('m-clasico'); C.no(0, { t: 'alBanco', id: dale(C, 0, 0).id }, /hipotécala/);
 });
 
-test('no se vende, cambia ni hipoteca si otra del color tiene casas; el hotel se vende y quedan 4 casas', () => {
-  const S = M1('m-clasico'), a = dale(S, 0, 0), b = dale(S, 0, 1); a.h = 1; S.no(0, { t: 'hipoteca', id: b.id }, /construcciones de/); S.no(0, { t: 'subasta', prop: b.id }, /construcciones de/); S.no(0, { t: 'trato', a: S.p(1).id, doy: [b.id] }, /construcciones de/);
+test('no se vende, cambia ni hipoteca la que tiene casas, pero las otras del color sí; el hotel se vende y quedan 4 casas', () => {
+  const S = M1('m-clasico'), a = dale(S, 0, 0), b = dale(S, 0, 1); a.h = 1; S.no(0, { t: 'hipoteca', id: a.id }, /construcciones de/); S.no(0, { t: 'subasta', prop: a.id }, /construcciones de/); S.no(0, { t: 'trato', a: S.p(1).id, doy: [a.id] }, /construcciones de/);
   a.h = 5; b.h = 5;
-  const v = S.p(0).bal; S.op(0, { t: 'casa', id: a.id, vende: 1 }); assert.equal(S.M.props[0].h, 4); assert.equal(S.p(0).bal - v, a.hc * 50);
+  const v = S.p(0).bal; S.op(0, { t: 'casa', id: a.id, vende: 1 }); assert.equal(S.M.props[0].h, 4); assert.equal(S.p(0).bal - v, a.hc * 50); S.M.props[1].h = 0; S.op(0, { t: 'hipoteca', id: b.id }); assert.ok(S.M.props[1].mort); assert.equal(S.M.props[0].h, 4);
 });
 
 test('liberar una vaquita incompleta solo cobra lo que tiene dueño', () => {

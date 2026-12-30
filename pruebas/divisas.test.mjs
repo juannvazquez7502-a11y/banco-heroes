@@ -64,5 +64,5 @@ test('el comprobante guarda el valor de ese momento y cada pulso baja los precio
 
 test('casas y hoteles nunca se acaban', () => {
   const S = mesa(2, {}, [{ ed: 'm-clasico', n: 'S', sim: 'M', ini: 1500, sal: 200 }]); S.p(0).bal = 9e7; S.M.tab[0].cat.forEach((e, i) => { if (e.k === 'c') S.M.props.push({ ...structuredClone(e), id: 'z' + i, b: 't0', i, o: S.p(0).id, h: 0, mort: 0, hm: e.hm ?? 5 }); });
-  for (let k = 0; k < 5; k++) for (const col of new Set(S.M.props.map((q) => q.col))) S.op(0, { t: 'casas', b: 't0', col }); assert.ok(S.M.props.length > 12 && S.M.props.every((q) => q.h === 5), 'más de 12 hoteles'); assert.ok(!('reserva' in S.ver(0)));
+  for (const q of [...S.M.props]) for (let k = 0; k < 5; k++) S.op(0, { t: 'casa', id: q.id }); assert.ok(S.M.props.length > 12 && S.M.props.every((q) => q.h === 5), 'más de 12 hoteles'); assert.ok(!('reserva' in S.ver(0)));
 });

@@ -6,7 +6,7 @@ const dale = (S, o, b, i, x = {}) => { const e = S.M.tab.find((t) => t.id === b)
 const q = (S, id) => S.M.props.find((x) => x.id === id), pon = (S, i, c) => Object.assign(S.p(i), { tab: 't0', pos: S.M.tab[0].cas.indexOf(c), usa: 1, hecho: 0, sal: 0, rul: [], imp: 0 });
 test('Súper Banco: con el par completo se ponen 4 casas y hotel, y cada una sube la renta', () => {
   const S = nueva(), [a, b] = [dale(S, 0, 't0', 14), dale(S, 0, 't0', 15)]; let r = S.ver(0).props.find((x) => x.id === b).renta;
-  for (let h = 1; h <= 5; h++) { S.op(0, { t: 'casas', b: 't0', col: 7 }); assert.deepEqual([q(S, a).h, q(S, b).h], [h, h]); const n = S.ver(0).props.find((x) => x.id === b).renta; assert.ok(n > r, `${h}: ${n} contra ${r}`); r = n; }
+  for (let h = 1; h <= 5; h++) { S.op(0, { t: 'casa', id: a }); assert.deepEqual([q(S, a).h, q(S, b).h], [h, h - 1], 'solo en la que escogió'); S.op(0, { t: 'casa', id: b }); assert.deepEqual([q(S, a).h, q(S, b).h], [h, h]); const n = S.ver(0).props.find((x) => x.id === b).renta; assert.ok(n > r, `${h}: ${n} contra ${r}`); r = n; }
   S.no(0, { t: 'casas', b: 't0', col: 7 }, /Ya no se puede/); S.op(0, { t: 'casa', id: a, vende: 1 }); assert.equal(q(S, a).h, 4);
 });
 test('Súper Banco: sin el par no se construye si la mesa pide el color', () => { const S = nueva(); S.no(0, { t: 'casa', id: dale(S, 0, 't0', 14) }, /Primero completa/); });
@@ -14,8 +14,8 @@ test('una mesa vieja recibe las casas sin cambiar la renta sola', () => {
   const S = nueva(), a = dale(S, 0, 't0', 0), b = dale(S, 0, 't0', 1); for (const x of [...S.M.tab[0].cat, q(S, a), q(S, b)]) { x.hc = 0; x.rs = [40]; } S.op(0, { t: 'casas', b: 't0', col: 0 }); assert.equal(q(S, a).h, 1); assert.equal(q(S, a).rs[0], 40); assert.equal(S.M.tab[0].cat[5].rs.length, 6); assert.ok(q(S, a).hc > 0);
 });
 test('intercambio forzado: color completo, con casas y de otro tablero', () => {
-  const S = nueva(), mia = dale(S, 0, 't0', 0), x = dale(S, 1, 't0', 14), y = dale(S, 1, 't0', 15); S.op(1, { t: 'casas', b: 't0', col: 7 }); const b = S.p(1).bal, a = S.p(0).bal; pon(S, 0, 'X'); S.op(0, { t: 'forzar', mia, suya: y });
-  assert.equal(q(S, y).o, S.p(0).id); assert.equal(q(S, mia).o, S.p(1).id); assert.deepEqual([q(S, x).h, q(S, y).h], [0, 0]); assert.ok(S.p(1).bal > b); assert.equal(S.p(0).bal, a);
+  const S = nueva(), mia = dale(S, 0, 't0', 0), x = dale(S, 1, 't0', 14), y = dale(S, 1, 't0', 15); S.op(1, { t: 'casa', id: x }); S.op(1, { t: 'casa', id: y }); const b = S.p(1).bal, a = S.p(0).bal; pon(S, 0, 'X'); S.op(0, { t: 'forzar', mia, suya: y });
+  assert.equal(q(S, y).o, S.p(0).id); assert.equal(q(S, mia).o, S.p(1).id); assert.deepEqual([q(S, x).h, q(S, y).h], [1, 0], 'las de la otra se quedan'); assert.ok(S.p(1).bal > b); assert.equal(S.p(0).bal, a);
   const Z = nueva(), n = dale(Z, 0, 't0', 0), c = Z.M.tab[1].cat, l = c.map((e, i) => i).filter((i) => c[i].col === 5).map((i) => dale(Z, 1, 't1', i)); pon(Z, 0, 'X'); Z.op(0, { t: 'forzar', mia: n, suya: l[0] }); assert.equal(q(Z, l[0]).o, Z.p(0).id);
 });
 test('intercambio forzado: las casas pagadas se regresan completas y las gratis no', () => {
