@@ -18,7 +18,7 @@ test('cuenta la jugada con nombre y casilla, y no confunde a Juan con Juan Carlo
 });
 test('cada pedazo tiene su frase y su audio con nombre válido', () => {
   const f = cuenta([{ k: 'turno', m: 'Juan avanza 12' }, { k: 'turno', m: 'Juan cayó en Chihuahua / Coahuila y puede comprarla por {$}' }], pl, 0); for (const a of audios(f, pl)) assert.match(a, /^(_a|n[nlfepc][a-z0-9]+)$/); assert.deepEqual(audios(turno(2, 0), pl).slice(1), ['nnjuan', 'nncarlos']);
-  assert.ok(Object.values(DICE).every((x) => x && x.length < 80)); assert.equal(audios([[{ f: 'y' }], [{ f: 'a' }]], pl).join(), 'nfy,_a,nfa', 'pausa entre frases'); assert.ok(Object.entries(GRABADOS).every(([x, d]) => /^(_a|n[nlfepc][a-z0-9]+)$/.test(x) && d > 100 && d < 9500));
+  assert.ok(Object.values(DICE).every((x) => x && x.length < 80)); assert.equal(audios([[{ f: 'y' }], [{ f: 'a' }]], pl).join(), 'nfy,nfa', 'una frase tras otra'); assert.ok(Object.entries(GRABADOS).every(([x, d]) => /^(_a|n[nlfepc][a-z0-9]+)$/.test(x) && d > 100 && d < 9500));
 });
 
 test('dice los números y las cantidades como se ven escritas', () => {
