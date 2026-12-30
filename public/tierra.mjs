@@ -68,7 +68,7 @@ export const tierra = (G, sit, i, k) => {
   } });
   // Adornos: solo donde no tapan un tablero.
   const x = P.map((p) => p[0]), z = P.map((p) => p[1]), pon = [], libre = (a, b) => Math.min(...sit.map((q) => Math.max(Math.abs(a - q.x), Math.abs(b - q.z)) - 5.25)), cabe = (a, b, m) => [[m, 0], [-m, 0], [0, m], [0, -m]].every(([u, v]) => dentro(P, a + u, b + v));
-  for (const m of [1.5, 0.95, 0.5]) for (let a = Math.min(...x); a < Math.max(...x); a += 0.55) for (let b = Math.min(...z); b < Math.max(...z); b += 0.55) { const u = a + r() * 0.3, w = b + r() * 0.3, ra = m * 0.85; if (pon.length > 46 || sit.some((q) => Math.hypot(u - q.x - 5.4, w - q.z - 5.4) < 1.2 + ra * 0.5) || libre(u, w) < ra || !cabe(u, w, ra) || pon.some((q) => Math.hypot(q[0] - u, q[1] - w) < (q[2] + ra) * 1.02)) continue; pon.push([u, w, ra]); adorno(G, k, u, w, m === 0.5 ? 0.85 : m, r); }
+  for (const m of [1.5, 0.95, 0.5]) for (let a = Math.min(...x); a < Math.max(...x); a += 0.55) for (let b = Math.min(...z); b < Math.max(...z); b += 0.55) { const u = a + r() * 0.3, w = b + r() * 0.3, ra = m * 0.85; if (pon.length > 46 || (sit.length > 1 && sit.some((q) => [[LADO, CARRIL], [CARRIL, LADO]].some(([e, f]) => Math.hypot(u - q.x - e, w - q.z - f) < 1.1 + ra * 0.7))) || libre(u, w) < ra || !cabe(u, w, ra) || pon.some((q) => Math.hypot(q[0] - u, q[1] - w) < (q[2] + ra) * 1.02)) continue; pon.push([u, w, ra]); adorno(G, k, u, w, m === 0.5 ? 0.85 : m, r); }
   // El camino de colores, y monedas y billetes que flotan por fuera.
   const F = paseo(contorno(sit, 1.95), 1.75), [x0, x1, z0, z1] = parcela(sit, i), N = F.length, mio = (a, b) => a > x0 && a <= x1 && b > z0 && b <= z1;
   F.forEach((a, q) => { const b = F[(q + 1) % N], mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2; if (!mio(mx, mz)) return; const c = hx(FILA[q % FILA.length]), y = -0.3, g = 0.62, e = 0.03, L = (p, o, f) => [p.x + p.nx * g * o + (b.x - a.x) * f, y, p.z + p.nz * g * o + (b.z - a.z) * f], ba = (p) => [p[0], y - 0.32, p[2]], A1 = L(a, -1, e), A2 = L(a, 1, e), B1 = L(b, -1, -e), B2 = L(b, 1, -e); G.cara(A1, A2, B2, B1, c, A); G.cara(A2, B2, ba(B2), ba(A2), tono(c, 0.7), [a.nx, 0, a.nz]); G.cara(B1, A1, ba(A1), ba(B1), tono(c, 0.6), [-a.nx, 0, -a.nz]);
@@ -90,22 +90,47 @@ export const luz = (G, sit) => {
   return { x: cx, y: 6.2, z: fondo - 1.2, cx, cz };
 };
 
-// --- Las rutas: un portal parado en cada Salida y un puente de luz hacia el tablero que sigue.
-export const PUERTA = 4.95;
-export const boca = (s) => [s.x + PUERTA, 0.85, s.z + PUERTA];
-// A qué tableros lleva cada Salida. orden: los números de los tableros según la ruta. fija: todos siguen la ruta; si no, cada quien escoge. Con más de tres tableros libres, todos suben al portal grande (-1): así no se enredan.
-export const enlaces = (orden, fija) => (orden.length < 2 ? [] : fija ? orden.map((a, i) => [a, orden[(i + 1) % orden.length]]) : orden.length > 3 ? orden.map((a) => [a, -1]) : orden.flatMap((a, i) => orden.slice(i + 1).map((b) => [a, b])));
-// El puente de a a b. Se hace a un lado, para que el de ida no tape al de regreso.
-export const puente = (a, b, lado = 0.1) => { const A = boca(a), B = boca(b), dx = B[0] - A[0], dz = B[2] - A[2], l = Math.hypot(dx, dz) || 1, h = 1.6 + l * 0.13; return (t) => { const c = 4 * t * (1 - t); return [A[0] + dx * t - (dz / l) * l * lado * c, A[1] + h * c, A[2] + dz * t + (dx / l) * l * lado * c]; }; };
-// El camino entre dos Salidas, o de una Salida al portal grande.
-export const enlace = (sit, a, b, fija) => { if (b >= 0) return puente(sit[a], sit[b], fija ? 0.1 : 0); const O = bola(sit), A = boca(sit[a]), B = [O.x, 6.2, O.z - O.a - 1.2]; return (t) => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t + 6 * t * (1 - t), A[2] + (B[2] - A[2]) * t]; };
-// La forma de los puentes y de los aros. col(i): el color del tablero i.
-export const rutas = (G, sit, l, col, fija) => {
-  const nada = [0, 0, 0], tubo = (P, r, c) => { const n = 6, X = P.map((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], T = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], m = Math.hypot(...T) || 1, t = T.map((v) => v / m), q = Math.hypot(t[0], t[2]), u = q > 0.02 ? [-t[2] / q, 0, t[0] / q] : [1, 0, 0], v = [t[1] * u[2] - t[2] * u[1], t[2] * u[0] - t[0] * u[2], t[0] * u[1] - t[1] * u[0]]; return Array.from({ length: n }, (_, k) => { const w = (k / n) * 2 * Math.PI; return [0, 1, 2].map((e) => p[e] + (u[e] * Math.cos(w) + v[e] * Math.sin(w)) * r); }); }); for (let i = 1; i < X.length; i++) for (let k = 0; k < n; k++) G.cara(X[i - 1][k], X[i][k], X[i][(k + 1) % n], X[i - 1][(k + 1) % n], c, nada); };
-  for (const [a, b] of l) { const f = enlace(sit, a, b, fija); tubo(Array.from({ length: 25 }, (_, i) => f(i / 24)), b < 0 ? 0.12 : 0.2, fija ? col(b) : [0.45, 1, 0.68]); }
-  return tubo;
+// --- La ruta: una línea de luz que da la vuelta a cada tablero, entra por el portal de salir y sale por el portal de llegar del que sigue.
+const LADO = 5.8, CARRIL = 4.15, ALTO = 0.85, FUERA = 5.24, PISO = 0.06;
+// El portal por donde se llega a un tablero, a la derecha de su Salida, y el portal por donde se sale, enfrente.
+export const llegar = (s) => [s.x + LADO, ALTO, s.z + CARRIL], salir = (s) => [s.x + CARRIL, ALTO, s.z + LADO];
+export const GIRO = { llegar: 0.95, salir: 0.12 }; // hacia dónde mira cada uno
+export const cima = (sit) => { const O = bola(sit); return [O.x, 6.2, O.z - O.a - 1.2]; };
+const arco = (A, B, lado, alto) => { const dx = B[0] - A[0], dz = B[2] - A[2], l = Math.hypot(dx, dz) || 1; return (t) => { const c = 4 * t * (1 - t); return [A[0] + dx * t - (dz / l) * l * lado * c, A[1] + (B[1] - A[1]) * t + alto(l) * c, A[2] + dz * t + (dx / l) * l * lado * c]; }; };
+// Por dónde vuela la luz. a = -1 es el portal grande hacia un tablero; b = -1, de un tablero al portal grande.
+export const enlace = (sit, a, b) => (b < 0 ? arco(salir(sit[a]), cima(sit), 0, () => 1.5) : a < 0 ? arco(cima(sit), llegar(sit[b]), 0, () => 1.5) : arco(salir(sit[a]), llegar(sit[b]), 0.1, (l) => 1.6 + l * 0.13));
+// Con ruta fija, cada tablero lleva al que sigue. Si cada quien escoge, todos suben al portal grande y de ahí bajan a donde quieran.
+export const enlaces = (orden, fija) => (orden.length < 2 ? [] : fija ? orden.map((a, i) => [a, orden[(i + 1) % orden.length]]) : [...orden.map((a) => [a, -1]), ...orden.map((b) => [-1, b])]);
+// El viaje completo de un tablero a otro, por donde va la luz.
+export const viaje = (sit, a, b, fija) => { if (fija) return enlace(sit, a, b); const x = enlace(sit, a, -1), y = enlace(sit, -1, b); return (t) => (t < 0.5 ? x(t * 2) : y(t * 2 - 1)); };
+// La vuelta al tablero, por la orilla de las casillas. Con uno solo se cierra; con más, empieza en un portal y termina en el otro.
+export const vuelta = (s, solo) => {
+  const F = FUERA, K = CARRIL, r = 0.55, esq = (x, z, a) => Array.from({ length: 5 }, (_, i) => { const w = a + (i / 4) * (Math.PI / 2); return [x + r * Math.cos(w), z + r * Math.sin(w)]; }), m = F - r;
+  const tres = [...esq(-m, m, Math.PI / 2), ...esq(-m, -m, Math.PI), ...esq(m, -m, 1.5 * Math.PI)];
+  const l = solo ? [...esq(m, m, 0), ...tres, [F, m]] : [[LADO, K], [3.5, K], [3.15, K + 0.3], [2.85, F - 0.2], [2.45, F], ...tres, [F, 2.45], [F - 0.2, 2.85], [K + 0.3, 3.15], [K, 3.5], [K, LADO]];
+  return l.map(([x, z]) => [s.x + x, PISO, s.z + z]);
 };
-export const aros = (G, sit, col) => {
-  const tubo = rutas(G, sit, [], col);
-  sit.forEach((s, i) => { const [x, y, z] = boca(s), k = Math.SQRT1_2, R = 0.8, c = col(i); tubo(Array.from({ length: 21 }, (_, q) => { const w = (q / 20) * 2 * Math.PI; return [x + k * R * Math.cos(w), y + R * Math.sin(w), z - k * R * Math.cos(w)]; }), 0.11, c); });
+const largo = (P) => P.slice(1).reduce((n, p, i) => n + Math.hypot(p[0] - P[i][0], p[1] - P[i][1], p[2] - P[i][2]), 0);
+// Dibuja toda la ruta en G. El dibujo de la luz corre a lo largo (u), así se ve para dónde va.
+// H: donde van los tramos del aire; aparte, para que se desvanezcan de cerca.
+export const senda = (G, sit, orden, fija, col, H = G) => {
+  const O = [0, 0, 0], B = [1, 1, 1], n = orden.length, l = enlaces(orden, fija), hilo = ([a, b]) => { const f = enlace(sit, a, b); return Array.from({ length: 29 }, (_, i) => f(i / 28)); };
+  // Cada parte: [puntos, color, si va por el aire].
+  const partes = fija && n > 1 ? orden.flatMap((i, q) => [[vuelta(sit[i]), col(i), 0], [hilo(l[q]), col(l[q][1]), 1]]) : [...orden.map((i) => [vuelta(sit[i], n < 2), col(i), 0]), ...l.map((e) => [hilo(e), e[1] < 0 ? [0.45, 1, 0.68] : col(e[1]), 1])];
+  const T = partes.reduce((a, p) => a + largo(p[0]), 0), k = Math.max(1, Math.round(T / 5)) / T; let u = 0;
+  for (const [P, c, aire] of partes) {
+    const U = [u]; P.slice(1).forEach((p, i) => U.push(U[i] + Math.hypot(p[0] - P[i][0], p[1] - P[i][1], p[2] - P[i][2]) * k)); u = U.at(-1);
+    const dir = P.map((_, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], v = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], m = Math.hypot(...v) || 1; return v.map((x) => x / m); });
+    const hoja = (f, w, co) => { const X = P.map((p, i) => { const o = f(dir[i]); return [1, -1].map((s) => p.map((v, e) => v + o[e] * w * s)); }); for (let i = 1; i < P.length; i++) { const [a, b] = X[i - 1], [d, e] = X[i], q = (p, x, y) => (aire ? H : G).pt(p, O, co, x, y); q(a, U[i - 1], 0.02); q(d, U[i], 0.02); q(e, U[i], 0.98); q(a, U[i - 1], 0.02); q(e, U[i], 0.98); q(b, U[i - 1], 0.98); } };
+    const plano = (d) => { const m = Math.hypot(d[0], d[2]) || 1; return [-d[2] / m, 0, d[0] / m]; }, alza = (d) => { const h = plano(d); return [d[1] * h[2], d[2] * h[0] - d[0] * h[2], -d[1] * h[0]]; };
+    // En el aire van dos hojas cruzadas, para que se vea desde cualquier lado.
+    hoja(plano, aire ? 0.32 : 0.34, c); if (aire) hoja(alza, 0.3, c); hoja(plano, 0.13, B); if (aire) hoja(alza, 0.1, B);
+  }
+};
+// Los aros de los portales. El de llegar lleva el color de su tablero y el de salir, el color de a dónde lleva.
+export const aros = (G, sit, orden, fija, col) => {
+  const nada = [0, 0, 0]; orden.forEach((i, q) => { for (const [p, w, c] of [[llegar(sit[i]), GIRO.llegar, col(i)], [salir(sit[i]), GIRO.salir, fija ? col(orden[(q + 1) % orden.length]) : [0.45, 1, 0.68]]]) {
+    const n = 22, m = 6, R = 0.8, r = 0.11, C = Math.cos(w), S = Math.sin(w), z = (a, b) => { const f = (a / n) * 2 * Math.PI, g = (b / m) * 2 * Math.PI, d = R + r * Math.cos(g), h = r * Math.sin(g); return [p[0] + C * d * Math.cos(f) + S * h, p[1] + d * Math.sin(f), p[2] - S * d * Math.cos(f) + C * h]; };
+    for (let a = 0; a < n; a++) for (let b = 0; b < m; b++) G.cara(z(a, b), z(a + 1, b), z(a + 1, b + 1), z(a, b + 1), c, nada);
+  } });
 };

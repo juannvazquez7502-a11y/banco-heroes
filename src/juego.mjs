@@ -1,5 +1,6 @@
 // Reglas del banco. No sabe nada de red ni de archivos: recibe la mesa, la cambia y listo.
 import { MODOS } from '../public/casos.mjs';
+import { junta as juntaVa, duraVa } from '../public/pasos.mjs';
 import { createHash, randomInt, randomUUID } from 'node:crypto';
 import { mide, arranque, arranqueUno, salidaUno, carestia, suaviza, CON_PARTE, COLCHON, REMONTA, calorDe, empareja, simbolo } from '../public/equilibrio.mjs';
 import { porReloj, porJugada, tiraReto, eligeReto, pasaPapa, ritmo, votaEv, enReto, tocaEvento, dura, arranca, INTRO, respira } from '../public/eventos.mjs';
@@ -455,7 +456,8 @@ const casillaRuleta = (M, p, c) => {
 };
 export const anda = (M, p, k) => {
   const c = tab(M, p.tab).cas; if (!c || !k) return;
-  const q = p.pos + k, pasa = (k > 0 && q >= c.length) || (k < 0 && q === 0); p.hecho = 0; p.imp = 0; p.fort = 0; p.pos = ((q % c.length) + c.length) % c.length;
+  const q0 = p.pos, q = p.pos + k, pasa = (k > 0 && q >= c.length) || (k < 0 && q === 0); p.hecho = 0; p.imp = 0; p.fort = 0; p.pos = ((q % c.length) + c.length) % c.length;
+  if (M.tmp?.x?.id === p.id) (M.tmp.va ??= []).push({ c: M.tmp.cartas.length, t: p.tab, de: q0, k: pasa && k > 0 ? c.length - q0 : k, a: pasa ? 0 : p.pos }); // si pasa por Salida, ahí se detiene hasta cobrar
   const ce = c.indexOf('C'); if (M.exp.carcel && k > 0 && q - k < ce && q > ce) da(p, 'corr');
   // Pasar de frente o caer en Salida siempre cuenta, aunque antes la hayas cruzado de reversa. Al cobrarla primero elige tablero.
   if (pasa) { p.sal = p.pos === 0 && reglaDe(tab(M, p.tab)).exacta ? 2 : 1; // 2 = cayó justo y su caja paga doble
@@ -1294,10 +1296,12 @@ const finCaja = (M) => {
 const ESPERA = 1300;
 // Una pantalla que no te toca ver: lo que otras dos personas acordaron en privado. A ti no te detiene.
 const ajeno = (M, p) => !!M.ev?.lin?.length && !M.ev.dados && !M.ev.rueda && !M.ev.cartas?.length && M.ev.lin.every((l) => l.solo && !l.solo.includes(p.id));
+// Dónde se ve la ficha: si falta cobrar, espera en Salida.
+const seVe = (p) => ({ t: p.tab, a: p.sal ? 0 : p.pos || 0, sal: p.sal ? 1 : 0 });
 const evento = (M, p) => {
-  const e = M.tmp; delete M.tmp; const cobro = e.pagan || []; for (const k of ["mvs", "lote", "con", "yo", "compro", "multa", "tira", "pagan", "pg", "tj"]) delete e[k]; if (!e.lin.length && !e.cartas.length) return;
-  const d = Math.min(15000, (e.dados ? 3200 : e.rueda ? 5400 : 0) + e.cartas.length * 1800 + 900 + Math.min(e.lin.reduce((a, x) => a + dura(x), 0), 5) * 1500) + (e.lin.some(arranca) ? INTRO : 0), t = Date.now() + ESPERA;
-  M.ev = { id: M.seq++, t, d, de: p.id, ...e }; M.hasta = t + d; for (const q of M.pl) if (q.paga && cobro.includes(q.id)) { q.paga.id = M.ev.id; q.paga.fin = M.hasta + 30000; } if (M.sub) M.sub.fin += ESPERA + d; if (enReto(M) || M.sorp?.r?.dd) { M.sorp.r.fin += ESPERA + d; if (M.sorp.r.ini) M.sorp.r.ini += ESPERA + d; }
+  const e = M.tmp; delete M.tmp; const va = e.x ? juntaVa(e.va || [], e.x, seVe(p), e.cartas.length) : []; delete e.x; delete e.va; if (va.some((v) => v.s.some((s, i) => i && s.t !== v.s[i - 1].t))) for (const l of e.lin) if (l.ir && l.de === p.id) l.v3 = 1; const cobro = e.pagan || []; for (const k of ["mvs", "lote", "con", "yo", "compro", "multa", "tira", "pagan", "pg", "tj"]) delete e[k]; if (!e.lin.length && !e.cartas.length) return;
+  const d = Math.min(15000, (e.dados ? 3200 : e.rueda ? 5400 : 0) + e.cartas.length * 1800 + 900 + Math.min(e.lin.reduce((a, x) => a + dura(x), 0), 5) * 1500) + (e.lin.some(arranca) ? INTRO : 0) + duraVa(va), t = Date.now() + ESPERA; if (va.length) e.va = va;
+  M.ev = { id: M.seq++, t, d, de: p.id, ...e }; M.hasta = t + d; for (const q of M.pl) if (q.paga && cobro.includes(q.id)) { q.paga.id = M.ev.id; q.paga.fin = M.hasta + 30000; } if (M.sub) M.sub.fin += ESPERA + d; for (const q of M.pl) if (q.pend) q.pend.t += ESPERA + d; if (enReto(M) || M.sorp?.r?.dd) { M.sorp.r.fin += ESPERA + d; if (M.sorp.r.ini) M.sorp.r.ini += ESPERA + d; }
 };
 
 
@@ -1367,7 +1371,7 @@ export const operar = (M, tok, op, key) => {
   if (M.hasta > Date.now() && !ajeno(M, p) && !['cerrar', 'cambiaPago'].includes(op?.t)) no('Espera a que termine la jugada en pantalla');
   if (enPlena(M) && !['juego', 'cerrar', 'terminar', 'cambiaPago'].includes(op?.t)) no('Espera a que termine el evento');
   const habiaSub = M.sub;
-  M.tmp = { lin: [], cartas: [], dados: null, rueda: null }; p.most = []; if (op?.con !== undefined) { if (!M.tab.some((t) => t.id === op.con)) no('Ese dinero no existe'); M.tmp.con = op.con; M.tmp.yo = p.id; }
+  M.tmp = { lin: [], cartas: [], dados: null, rueda: null, x: { ...seVe(p), id: p.id } }; p.most = []; if (op?.con !== undefined) { if (!M.tab.some((t) => t.id === op.con)) no('Ese dinero no existe'); M.tmp.con = op.con; M.tmp.yo = p.id; }
   cierra(M);
   if (p.out && !(M.pl[0] === p && ['terminar', 'colocar', 'renombrar', 'corregir', 'repartir', 'expansion', 'tablero', 'cerrar', 'salta', 'ruta', 'pase', 'reglaCasas', 'reglaDados'].includes(op?.t))) no('Estás fuera de la partida');
   if (!Object.hasOwn(OPS, op?.t)) no('Acción desconocida');
@@ -1450,7 +1454,7 @@ export const ver = (M, tok) => {
     // Tus partes en vaquitas y, de cada propiedad, cuánto vale completa y cuánto puedes comprar.
     partes: M.props.filter((q) => q.s?.[p.id]).map((q) => ({ id: q.id, e: q.e, b: q.b, i: q.i, n: q.n, col: q.col, k: q.k, o: q.o, h: q.h, hm: q.hm, mort: q.mort, pct: q.s[p.id], venta: q.v?.[p.id] || 0, v: Math.floor((valor(M, q) * q.s[p.id]) / 100), renta: renta(M, q) })),
     mercado: M.props.filter((q) => typeof q.i === 'number').map((q) => ({ id: q.id, v: valor(M, q), hay: disponible(q, p) })), vaca: M.vaca || null, tope: M.inicio, mazo: M.deck.length, fin: M.fin, tiro: M.tiro || null, b: M.rel?.n || 0, notas: M.notas || [], toca: leToca(M), sigue: sigueA(M), orden: enOrden(M).filter((q) => !q.out).map((q) => q.id), sorteo: M.orden ? 1 : 0, espera: abierto(M), turnos: M.turnos || 0, lleva: M.tiro?.fin ? Date.now() - M.tiro.fin : 0,
-    pl: M.pl.map((x) => ({ id: x.id, n: x.n, h: x.h, tab: x.tab, jail: x.jail, out: x.out, pos: x.pos, cel: x.cel ? 1 : 0, tar: x.tar, pow: x.pow, nt: x.nt || 0, sd: x.sd, sr: x.sr })),
+    pl: M.pl.map((x) => ({ id: x.id, n: x.n, h: x.h, tab: x.tab, jail: x.jail, out: x.out, pos: x.pos, sal: x.sal ? 1 : 0, cel: x.cel ? 1 : 0, tar: x.tar, pow: x.pow, nt: x.nt || 0, sd: x.sd, sr: x.sr })),
     // Quién es dueño de qué y cuántas casas tiene es público, como en la mesa; rentas, dinero e hipotecas no.
     duenos: M.props.map((q) => ({ id: q.id, b: q.b, i: q.i, n: q.n, col: q.col, o: q.o, s: q.s, v: q.v, e: q.e, ...(q.h ? { ca: q.h > 4 || (q.hm || 5) === 1 ? 5 : q.h } : {}) })),
     nar: (M.nar?.l || []).map((x) => ({ n: x.n, k: x.k, t: x.t, falta: x.t - Date.now(), ...(x.p ? { p: x.p } : {}), ...(x.c ? { c: x.c } : {}) })),

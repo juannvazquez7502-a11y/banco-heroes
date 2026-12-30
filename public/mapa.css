@@ -53,3 +53,17 @@ dialog#mapa[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
 .mp-c:has(.mp-v9) .mp-q{width:84px}.mp-c:has(.mp-v9) .mp-e:not(:empty){flex:1 0 72px}
 .mp-g:has(.ic:nth-child(5)){flex-wrap:wrap;align-content:center}.mp-g:has(.ic:nth-child(5)) .ic{flex:0 0 17px;min-width:0;width:17px;height:17px;margin:0}
 @media(orientation:landscape) and (max-height:520px){.mp-c:has(.mp-v9){flex-wrap:wrap;align-content:flex-start}.mp-c:has(.mp-v9) .mp-q{height:76px}.mp-c:has(.mp-v9) .mp-e:not(:empty){flex-basis:100%}.mp-g:has(.ic:nth-child(5)) .ic{flex-basis:15px;width:15px;height:15px}}
+
+/* Acostado: la tarjeta no se estira */
+@media(orientation:landscape) and (max-height:520px){.mp-c>.mp-q{max-height:150px}}
+/* La caminata después de los dados */
+#fuera9{position:fixed;left:-300vw;top:0;width:100vw;height:100dvh;visibility:hidden;pointer-events:none;contain:strict}
+.mp-e9{position:absolute;inset:0}.mp-e9 .mp-v{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 30%,#1b2f5e,#0a1430 60%,#050a1c)}.mp-e9 canvas{pointer-events:none}
+.paseo9{position:absolute;inset:0;z-index:3;overflow:hidden;background:#0a1430;animation:pas9 .3s ease-out}@keyframes pas9{from{opacity:0}}
+.ph9{position:absolute;left:0;right:0;top:0;padding:max(12px,env(safe-area-inset-top,0px)) 12px 28px;background:linear-gradient(#050a1ce6,#050a1c99 60%,#050a1c00);display:flex;align-items:center;gap:10px;color:#fff;font-size:22px;text-shadow:0 2px 6px #000b}.ph9>.ic{width:52px;height:52px;flex:none}.ph9>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pt9{flex:none;margin-left:auto;width:108px;height:72px}.pt9 .tapa{width:100%;height:100%;aspect-ratio:auto;margin:0;border-radius:14px;overflow:hidden}
+.pn9{position:absolute;right:16px;bottom:max(22px,env(safe-area-inset-bottom,0px));width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:#ffd42e;color:#15162b;border:4px solid #fff;font:800 44px/1 Poppins,system-ui,sans-serif;box-shadow:0 6px 18px #0008}.pn9[hidden]{display:none}.pn9.da{animation:pn9 .2s ease-out}@keyframes pn9{from{transform:scale(1.25)}}
+.pc9{position:absolute;left:16px;bottom:max(22px,env(safe-area-inset-bottom,0px))}.pc9 .mp-q{width:138px;height:150px;border-radius:18px;box-shadow:0 8px 24px #0009;animation:pc9 .35s cubic-bezier(.2,1.3,.4,1)}.pc9 .mp-q b{font-size:15px}@keyframes pc9{from{transform:translateY(40px) scale(.8);opacity:0}}
+@media(orientation:landscape) and (max-height:520px){.pc9 .mp-q{width:118px;height:118px}.pn9{width:66px;height:66px;font-size:34px}}
+html:has(#ev[open] .paseo9) :is(.em-b,.em-h){display:none}
+@media(prefers-reduced-motion:reduce){.paseo9,.pn9.da,.pc9 .mp-q{animation:none}}

@@ -92,7 +92,7 @@ const ELIJA = 30, TIRA = 30, VE = 3200; // segundos para apretar el dado, y lo q
 export const MINIMO = 0.05; // lo menos que cuenta en la misión de invertir, del dinero inicial
 // Los avisos de un reto que se juega en pantalla duran poco: luego luego sale el dado o el botón.
 export const arranca = (x) => x.k === 'evento' && (tono(x.e.k) !== 'reto' || x.e.fase === 'reto'), INTRO = 2300; // el letrero de EVENTO EN CURSO sale al empezar, no en el resultado
-export const dura = (x) => (x.k !== 'evento' ? (x.ir ? 3.2 : /^Sorteo de la Lotería/.test(x.m) ? 2.6 : 1) : x.e.ya ? 0.7 : x.e.fase === 'reto' ? 3.6 : 2.4);
+export const dura = (x) => (x.k !== 'evento' ? (x.ir && !x.v3 ? 3.2 : /^Sorteo de la Lotería/.test(x.m) ? 2.6 : 1) : x.e.ya ? 0.7 : x.e.fase === 'reto' ? 3.6 : 2.4);
 const lista = (l) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l.at(-1)), s2 = (l, a, b) => (l.length > 1 ? b : a);
 
 // x: { vivos, toca, fortuna(p), paga(p, c, por), cobra(p, c), castiga(p, c), libres, gema(p), azar(n), mezcla(l), ocupado }

@@ -1,6 +1,6 @@
 // La pantalla que se abre en todos los celulares a la vez: dados y ruletas en 3D, cartas y avisos en 2D.
 // Cada paso se calcula con el reloj del servidor, así que quien llega tarde entra a la mitad y todos terminan juntos.
-import { RUEDAS } from './escrituras.mjs'; import { dura, arranca, INTRO, tono } from './eventos.mjs';
+import { RUEDAS } from './escrituras.mjs'; import { dura, arranca, INTRO, tono } from './eventos.mjs'; import { duraPaseo, duraVa } from './pasos.mjs';
 import { D } from './iconos.mjs';
 import { visteDado, visteRuleta } from './estilos.mjs';
 import { LAMINAS, CARTAS_LOT } from './laminas.mjs';
@@ -59,7 +59,7 @@ export const escena = (ev, d, fin) => {
   const son = (ms, k, x) => en(ms, () => { if (ya() < ms + 700) d.suena?.(k, x); });
   const T0 = performance.now() + ev.falta, ya = () => performance.now() - T0, relojes = [];
   const en = (ms, f) => relojes.push(setTimeout(f, Math.max(0, ms - ya())));
-  const dados = ev.dados, r = ev.rueda, A = dados ? 3200 : r ? 5400 : 0, bruto = ev.cartas.length * 1800 + 900 + Math.min(peso(ev.lin), 5) * 1500, I = ev.lin.some(arranca) ? INTRO : 0, f = Math.min(1, (ev.d - A - I) / bruto);
+  const dados = ev.dados, r = ev.rueda, A = dados ? 3200 : r ? 5400 : 0, bruto = ev.cartas.length * 1800 + 900 + Math.min(peso(ev.lin), 5) * 1500, I = ev.lin.some(arranca) ? INTRO : 0, va = ev.va || [], P = (n) => duraVa(va.filter((v) => v.c < n)), f = Math.min(1, (ev.d - A - I - duraVa(va)) / bruto), Z = (i) => A + i * 1800 * f + P(i + 1);
   d.caja.innerHTML = `${d.fondo || ''}<div class="ev-c"><header>${d.icono}<h2 id="evt">${esc(dados ? `${d.quien} tira los dados` : r ? r.k === 'loteria' ? `${d.quien} le entra a la Lotería Mexicana` : `${d.quien} gira la ${RUEDAS[r.k].n.toLowerCase()}` : d.quien)}</h2></header><div class="ev-f" aria-live="polite"></div><div class="ev-b"><i></i></div></div>`;
   const foro = d.caja.querySelector('.ev-f'), barra = d.caja.querySelector('.ev-b i');
   const pon = (h) => { foro.innerHTML = h; }; if (r) pon(rueda3(r.k, r.w, d.etiqueta(r.k), d.ruleta));
@@ -71,16 +71,18 @@ export const escena = (ev, d, fin) => {
   if (dados) son(0, 'dados'); if (r) son(0, 'ruleta', 4000);
   if (dados) en(2050, () => { const s = dados[0] + dados[1], e = d.caja.querySelector('#evd'); if (e) e.textContent = s > 0 ? `Avanza ${s}` : s < 0 ? `Retrocede ${-s}` : 'Se queda igual'; });
   if (r) en(4100, () => { foro.querySelector(`[data-i="${r.i}"]`)?.classList.add('gana'); });
-  ev.cartas.forEach((_, i) => son(A + i * 1800 * f, 'carta'));
-  ev.cartas.forEach((c, i) => en(A + i * 1800 * f, () => pon(naipe2({ ...c, x: d.texto(c.x) }))));
-  const L = A + ev.cartas.length * 1800 * f + I, n = Math.max(1, ev.lin.length), paso = (Math.min(peso(ev.lin), 5) * 1500 * f) / (peso(ev.lin) || 1), a = (i) => L + peso(ev.lin.slice(0, i)) * paso;
+  // La ficha camina en el tablero 3D. Si salió una carta que la mueve, primero se ve la carta.
+  for (const v of va) { const a = A + v.c * 1800 * f + P(v.c), z = a + duraPaseo(v.s); en(a, () => { if (ya() < z - 250) d.camina?.(v, ya() - a, z - a); }); en(z, () => d.suelta?.()); }
+  ev.cartas.forEach((_, i) => son(Z(i), 'carta'));
+  ev.cartas.forEach((c, i) => en(Z(i), () => pon(naipe2({ ...c, x: d.texto(c.x) }))));
+  const L = A + ev.cartas.length * 1800 * f + duraVa(va) + I, n = Math.max(1, ev.lin.length), paso = (Math.min(peso(ev.lin), 5) * 1500 * f) / (peso(ev.lin) || 1), a = (i) => L + peso(ev.lin.slice(0, i)) * paso;
   const carton = r?.k === 'loteria' ? `<div class="carton" style="--g:${RUEDAS.loteria.s[r.i][3]}"><small>${r.i + 1}</small>${LAMINAS[CARTAS_LOT[r.i]]}<b>${esc(RUEDAS.loteria.s[r.i][0].split(':')[0])}</b></div>` : '';
-  if (ev.lin.some((x) => x.k !== 'evento')) son(L + (ev.lin[0].ir ? 2.3 * paso : 0), 'final');
+  if (ev.lin.some((x) => x.k !== 'evento')) son(L + (ev.lin[0].ir && !ev.lin[0].v3 ? 2.3 * paso : 0), 'final');
   if (I) { en(L - I, () => { if (ya() > L - 300) return; d.caja.insertAdjacentHTML('beforeend', d.curso()); d.magia?.(ya() - L + I); }); en(L, () => d.caja.querySelector('.curso')?.remove()); }
   // Una escena a la vez: la siguiente entra cuando la anterior ya se vio.
-  if (ev.lin.length && d.dibuja) ev.lin.forEach((x, i) => en(a(i), () => { if (x.k === 'evento') d.suena?.(x.e.fase === 'reto' ? 'reto' : x.e.fase === 'pierde' || tono(x.e.k) === 'malo' ? 'castigo' : 'evento'); pon(`${i ? '' : carton}${d.dibuja(x, d.linea(x))}`); if (x.ir) d.monta?.(x, ya() - a(i), 2.4 * paso); }));
+  if (ev.lin.length && d.dibuja) ev.lin.forEach((x, i) => en(a(i), () => { if (x.k === 'evento') d.suena?.(x.e.fase === 'reto' ? 'reto' : x.e.fase === 'pierde' || tono(x.e.k) === 'malo' ? 'castigo' : 'evento'); pon(`${i ? '' : carton}${d.dibuja(x, d.linea(x))}`); if (x.ir && !x.v3) d.monta?.(x, ya() - a(i), 2.4 * paso); }));
   else if (ev.lin.length) { en(L, () => pon(`${carton}${dados ? `<p class="ev-m">${dados.map(signo).map((x) => `<b>${x}</b>`).join('')}</p>` : ''}${lista2(ev.lin.map((x) => ({ k: x.k, m: d.linea(x) })))}`)); ev.lin.forEach((_, i) => en(L + i * paso, () => { const e = foro.querySelectorAll('.ev-l li')[i]; if (!e) return; e.classList.add('ve'); e.scrollIntoView({ block: 'nearest' }); })); }
-  en(ev.d, fin); return () => relojes.forEach(clearTimeout);
+  en(ev.d, fin); return () => { relojes.forEach(clearTimeout); d.suelta?.(); };
 };
 // La ruleta en espera: lo único que se puede tocar es Girar.
 export const espera = (k, w, d) => { d.caja.innerHTML = `<div class="ev-c"><header>${d.icono}<h2 id="evt">Te toca la ${RUEDAS[k].n.toLowerCase()}</h2></header><div class="ev-f">${rueda3(k, w, d.etiqueta(k), d.ruleta)}</div><div class="err" role="alert"></div><button class="go ev-g" data-a="girar">Girar</button></div>`; };
