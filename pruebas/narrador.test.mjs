@@ -1,5 +1,5 @@
 // El narrador: dice bien los nombres, las casillas y lo que pasó, sin huecos.
-import test from 'node:test'; import assert from 'node:assert/strict'; import { cuenta, turno, texto, audios, conocido, conocidos, parecidos, NOMBRES, DICE, GRABADOS, llave, numero, lana, anuncio, incursionDicha, CARTAS_DICHAS } from '../public/narrador.mjs'; import { anuncia } from '../src/juego.mjs'; import { mesa } from './mesa.mjs';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { cuenta, turno, texto, audios, conocido, conocidos, parecidos, NOMBRES, DICE, GRABADOS, llave, numero, lana, anuncio, incursionDicha, CARTAS_DICHAS, alMano } from '../public/narrador.mjs'; import { anuncia } from '../src/juego.mjs'; import { mesa } from './mesa.mjs';
 const pl = ['Juan', 'Marisol', 'Juan Carlos', 'José'].map((n) => ({ n })), di = (...m) => texto(cuenta(m.map((x) => ({ k: x[0], m: x[1], ini: x[2] })), pl, 0), pl);
 test('los nombres del grupo y sus otras formas de escribirse', () => {
   assert.ok(NOMBRES.length >= 300); assert.equal(new Set(NOMBRES.map(llave)).size, NOMBRES.length, 'repetidos');
@@ -17,8 +17,8 @@ test('cuenta la jugada con nombre y casilla, y no confunde a Juan con Juan Carlo
   assert.match(texto(turno(1, 0), pl), /Marisol!$/);
 });
 test('cada pedazo tiene su frase y su audio con nombre válido', () => {
-  const f = cuenta([{ k: 'turno', m: 'Juan avanza 12' }, { k: 'turno', m: 'Juan cayó en Chihuahua / Coahuila y puede comprarla por {$}' }], pl, 0); for (const a of audios(f, pl)) assert.match(a, /^(_a|n[nlfepc][a-z0-9]+)$/); assert.deepEqual(audios(turno(2, 0), pl).slice(1), ['nnjuan', 'nncarlos']);
-  assert.ok(Object.values(DICE).every((x) => x && x.length < 80)); assert.equal(audios([[{ f: 'y' }], [{ f: 'a' }]], pl).join(), 'nfy,nfa', 'una frase tras otra'); assert.ok(Object.entries(GRABADOS).every(([x, d]) => /^(_a|n[nlfepc][a-z0-9]+)$/.test(x) && d > 100 && d < 9500));
+  const f = cuenta([{ k: 'turno', m: 'Juan avanza 12' }, { k: 'turno', m: 'Juan cayó en Chihuahua / Coahuila y puede comprarla por {$}' }], pl, 0); for (const a of audios(f, pl)) assert.match(a, /^(_a|n[nlfepcj][a-z0-9]+)$/); assert.deepEqual(audios(turno(2, 0), pl).slice(1), ['nnjuan', 'nncarlos']);
+  assert.ok(Object.values(DICE).every((x) => x && x.length < 80)); assert.equal(audios([[{ f: 'y' }], [{ f: 'a' }]], pl).join(), 'nfy,nfa', 'una frase tras otra'); assert.ok(Object.entries(GRABADOS).every(([x, d]) => /^(_a|n[nlfepcj][a-z0-9]+)$/.test(x) && d > 100 && d < 9500));
 });
 
 test('dice los números y las cantidades como se ven escritas', () => {
@@ -53,4 +53,18 @@ test('vuelo, cambio forzado, lector de fortuna e incursión', () => {
   assert.match(d2('Juan cambió Sonora por Jalisco'), /Cambio forzado! ¡Juan se queda con Jalisco! ¡Y a cambio entrega Sonora! ¡Ni modo/); assert.match(d2('Juan cambió Sonora por Jalisco. El banco le regresó a José lo que costó lo construido ahí'), /con Jalisco! ¡Y a cambio entrega Sonora! ¡Ni modo/);
   assert.match(d2('A Juan le salió la carta Tesoro en Asgard'), /Juan sacó una carta.*destino.*Tesoro en Asgard/); assert.ok(!/Lanza/.test(d2('A Juan le tocó Lanza telaraña y se lo quita a José')) || GRABADOS.nclanzatelarana, 'sin audio no la lee'); assert.ok(Object.keys(GRABADOS).filter((k) => k.startsWith('nc')).length >= 12); assert.match(d2('A Juan le salió la carta Algo nuevo'), /Juan sacó una carta/); assert.match(d2('Juan cambió a X sin pasar por Salida'), /tablero desconocido/);
   assert.ok(Object.keys(CARTAS_DICHAS).length > 40); const t = (a, b) => incursionDicha(a, b).map((f) => texto(f, pl)); assert.match(t(['México', 'Marvel'])[0], /incursión.*Dos tableros.*México! ¡Marvel!/); assert.match(t(['México', 'Marvel', 'Monopoly'], ['Monopoly'])[0], /nuevo tablero.*Monopoly!$/); assert.match(t(['', '', ''])[0], /Tres tableros.*desconocido!$/); assert.match(t(['México', 'Marvel'])[2], /un solo mundo/);
+});
+
+test('con los nombres de la familia usa frases completas, con el nombre adentro', () => {
+  const q = ['Juan', 'Marisol', 'José', 'El Forza Horizon', 'rosio', 'Juan Carlos'].map((n) => ({ n })), au = (m, o = {}) => cuenta(m.map((x) => ({ k: 'turno', m: x, c: 9 })), q, 0, { lana: () => '$200', ...o }).map((z) => audios([z], q).join('+'));
+  assert.deepEqual(audios(turno(0, 0), q), ['njtocajuan']); assert.deepEqual(audios(turno(3, 1), q), ['njtocaelforzahorizon']); assert.deepEqual(audios(turno(4, 2), q), ['njtocarocio']); assert.equal(audios(turno(2, 0), q).length, 2, 'José va con pedazos'); assert.deepEqual(audios(turno(5, 0), q), ['nftoca0', 'nnjuan', 'nncarlos']);
+  assert.equal(au(['Juan avanza 5', 'Juan cayó en Sonora y puede comprarla por {$}'])[0], 'njvajuan+nfn5+nfcas+nlsonora'); assert.deepEqual(au(['Juan avanza 5', 'Juan cayó en Sonora, de Marisol']).slice(0, 2), ['njvajuan+nfn5+nfcas+nlsonora', 'njrentamarisol']);
+  assert.equal(au(['Marisol compró Sonora por {$}'])[0].split('+').slice(0, 2).join('+'), 'njcompromarisol+nlsonora'); assert.equal(au(['Juan puso un hotel en Sonora'])[0], 'njhoteljuan+nlsonora'); assert.equal(au(['Juan puso una casa en Sonora'])[0], 'njcasajuan+nlsonora');
+  assert.equal(au(['Juan le pagó {$} a Marisol: Renta'])[0], 'njpagojuan+nfn200+nfpesos+njcobramarisol'); assert.ok(!/(^|\+)nj/.test(au(['Juan le pagó {$} a José: Renta'])[0]), 'no mezcla');
+  assert.deepEqual(au(['Juan va a la cárcel']), ['njcarceljuan']); assert.deepEqual(audios(anuncio('fin', 1), q), ['njcampeonmarisol']); assert.deepEqual(audios(anuncio('espera', 0), q), ['njesperajuan']);
+  assert.deepEqual(au(['Juan avanza 5', 'Juan pasó por Salida y va a cobrar {$}', 'Juan cayó en Sonora y puede comprarla por {$}']).slice(0, 2).map((x) => x.split('+')[0]).sort(), ['njpasasjuan', 'njvajuan']);
+  const sub = au(['Marisol le pagó {$} a Juan: Subasta de Sonora', 'Marisol ganó la subasta de Sonora por {$}']); assert.match(sub[0], /cobrajuan$/); assert.match(sub[1], /^nnmarisol\+nfgana/, 'dice quién ganó');
+  assert.match(au(['Marisol compró Subasta inmediata por {$}'])[0], /^nnmarisol\+nfcompro/, 'una carta no es propiedad');
+  assert.equal(texto(cuenta([{ k: 'x', m: 'Juan cayó en bancarrota. Sus propiedades son de Marisol' }], q, 0), q), 'Juan cayó en bancarrota.'); assert.deepEqual(au(['Juan puso su ficha a mano en Gamora, de Marvel']), []);
+  assert.equal(alMano(q.slice(0, 1)).length, 6); assert.equal(alMano([{ n: 'Uno' }]).length, 0);
 });

@@ -18,7 +18,7 @@ import { LAMINAS, CARTAS_LOT } from './laminas.mjs';
 import { conviene, INTER, CUOTA, CAMBIO, FONDOS, ACCIONES, GEMAS, JOYAS, queHace, sirveJoya, EMPENO, OFRECE, REMATE, CHASQUIDO, COMISION, AHORRO, JALON, LOTE, PULSO, ANIMO, cuestan, dejan, sacas, PORQUE } from './economia.mjs';
 import { vigilia, puede, llena as enLlena, llenar, alCambiar, instalada } from './pantalla.mjs';
 import { suena, despierta, silencio, cualSuena, relata, calla, alistaVoz, quitaN, alCorriente } from './sonidos.mjs';
-import { cuenta, anuncio, TABLA, turno as turnoDe, texto as enTexto, audios, conocido, parecidos, GRABADOS, dura as duraN, incursionDicha } from './narrador.mjs';
+import { cuenta, anuncio, TABLA, turno as turnoDe, texto as enTexto, audios, conocido, parecidos, GRABADOS, alMano, dura as duraN, incursionDicha } from './narrador.mjs';
 import * as brisa from './brisa.mjs';
 import { emotera } from './emotes.mjs';
 import { halos, COLOR } from './halo.mjs';
@@ -364,7 +364,7 @@ const recibe = (v, luego) => {
   if (escLink) { const l = escLink; escLink = null; pendientes.push(() => desdeEsc(l)); }
   if (pagoLink) { const l = pagoLink; pagoLink = null; pendientes.push(() => desdeLink(l)); }
   if (!a) setTimeout(() => (window.requestIdleCallback || setTimeout)(() => calienta()), 1500);
-  narraLista(v, a); if (!a && narra()) alistaVoz([...new Set([0, 1, 2].flatMap((s) => v.pl.flatMap((_, i) => audios(turnoDe(i, s), v.pl))))].filter((k) => GRABADOS[k]));
+  narraLista(v, a); if (narra() && (!a || a.code !== v.code || a.pl?.length !== v.pl.length)) alistaVoz([...new Set([...alMano(v.pl), ...[0, 1, 2].flatMap((s) => v.pl.flatMap((_, i) => audios(turnoDe(i, s), v.pl)))])].filter((k) => GRABADOS[k]));
   despacha();
 };
 const sondear = async () => {

@@ -257,6 +257,10 @@ export const SILUETAS = [
   [["Duelo","Intocable","Pesado"],"Empezó como un dueto: Óscar Iván Treviño y el acordeonista Dimas López. Al principio se llamaba Duelo Norteño.","gip",0,"corrido","Norteños de Roma, Texas. Cantan «Puño de diamantes» y «Un minuto más».",1],
   [["Gerardo Ortiz","Edén Muñoz","Lupillo Rivera"],"Grabó su primer disco cuando tenía solo ocho años. Se llamó «Encuentro de amor».","giq",0,"corrido","Nació en Pasadena, California. Canta «Amor confuso».",1],
   [["Eslabon Armado","Fuerza Regida","Yahritza y su Esencia"],"Los hermanos Pedro y Brian Tovar lo formaron con un amigo. En 2023 metieron la primera canción regional mexicana al top 10 del Hot 100.","gir",0,"corrido","Grupo de California que canta «Ella baila sola» con Peso Pluma.",1],
+  [["Grupo Frontera","Intocable","Fuerza Regida"],"Se hicieron famosos con «No se va», una canción de Morat que tocaron en cumbia. En 2024 ganaron el Latin Grammy al mejor disco norteño.","gis",0,"cumbia","Son de Texas y cantan cumbias y «un x100to» con Bad Bunny.",1],
+  [["Gabito Ballesteros","Natanael Cano","Xavi"],"A los 8 años aprendió a tocar la guitarra. De niño estuvo en un mariachi infantil y también aprendió trompeta y violín.","git",0,"corrido","Con Peso Pluma y Junior H canta la canción «Lady Gaga». Es de Sonora.",1],
+  [["Yahritza y su Esencia","Eslabon Armado","Grupo Frontera"],"En 2022, a los 15 años, Yahritza fue la artista latina más joven en el Hot 100 de Billboard. Ese año los nominaron al Latin Grammy.","giu",0,"corrido","Tres hermanos del estado de Washington. Cantan «Soy el único».",1],
+  [["Sergio Vega","Valentín Elizalde","Chalino Sánchez"],"Creció en un ejido de Sonora, en una familia de 13 hijos. De joven cantó con sus hermanos en el grupo Los Hermanos Vega.","giv",0,"corrido","Cantante norteño de «Dueño de ti». Su apodo viene de un guerrero zulú.",1],
 ];
 // Preguntas de México: respuestas, dato, pregunta y emojis.
 export const MEXICO = [
