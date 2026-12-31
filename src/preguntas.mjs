@@ -266,6 +266,16 @@ export const SILUETAS = [
   [["Chalino Sánchez","Valentín Elizalde","Lupillo Rivera"],"Al principio su música se vendía en casetes. En 2024, uno de sus discos más queridos volvió a salir en vinilo.","giy",0,"corrido","Sinaloense que cantaba «Nieves de enero» con Los Amables del Norte.",1],
   [["Los Cadetes de Linares","Los Tigres del Norte","Los Relámpagos del Norte"],"Homero Guerrero fundó el grupo en 1960. Se cuenta que de niño soñaba con ir a una escuela militar, y de ahí salió el nombre.","giz",0,"corrido","Norteños famosos por las canciones «No hay novedad» y «Pueblito».",1],
   [["Lorenzo de Monteclaro","Ramón Ayala","Cornelio Reyna"],"Se llama Lorenzo Hernández. De joven cantó en un concurso de aficionados de la radio de Torreón.","gja",0,"corrido","Cantante norteño de Cuencamé, Durango. Su gran éxito es \"El ausente\".",1],
+  [["Banda Machos","Banda El Recodo","Banda Maguey"],"Nació en 1990 en Villa Corona, Jalisco, y ayudó a poner de moda el baile de la quebradita.","gjb",0,"cumbia","Le dicen La Reina de las Bandas. Toca \"Leña de pirul\".",1],
+  [["Los Rieleros del Norte","Conjunto Primavera","Los Huracanes del Norte"],"Su nombre viene del tren: algunos de sus músicos trabajaron arreglando las vías.","gjc",0,"corrido","Norteños con saxofón y acordeón. Cantan \"Te quiero mucho\" y \"El columpio\".",1],
+  [["Pesado","Intocable","Duelo"],"El grupo empezó en 1993. Ya ganó cuatro veces el Latin Grammy al mejor álbum norteño.","gjd",0,"corrido","Grupo norteño de Nuevo León. Su cantante es Beto Zapata.",1],
+  [["La Original Banda","Banda El Recodo","Banda MS"],"Su canción «El mejor perfume» ganó el Latin Grammy 2012 a la mejor canción regional mexicana. ¡La banda tiene más de 50 años!","gje",0,"corrido","Banda de don Salvador Lizárraga. Tocan «Di que regresarás» y «Abeja reina».",1],
+  [["Edén Muñoz","Espinoza Paz","Gerardo Ortiz"],"Antes de ser solista, cantaba y tocaba el acordeón en Calibre 50. También escribe canciones y produce música.","gjf",0,"corrido","Es de Los Mochis. Canta «Chale» y «Como en los viejos tiempos».",1],
+  [["Ariel Camacho","Gerardo Ortiz","Julión Álvarez"],"Su grupo sonaba con guitarra, requinto y tuba. Su forma de tocar inspiró a muchos músicos jóvenes, como los de Eslabón Armado.","gjg",0,"corrido","Joven sinaloense que cantó «Te metiste» con Los Plebes del Rancho.",1],
+  [["El Fantasma","Carín León","Julión Álvarez"],"Nació en Durango. Antes de ser famoso trabajó como jardinero.","gjh",0,"corrido","Es de Durango. Canta «Encantadora» y «Soy buen amigo».",1],
+  [["Xavi","Iván Cornejo","Junior H"],"Su nombre completo es Joshua Xavier Gutiérrez. En 2023 se hizo famoso en TikTok con su canción «La Víctima».","gji",0,"corrido","Canta «La Diabla» y llama a su estilo «tumbado romántico».",1],
+  [["Iván Cornejo","Junior H","Xavi"],"Aprendió a tocar la guitarra solo, viendo videos de YouTube. La primera canción que aprendió fue «La Bamba».","gjj",0,"balada","Canta «Está dañada» y «Baby Please». Nació en Riverside, California.",1],
+  [["Los Yonic's","Los Bukis","Los Temerarios"],"Empezaron en los años 70 en San Luis San Pedro y luego se fueron a Acapulco. También grabaron un dúo con Marco Antonio Solís.","gjk",0,"balada","Grupo guerrerense que canta «Palabras tristes» y «Y te amo».",1],
 ];
 // Preguntas de México: respuestas, dato, pregunta y emojis.
 export const MEXICO = [
