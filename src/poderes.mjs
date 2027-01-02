@@ -61,7 +61,7 @@ export const motorPoderes = ({ no, mov, anda, u, tab, vivos, rival, aviso, viaje
     }
     if (p.h === 'thor') {
       if (!o.a) no('Elige a un rival'); const q = rival(M, p, o.a); if (q.jail) no(`${q.n} está en la cárcel`); if (q.sal) no(`${q.n} primero debe cobrar su Salida`);
-      gasta(M, p, 0, ` contra ${q.n}`); if (tab(M, q.tab).cas) anda(M, q, -h.v[0]); else aviso(M, `${q.n} mueve su ficha ${h.v[0]} casillas atrás en la mesa`, { k: 'turno', de: q.id }); return;
+      gasta(M, p, 0, ` contra ${q.n}`); if (tab(M, q.tab).cas) { aviso(M, `${q.n} retrocede ${h.v[0]}`, { k: 'turno', de: q.id }); anda(M, q, -h.v[0]); } else aviso(M, `${q.n} mueve su ficha ${h.v[0]} casillas atrás en la mesa`, { k: 'turno', de: q.id }); return;
     }
     if (p.h === 'marvel') {
       const d = o.tab ? tab(M, o.tab) : t; if (d !== t && p.jail) no('Estás en la cárcel'); if (d !== t && !p.vuelta) no('Para volar primero cobra Salida una vez'); // si no, se queda sola con un tablero vacío

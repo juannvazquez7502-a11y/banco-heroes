@@ -89,7 +89,7 @@ export const MAZOS = {
 };
 // Lo que se juega con las piezas de la caja y no en la app.
 // Cajas que se juegan con cartas de la caja: ahí el banco no sabe si traes la de salir gratis.
-export const cartaDeCaja = (t) => !!t.mesa || (!MAZOS[t.ed] && !['m-super', 't-marvel', 't-marvel3'].includes(t.ed));
+export const cartaDeCaja = (t) => !!t.mesa || !['t-marvel', 't-marvel3'].includes(t.ed);
 
 // Artefactos del Turista Marvel holográfico, según su número en el dado: [nombre, icono, qué hace, cuándo se usa].
 export const ARTEFACTOS = {
@@ -105,8 +105,8 @@ export const FISICO = {
   'm-empire': 'Las torres, los rótulos y las cartas Empire se usan en la mesa. La renta es lo que marque la torre del dueño: él la escribe al cobrar. En Salida escribes lo que marca la tuya.',
   'm-hoy': 'El pasaporte, los sellos y las cartas Here & Now se usan en la mesa. Gana quien llene primero su pasaporte.',
   'm-millonario': 'Cambia tu peón cuando la app te suba de estrellas.',
-  't-marvel3': 'Los villanos de las cartas VS se pelean con los dados en la mesa. Lo que ganes o pierdas pásalo con el botón Banco: si pagas estando en VS, se junta en BANG. Si una carta pide la ayuda de un héroe que nadie ha comprado, pierdes la pelea.',
-  't-marvel': 'Los villanos de las cartas POW se pelean con los dados en la mesa. Lo que ganes o pierdas pásalo con el botón Banco: si pagas estando en POW, se junta en BANG. La gema de la Realidad termina el juego cuando su dueño quiera: díganle al administrador.',
+  't-marvel3': 'Las cartas VS se sacan de la caja. Al caer en VS, la app te deja tirar los dados y te pregunta si ganaste. Lo que pagas al perder se junta en BANG. Si una carta pide la ayuda de un héroe que nadie ha comprado, pierdes la pelea.',
+  't-marvel': 'Las cartas POW se sacan de la caja. Al caer en POW, la app te deja tirar los dados y te pregunta si ganaste. Lo que pagas al perder se junta en BANG. La gema de la Realidad termina el juego cuando su dueño quiera: díganle al administrador.',
   't-fmele': 'El dado que habla dicta los premios y castigos. Pásalos con el botón Banco.',
   't-novelty': 'Las tarjetas de Followers, el pin y la Inmunidad se usan en la mesa. Si tu renta sube por tus Followers, cobra la diferencia con el botón Cobrar.',
   't-lol': 'Falta la lista de boutiques: el administrador corrige nombres y precios una sola vez. Las fichas sorpresa, los mensajes y el desfile se juegan en la mesa.', 't-dbz': 'Las esferas, los villanos y las batallas se juegan en la mesa. Pasa premios y castigos con el botón Banco.', 't-suerte': 'Las apuestas y competencias se juegan en la mesa. Pasa lo que ganes o pierdas con el botón Banco.',

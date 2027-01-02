@@ -9,10 +9,12 @@ export const EVENTOS = [
   ['rapido', 'todos', '¡El más rápido!', 'reloj', 'Sale un botón en todos los celulares. El primero que lo toca cobra. Quien no lo toca a tiempo paga.', 6, 3],
   ['equipos', 'algunos', 'Duelo de equipos', 'trato', 'La app hace dos equipos. Cada quien tira sus dos dados. El equipo que saca más cobra y el otro paga. Si un equipo tiene más personas, la app hace la cuenta para que sea parejo.', 6, 4],
   ['mayor', 'uno', 'El tiro más alto', 'corona', 'Cada quien tira sus dos dados. Quien saca más cobra. Quien saca menos recibe un castigo.', 8, 5],
-  ['regalo', 'uno', 'Propiedad de regalo', 'casa', 'La app escoge a una persona al azar. Esa persona se queda gratis una propiedad sin dueño, la que quiera.', 0, 0],
+  ['regalo', 'algunos', 'Propiedad de regalo', 'casa', 'La ruleta o los dados escogen a una o dos personas. A quien le toque se queda gratis una propiedad sin dueño, la que quiera.', 0, 0],
   ['mision', 'uno', 'Misión con reloj', 'martillo', 'A una persona le toca sacar 7 o más con sus dos dados. Todos lo ven. Si lo logra, cobra. Si no, recibe un castigo.', 8, 5],
   ['amnistia', 'todos', 'Puertas abiertas', 'candado', 'Todos los que están en la cárcel salen gratis.', 0, 0],
-  ['gema', 'uno', 'Te cae una gema', 'guante', 'Una persona recibe gratis una gema del infinito. Sale al azar.', 0, 0],
+  ['gema', 'algunos', 'Te cae una gema', 'guante', 'La ruleta o los dados escogen. A quien le toque recibe gratis una gema del infinito.', 0, 0],
+  ['cartera', 'algunos', 'Te encontraste una cartera', 'billetes', 'La ruleta o los dados escogen. A quien le toque cobra dinero.', 6, 0],
+  ['cuenta', 'algunos', 'Te tocó pagar la cuenta', 'impuesto', 'La ruleta o los dados escogen. A quien le toque le paga al banco.', 0, 5],
   ['alivio', 'todos', 'Borrón y cuenta nueva', 'hipoteca', 'A quien tiene hipotecas se le borra una gratis. Esa propiedad vuelve a cobrar renta.', 0, 0],
   ['bajo', 'todos', 'El tiro más bajo', 'zapato', 'Cada quien tira sus dos dados. Quien saca menos cobra. Quien saca más paga.', 7, 4],
   ['dobles', 'todos', 'Caza dobles', 'dados', 'Cada quien tira sus dos dados. Si salen dos números iguales, cobras mucho. Si no, pagas poquito.', 10, 1],
@@ -25,7 +27,7 @@ export const EVENTOS = [
   ['lucha', 'todos', 'Lucha libre', 'mascara', 'Salen dos luchadores y le apuestas a uno, mucho o poco. Entre menos le apuesten, más paga.', 0, 0],
   ['caballos', 'todos', 'Carrera de caballos', 'caballo', 'Corren cuatro caballos y le apuestas a uno, mucho o poco. Entre menos le apuesten, más paga.', 0, 0],
   ['ajolotes', 'todos', 'Carrera de ajolotes', 'ajolote', 'Nadan cuatro ajolotes y le apuestas a uno, mucho o poco. Entre menos le apuesten, más paga.', 0, 0],
-  ['bolita', 'todos', '¿Dónde quedó la bolita?', 'vaso', 'Tres vasos se revuelven y uno esconde la bolita. Apuestas al lugar donde va a quedar.', 0, 0],
+  ['vasos', 'todos', '¿Dónde quedaron las canicas?', 'vaso', 'Mira dónde están las dos canicas. Luego se tapan y se revuelven. Si encuentras las dos, cobras. Si no, pagas.', 7, 4],
   ['corre', 'todos', '¡Corre y se va!', 'baraja', 'Se cantan cartas de lotería. Apuestas a cuál de cuatro sale primero.', 0, 0],
   ['pinata', 'todos', 'La piñata', 'pinata', 'Le pegan a la piñata. Apuestas con cuántos golpes se rompe.', 0, 0],
   ['toro', 'todos', 'El jaripeo', 'toro', 'Un jinete se sube a un toro. Apuestas si aguanta 8 segundos o se cae.', 0, 0],
@@ -67,14 +69,14 @@ export const EVENTOS = [
   ['cable', 'todos', 'Corta el cable', 'rayo', 'Escoges uno de cuatro cables. Uno explota. Si el tuyo no explota, cobras. Si explota, pagas.', 3, 6],
   ['ultimo', 'todos', 'El último paga', 'reloj', 'Sale un botón en todos los celulares. Tócalo rápido. El último que lo toca paga y los demás cobran. Si alguien no lo toca a tiempo, solo paga esa persona y los demás cobran.', 3, 5],
   ['votacion', 'todos', '¿La subastamos?', 'martillo', 'La app escoge una propiedad sin dueño y todos votan si se subasta. Si no votas a tiempo, tu voto es sí. Si una sola persona vota que no, no hay subasta. Los demás la pueden convencer con dinero o con un giro de ruleta.', 0, 0],
-  ['redada', 'uno', 'Redada', 'cadena', 'Una persona se va a la cárcel. Sale al azar.', 0, 0],
-  ['dormido', 'uno', 'Se quedó dormido', 'reloj', 'Una persona pierde su siguiente turno. Sale al azar.', 0, 0],
+  ['redada', 'algunos', 'Redada', 'cadena', 'La ruleta o los dados escogen. A quien le toque se va a la cárcel.', 0, 0],
+  ['dormido', 'algunos', 'Se quedó dormido', 'reloj', 'La ruleta o los dados escogen. A quien le toque pierde su siguiente turno.', 0, 0],
   ['apagon', 'todos', 'Apagón', 'rayo', 'Nadie puede usar su poder. Vuelve a estar listo cuando cobras Salida.', 0, 0],
-  ['rompe', 'uno', 'Se rompió una gema', 'alma', 'A una persona que tiene gemas se le rompe una. Sale al azar.', 0, 0],
+  ['rompe', 'algunos', 'Se rompió una gema', 'alma', 'La ruleta o los dados escogen. A quien le toque se le rompe una gema. Si no tiene, se salva.', 0, 0],
   ['desplome', 'todos', 'Truena la bolsa', 'crisis', 'Todas las gemas y las acciones valen menos de repente.', 0, 0],
   ['embargo', 'uno', 'Subasta sorpresa', 'martillo', 'A una persona le subastan una propiedad, o solo una parte de ella. Sale al azar. El dinero de la subasta es para esa persona.', 0, 5],
 ];
-const MALOS = ['desplome', 'embargo', 'redada', 'dormido', 'apagon', 'rompe'];
+const MALOS = ['cuenta', 'desplome', 'embargo', 'redada', 'dormido', 'apagon', 'rompe'];
 // Los datos de un evento. Si la mesa trae uno que ya no existe, no se cae nada.
 export const evento = (k) => EVENTOS.find((e) => e[0] === k) || [k, 'todos', 'Evento sorpresa', 'regla', '', 0, 0];
 // Cómo se juega cada reto: apretando el dado, escogiendo algo en secreto o tocando un botón.
@@ -83,6 +85,12 @@ export const ELIGE = { cofres: () => ['Izquierda', 'Centro', 'Derecha'], unico: 
 export const PISTA = { papa: '¡Pásala rápido!', votacion: '¿Quieres que se subaste?', mision: 'Saca 7 o más', mayor: 'El más alto gana', equipos: 'Gana el equipo más alto', bajo: 'El más bajo gana', dobles: 'Saca dos iguales', cofres: 'Uno da premio, uno está vacío y uno te cobra', unico: 'Escoge un número que nadie más escoja', robar: 'Todos comparten: todos ganan. Roba uno: gana doble y los demás pagan. Roban más: todos pagan', cable: 'Uno explota. Si escoges ese, pagas' };
 const RETOS = [...JUEGOS, 'votacion', 'papa', 'mision', ...DADO, ...BOTON, ...Object.keys(ELIGE)];
 export const tono = (k) => (RETOS.includes(k) ? 'reto' : MALOS.includes(k) ? 'malo' : 'bueno');
+// La categoría de cada evento: cada una tiene su nombre, su entrada, su sonido y su grito.
+const OJO = ['vasos', 'dulces', 'simon'];
+export const clase = (k) => (k === 'quien' ? 'quien' : CONAPUESTA.includes(k) ? 'apuesta' : OJO.includes(k) ? 'ojo' : ['trivia', 'catafixia'].includes(k) ? 'pregunta' : k === 'votacion' ? 'voto' : DADO.includes(k) || k === 'mision' ? 'dado' : ELIGE[k] ? 'elige' : tono(k));
+export const GRUPO = { apuesta: 'Apuestas', quien: 'Adivina el personaje', ojo: 'Ojo de águila', pregunta: 'Preguntas', dado: 'A tirar los dados', reto: 'Juegos del patio', elige: 'Escoge bien', voto: 'Votación', bueno: 'Golpe de suerte', malo: 'Mala pata' };
+export const DEQUE = { apuesta: 'Le apuestas a algo y ves qué pasa. Si le atinas, cobras.', quien: 'Ves a alguien famoso y dices quién es.', ojo: 'Primero miras muy bien. Luego contestas.', pregunta: 'Contestas preguntas.', dado: 'Todo se decide con los dados.', reto: 'Juegos como los del recreo.', elige: 'Escoges algo en secreto. Al final se ve qué era.', voto: 'Todos dicen si quieren o no.', bueno: 'Cosas buenas que llegan solas.', malo: 'Cosas malas que llegan solas.' };
+export const AZAR = 'Cuando un evento es solo para unas personas, gira una ruleta con picos o ruedan unos dados con las caras de todos. Le puede tocar a cualquiera, sin importar cómo va. Si te toca algo malo y no tienes nada que perder, te salvas.';
 export const TONOS = { bueno: 'Evento bueno', malo: 'Evento malo', reto: 'Reto' };
 export const CASTIGO = 'Sale al azar una de tres cosas. Pagas dinero, se subasta una propiedad tuya o se subasta solo una parte de ella. El dinero de la subasta es para ti. Si nadie ofrece, te la quedas y pagas dinero. Un evento nunca te cobra más de lo que tienes.';
 export const MISIONES = { gema: 'Compra una gema', fondo: 'Compra acciones en la Bolsa', tiro: 'Saca 7 o más con tus dos dados' };
@@ -91,14 +99,24 @@ export const AIRE = 60; // segundos libres entre que acaba una subasta y sale ot
 const ELIJA = 30, TIRA = 30, VE = 3200; // segundos para apretar el dado, y lo que se queda a la vista la suma completa
 export const MINIMO = 0.05; // lo menos que cuenta en la misión de invertir, del dinero inicial
 // Los avisos de un reto que se juega en pantalla duran poco: luego luego sale el dado o el botón.
-export const arranca = (x) => x.k === 'evento' && (tono(x.e.k) !== 'reto' || x.e.fase === 'reto'), INTRO = 2300; // el letrero de EVENTO EN CURSO sale al empezar, no en el resultado
-export const dura = (x) => (x.k !== 'evento' ? (x.ir && !x.v3 ? 3.2 : /^Sorteo de la Lotería/.test(x.m) ? 2.6 : 1) : x.e.ya ? 0.7 : x.e.fase === 'reto' ? 3.6 : 2.4);
+export const arranca = (x) => x.k === 'evento' && !x.e.so && (x.e.fase === 'sortea' || tono(x.e.k) !== 'reto' || x.e.fase === 'reto'), INTRO = 2300; // el letrero de EVENTO EN CURSO sale al empezar, no en el resultado
+export const dura = (x) => (x.k !== 'evento' ? (x.ir ? 3.2 : x.cf ? (x.cf.k === 'vs' ? 2.6 : 1.8) : x.pe ? 2.6 : x.fi ? 1.5 : /^Sorteo de la Lotería/.test(x.m) ? 2.6 : 1) : x.e.ya ? 0.7 : x.e.fase === 'sortea' ? 3.5 : x.e.fase === 'reto' ? 3.6 : x.e.so && x.e.ids.length > 1 ? 3.2 : 2.4);
+// Cuánto se queda todo junto en la pantalla. Si gira la ruleta de a quién le toca, hay más tiempo.
+export const pesan = (l) => Math.min(l.reduce((a, x) => a + dura(x), 0), l.some((x) => x.e?.fase === 'sortea') ? 7 : 5);
 const lista = (l) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l.at(-1)), s2 = (l, a, b) => (l.length > 1 ? b : a);
 
 // x: { vivos, toca, fortuna(p), paga(p, c, por), cobra(p, c), castiga(p, c), libres, gema(p), azar(n), mezcla(l), ocupado }
 const cuanto = (M, k, i) => Math.round((M.inicio * EVENTOS.find((e) => e[0] === k)[i]) / 100 / 1000) * 1000;
 const nom = (l) => lista(l.map((p) => p.n));
-const di = (M, k, fase, m, c = 0, ids = [], mas = {}) => M.tmp.lin.push({ k: 'evento', m, c, e: { k, fase, ids: ids.map((p) => p.id), ...mas } });
+const di = (M, k, fase, m, c = 0, ids = [], mas = {}) => M.tmp.lin.push({ k: 'evento', m, c, e: { k, fase, ids: ids.map((p) => p.id), ...(M.tmp.lin.some((z) => z.e?.fase === 'sortea') ? { so: 1 } : {}), ...mas } });
+// La ruleta de picos o los dados con caras. Entran todos, tengan o no algo que perder.
+const TOCAN = { regalo: 2, embargo: 1, papa: 1, mision: 1 };
+const leToca = (M, x, k, ya) => {
+  const v = x.vivos, n = v.length, max = Math.min(TOCAN[k] ?? 3, n > 3 ? 3 : n - 1), modo = x.azar(2) ? 'dados' : 'ruleta', l = ya || x.mezcla([...v]).slice(0, modo === 'ruleta' ? max : 1 + x.azar(max));
+  di(M, k, 'sortea', `${modo === 'dados' ? 'Ruedan los dados' : 'Gira la ruleta'}: le toca a ${nom(l)}`, 0, l, { modo, todos: v.map((p) => p.id) }); return l;
+};
+// xs: lo que le tocó a cada quien. sv: quién se salvó.
+const salvo = (l) => (l.length ? `. ${nom(l)} se ${s2(l, 'salvó', 'salvaron')}` : '');
 const paga = (M, x, l, k) => { const c = cuanto(M, k, 5); for (const p of l) x.paga(p, c, 'Evento: ' + EVENTOS.find((e) => e[0] === k)[2]); return c; };
 const pierden = (M, x, l, k, m, mas) => { const c = cuanto(M, k, 6), hay = l.map((p) => x.cobra(p, c)), iguales = hay.every((z) => z === hay[0]), sin = l.filter((_, i) => !hay[i]); if (sin.length) m += `. ${nom(sin)} no ${s2(sin, 'traía', 'traían')} dinero`; di(M, k, 'pierde', m, iguales ? hay[0] ?? c : c, l, { modo: 'lana', ...(iguales ? {} : { cs: Object.fromEntries(l.map((p, i) => [p.id, -hay[i]])) }), ...mas }); }; // si a alguien no le alcanza, se enseña lo que sí pagó
 const castigo = (M, x, p, k, forzoso) => {
@@ -195,36 +213,37 @@ const termina = (M, x, t) => {
 // Los que tienen sentido en este momento: no hay redada si no se puede encerrar a nadie, ni hipotecas que borrar si nadie tiene.
 export const jugables = (M, x) => {
   const v = x.vivos, n = v.length, hay = (g) => v.some((p) => x[g](p) > 0);
-  const sirve = { votacion: n > 1 && (x.rifables?.() || 0) > 0, equipos: n > 3, energia: v.some((p) => !p.pow), embargo: v.some((p) => x.tiene(p)), regalo: x.libres > n, amnistia: hay('preso'), alivio: hay('hipotecas'), redada: hay('encerrable'), apagon: v.some((p) => p.pow), rompe: hay('gemas') };
+  const sirve = { redada: hay('encerrable'), votacion: n > 1 && (x.rifables?.() || 0) > 0, equipos: n > 3, energia: v.some((p) => !p.pow), embargo: v.some((p) => x.tiene(p)), regalo: x.libres > n, amnistia: hay('preso'), alivio: hay('hipotecas'), apagon: v.some((p) => p.pow), rompe: hay('gemas') };
   return EVENTOS.map((e) => e[0]).filter((k) => sirve[k] !== false);
 };
-// Primero se sortea de qué tipo es y luego cuál sale. La mitad son de apostar. No importa cuál salió antes ni quién va ganando.
-export const TIPOS = [['apuesta', 50], ['reto', 40], ['otro', 10]], tipoEv = (k) => (CONAPUESTA.includes(k) ? 'apuesta' : tono(k) === 'reto' ? 'reto' : 'otro');
+// Primero sale la categoría y luego el evento. Casi una de cada tres veces es de apostar. No importa cuál salió antes ni quién va ganando.
+export const TIPOS = [['apuesta', 32], ['quien', 13], ['ojo', 9], ['pregunta', 8], ['dado', 8], ['reto', 10], ['elige', 5], ['voto', 3], ['bueno', 6], ['malo', 6]], tipoEv = clase;
 const sortea = (M, x) => { const van = jugables(M, x), l = TIPOS.map(([z, w]) => [w, van.filter((k) => tipoEv(k) === z)]).filter((z) => z[1].length); let n = x.azar(l.reduce((a, z) => a + z[0], 0)); const g = l.find((z) => (n -= z[0]) < 0)[1]; return g[x.azar(g.length)]; };
 const lanza = (M, x, t) => {
   const v = x.vivos, S = M.sorp, n = v.length;
   const k = sortea(M, x), c = cuanto(M, k, 5), pena = cuanto(M, k, 6); siguiente(M, x, t); S.k = k;
-  const reto = (seg, mas) => { S.r = { id: M.seq++, k, c, pena, fin: t + seg * 1000, faltan: v.map((p) => p.id), va: v.map((p) => p.id), pts: {}, ...mas }; }, uno = () => v[x.azar(n)];
-  const escoge = (g) => { const l = v.filter((p) => x[g](p) > 0); return l[x.azar(l.length)]; };
+  const reto = (seg, mas) => { S.r = { id: M.seq++, k, c, pena, fin: t + seg * 1000, faltan: v.map((p) => p.id), va: v.map((p) => p.id), pts: {}, ...mas }; };
   if (k === 'amnistia') { const l = v.filter((p) => x.preso(p)); l.forEach((p) => x.suelta(p)); return di(M, k, 'ya', `Puertas abiertas: ${nom(l)} ${s2(l, 'sale libre', 'salen libres')}`, 0, l); }
   if (k === 'alivio') { const l = v.filter((p) => x.hipotecas(p) > 0); l.forEach((p) => x.alivia(p)); return di(M, k, 'ya', `Borrón y cuenta nueva: a ${nom(l)} se ${s2(l, 'le', 'les')} borró una hipoteca`, 0, l); }
   if (k === 'energia') { v.forEach((p) => { p.pow = 1; }); return di(M, k, 'ya', 'Todos recargan su poder', 0, v); }
-  if (k === 'gema') { const p = uno(), res = x.regalaGema(p); return di(M, k, 'ya', `A ${p.n} le cae gratis: ${res}`, 0, [p], { res }); }
-  if (k === 'rompe') { const p = escoge('gemas'), res = x.rompeGema(p); return di(M, k, 'ya', `A ${p.n} se le rompió: ${res}`, 0, [p], { res }); }
-  if (k === 'redada') { const p = x.encierra(escoge('encerrable')); return di(M, k, 'ya', `Redada: ${p.n} se va a la cárcel`, 0, [p]); }
-  if (k === 'dormido') { const p = uno(); p.pierde = (p.pierde || 0) + 1; return di(M, k, 'ya', `${p.n} se quedó dormido y pierde su siguiente turno`, 0, [p]); }
+  if (k === 'gema') { const l = leToca(M, x, k), res = l.map((p) => x.regalaGema(p)); return di(M, k, 'ya', l.map((p, i) => `A ${p.n} le cae gratis: ${res[i]}`).join('. '), 0, l, { xs: Object.fromEntries(l.map((p, i) => [p.id, res[i]])), ...(l.length < 2 ? { res: res[0] } : {}) }); }
+  if (k === 'cartera') { const l = leToca(M, x, k); return di(M, k, 'gana', `${nom(l)} se ${s2(l, 'encontró', 'encontraron')} una cartera y ${s2(l, 'cobra', 'cobran')} {$}`, paga(M, x, l, k), l); }
+  if (k === 'cuenta') { const l = leToca(M, x, k); return pierden(M, x, l, k, `A ${nom(l)} ${s2(l, 'le', 'les')} tocó pagar la cuenta: {$}`); }
+  if (k === 'rompe') { const l = leToca(M, x, k), xs = {}, sv = []; for (const p of l) if (x.gemas(p) > 0) xs[p.id] = x.rompeGema(p); else { xs[p.id] = 'No tenía gemas'; sv.push(p); } const b = l.filter((p) => !sv.includes(p)); return di(M, k, 'ya', (b.map((p) => `A ${p.n} se le rompió: ${xs[p.id]}`).join('. ') || 'No se rompió ninguna gema') + salvo(sv), 0, l, { xs, sv: sv.map((p) => p.id), ...(l.length < 2 && b.length ? { res: xs[l[0].id] } : {}) }); }
+  if (k === 'redada') { const l = leToca(M, x, k), xs = {}, b = []; for (const p of l) { const antes = x.preso(p); if (x.encerrable(p)) { const q = x.encierra(p); if (!b.includes(q)) b.push(q); xs[q.id] = 'A la cárcel'; } if (!b.includes(p)) xs[p.id] = antes ? 'Ya estaba ahí' : '¡Se salvó!'; } const sv = l.filter((p) => !b.includes(p)); return di(M, k, 'ya', (b.length ? `Redada: ${nom(b)} se ${s2(b, 'va', 'van')} a la cárcel` : 'Redada: nadie se va a la cárcel') + salvo(sv), 0, [...b, ...sv], { xs, sv: sv.map((p) => p.id) }); }
+  if (k === 'dormido') { const l = leToca(M, x, k); for (const p of l) p.pierde = (p.pierde || 0) + 1; return di(M, k, 'ya', `${nom(l)} se ${s2(l, 'quedó', 'quedaron')} sin despertador y ${s2(l, 'pierde', 'pierden')} su siguiente turno`, 0, l); }
   if (k === 'apagon') { v.forEach((p) => { p.pow = 0; }); return di(M, k, 'ya', 'Apagón: todos se quedan sin poder', 0, v); }
   if (k === 'votacion') { const q = x.rifa(); reto(VOTA, { vo: {}, si: {}, of: [], fase: 1, q }); return di(M, k, 'reto', `¿Se subasta ${q.n}? Todos votan`, 0, v, { n: q.n, ya: 1 }); }
   if (ELIGE[k]) { const op = ELIGE[k](n); reto(ELIJA, { el: {}, op }); return di(M, k, 'reto', `Reto: ${EVENTOS.find((e) => e[0] === k)[2]}`, c, v, { pena, ya: 1 }); }
-  if (JUEGOS.includes(k)) { const [seg, d, m, res] = armaJuego(M, x, k, v, t); reto(seg, d); return di(M, k, 'reto', m, c, v, { ya: 1, res, ...(pena ? { pena } : {}), ...(d.eq ? { eq: d.eq } : {}) }); }
-  if (k === 'papa') { const p = uno(); const seg = MECHA[0] + x.azar(MECHA[1] - MECHA[0] + 1); reto(seg, { du: seg * 1000, pa: p.id, de: '', n: 0, faltan: [] }); return di(M, k, 'reto', `Papa caliente: la bomba empieza con ${p.n}. Pásenla antes de que explote`, 0, v, { pena, ya: 1, res: `Empieza con ${p.n}` }); }
+  if (JUEGOS.includes(k)) { const [seg, d, m, res] = armaJuego(M, x, k, v, t); reto(seg, d); if (d.tira && n > 2) leToca(M, x, k, [d.tira, d.para].map((id) => v.find((p) => p.id === id))); return di(M, k, 'reto', m, c, v, { ya: 1, res, ...(pena ? { pena } : {}), ...(d.eq ? { eq: d.eq } : {}) }); }
+  if (k === 'papa') { const [p] = leToca(M, x, k); const seg = MECHA[0] + x.azar(MECHA[1] - MECHA[0] + 1); reto(seg, { du: seg * 1000, pa: p.id, de: '', n: 0, faltan: [] }); return di(M, k, 'reto', `Papa caliente: la bomba empieza con ${p.n}. Pásenla antes de que explote`, 0, v, { pena, ya: 1, res: `Empieza con ${p.n}` }); }
   if (k === 'ultimo') { reto(26, { van: [] }); return di(M, k, 'reto', 'Prepárense: el último en tocar el botón paga', c, v, { pena, ya: 1 }); }
   if (['bajo', 'dobles', 'cerca'].includes(k)) { const num = k === 'cerca' ? 2 + x.azar(11) : 0; reto(TIRA, { dd: {}, num }); return di(M, k, 'reto', `Reto: ${EVENTOS.find((e) => e[0] === k)[2]}${num ? `, el número es ${num}` : ''}`, c, v, { pena, ya: 1, ...(num ? { res: `Acérquense al ${num}` } : {}) }); }
   if (k === 'auge' || k === 'desplome') { x.bolsa(k === 'auge' ? 1 : -1); return di(M, k, 'ya', k === 'auge' ? 'Fiebre en la bolsa: todo sube de golpe' : 'Truena la bolsa: todo cae de golpe', 0, []); }
-  if (k === 'embargo') { const l = v.filter((p) => x.tiene(p)); return castigo(M, x, l[x.azar(l.length)], k, 1); }
-  if (k === 'regalo') { const p = uno(); p.gratis++; return di(M, k, 'ya', `${p.n} se lleva gratis una propiedad sin dueño, la que quiera`, 0, [p]); }
+  if (k === 'embargo') return castigo(M, x, leToca(M, x, k)[0], k, 1); // si no tiene propiedades, paga dinero
+  if (k === 'regalo') { const l = leToca(M, x, k); for (const p of l) p.gratis++; return di(M, k, 'ya', `${nom(l)} se ${s2(l, 'lleva', 'llevan')} gratis una propiedad sin dueño, la que ${s2(l, 'quiera', 'quieran')}`, 0, l); }
   if (k === 'rapido') { reto(26, { van: [] }); return di(M, k, 'reto', 'Prepárense: el primero en tocar el botón gana {$}', c, v, { pena, ya: 1 }); }
-  if (k === 'mision') { const p = uno(), m = 'tiro'; reto(TIRA, { a: p.id, m, faltan: [p.id], dd: {} }); return di(M, k, 'reto', `Misión para ${p.n}: ${MISIONES[m].toLowerCase()}. Premio: {$}`, c, [p], { m, pena, ya: 1 }); }
+  if (k === 'mision') { const [p] = leToca(M, x, k), m = 'tiro'; reto(TIRA, { a: p.id, m, faltan: [p.id], dd: {} }); return di(M, k, 'reto', `Misión para ${p.n}: ${MISIONES[m].toLowerCase()}. Premio: {$}`, c, [p], { m, pena, ya: 1 }); }
   if (k === 'meta') { const meta = n * 7 - 1; reto(TIRA, { meta, dd: {} }); return di(M, k, 'reto', `Reto para todos: sumen ${meta} con sus dados. Premio: {$} para cada quien`, c, v, { meta, pena, ya: 1 }); }
   if (k === 'equipos') { const l = x.mezcla(v.map((p) => p.id)), m = Math.ceil(n / 2), eq = [l.slice(0, m), l.slice(m)]; reto(TIRA, { eq, dd: {} }); return di(M, k, 'reto', `Duelo: ${eq.map((z) => nom(v.filter((p) => z.includes(p.id)))).join(' contra ')}. Premio: {$} por persona`, c, v, { eq, pena, ya: 1 }); }
   reto(TIRA, { dd: {} }); return di(M, 'mayor', 'reto', 'Reto: el tiro más alto gana {$} y el más bajo recibe un castigo', c, v, { pena, ya: 1 });
@@ -233,7 +252,7 @@ const lanza = (M, x, t) => {
 // Cada vez que avanza el reloj. Devuelve 1 si salió una pantalla.
 export const porReloj = (M, x, t) => {
   if (!M.eq || M.fin || !M.tiro || x.vivos.length < 2) { if (M.sorp) { deshaz(M, x); M.sorp.r = null; } return 0; }
-  const S = (M.sorp ??= { t: t + PRIMERO * 1000, k: '', r: null }); if (x.ocupado) return 0; if (S.r && (!EVENTOS.some((e) => e[0] === S.r.k) || (S.r.k === 'pares' && !S.r.j))) { siguiente(M, x, t); return 0; } // venía de una versión anterior
+  const S = (M.sorp ??= { t: t + PRIMERO * 1000, k: '', r: null }); if (x.ocupado) return 0; if (S.r && (!EVENTOS.some((e) => e[0] === S.r.k) || (S.r.k === 'pares' && !S.r.j))) { deshaz(M, x); siguiente(M, x, t); return 0; } // venía de una versión anterior
   if (S.r) return t >= S.r.fin ? termina(M, x, t) : 0; if (t < S.t || x.aMedias) return 0; lanza(M, x, t); return 1;
 };
 // Acabó una subasta: el siguiente evento deja un respiro.

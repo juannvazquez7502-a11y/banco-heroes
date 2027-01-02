@@ -54,7 +54,7 @@ const dados = (i) => svg('0 0 100 100', carita(3, 5, 14, -9) + carita(i ? 4 : 3,
 // El dibujo de cada lado en la pantalla de apostar. pe: a quiénes les tocó salir. nom: cómo se llama ese lado.
 export const lado = (k, pe, i, nom = '') => ({
   caballos: () => svg('-44 -72 98 76', caballo(pe[i], i)), ajolotes: () => svg('-54 -56 108 62', ajolote(pe[i])), corre: () => svg('-3 -3 66 96', carta(pe[i], nom)),
-  bolita: () => svg('-40 -66 80 76', vaso()), pinata: () => svg('-62 -62 124 124', pinata() + `<g transform="translate(34 40)">${c(0, 0, 20, '#15151f', 'stroke="#fff" stroke-width="3"')}<text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">${['1-2', '3-4', '5-6'][i]}</text></g>`),
+  pinata: () => svg('-62 -62 124 124', pinata() + `<g transform="translate(34 40)">${c(0, 0, 20, '#15151f', 'stroke="#fff" stroke-width="3"')}<text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">${['1-2', '3-4', '5-6'][i]}</text></g>`),
   toro: () => svg('-72 -122 156 132', i ? toro() + `<g transform="translate(-34 -96) rotate(-70)">${jinete()}</g>` : `<g transform="translate(0 0)">${toro()}<g transform="translate(-6 -52)">${jinete()}</g></g>`), volado: () => moneda(i), pares: () => dados(i),
 })[k]();
 // Los iconos de cada evento, para sacar sus imágenes.
@@ -102,19 +102,6 @@ const carrera = (caja, d) => {
   f.luego(120, () => d.suena('campana')); for (let t = 420, j = 0; t < FIN; t += agua ? 420 : 250, j++) f.luego(t, () => d.suena(agua ? 'pasa' : 'jalon')); f.final(FIN, `¡Ganó ${d.noms[d.gana]}!`);
   return f;
 };
-const bola = (caja, d) => {
-  const z = semilla(d.sem), X = [70, 170, 270], LEV = 1500, PASOS = 7, DUR = (d.ms - LEV - 1900) / PASOS, pos = [0, 1, 2], cam = [];
-  for (let i = 0; i < PASOS; i++) { let a = Math.floor(z() * 3), b = (a + 1 + Math.floor(z() * 2)) % 3; if (i && cam[i - 1].includes(a) && cam[i - 1].includes(b)) b = 3 - a - b; cam.push([a, b]); }
-  const lug = [pos.slice()]; for (const [a, b] of cam) { const l = lug.at(-1).slice(), u = l.indexOf(a), v = l.indexOf(b); [l[u], l[v]] = [b, a]; lug.push(l); } const con = lug.at(-1).indexOf(d.gana);
-  const f = funcion(caja, d, 'Tres vasos y una bolita', svg('0 0 340 230', cielo(['#3d1d6b', '#7a2a6b']) + papel(0) + p('M-10 134H350V240H-10z', '#0f8a5b') + p('M-10 134H350V142H-10z', '#0a6a45') + X.map((x) => el(x, 181, 36, 8, '#000', 'opacity=".2"')).join('') + `<g transform="translate(${X[con]} 182)"><g class="fe-bi">${bolita()}</g></g><g transform="translate(${X[d.gana]} 182)"><g class="fe-bf">${bolita()}</g></g>` + X.map((x, i) => `<g class="fe-v${i}"><g transform="translate(0 182) scale(1.250)">${vaso()}</g></g>`).join('') + (d.mio >= 0 ? marca(X[d.mio], 216).replace('M-8-10H8L0 1z', 'M-9 0H9L0-13z') : '')));
-  const FINS = LEV + PASOS * DUR, ABRE = FINS + 350, tot = ABRE + 500;
-  X.forEach((_, i) => {
-    const l = [], en = (t, x, y, e = 'ease-in-out') => l.push({ transform: `translate(${r1(x)}px,${r1(y)}px)`, offset: Math.min(1, t / tot), easing: e }); en(0, X[i], 0); en(250, X[i], 0); if (i === con) { en(600, X[i], -58); en(1050, X[i], -58); } en(LEV - 100, X[i], 0); en(LEV, X[i], 0);
-    cam.forEach(([a, b], j) => { const de = X[lug[j][i]], a2 = X[lug[j + 1][i]], t = LEV + j * DUR; if (de !== a2) en(t + DUR / 2, (de + a2) / 2, de < a2 ? 15 : -15, 'ease-in-out'); en(t + DUR, a2, 0); }); en(ABRE, X[lug.at(-1)[i]], 0); en(tot, X[lug.at(-1)[i]], i === con ? -62 : 0);
-    f.mueve(`.fe-v${i}`, l, { duration: tot });
-  });
-  f.mueve('.fe-bi', [{ opacity: 1 }, { opacity: 0 }], { delay: LEV - 40, duration: 1 }); f.mueve('.fe-bf', [{ opacity: 0 }, { opacity: 1 }], { delay: ABRE - 60, duration: 1 }); cam.forEach((_, j) => f.luego(LEV + j * DUR, () => d.suena('pasa'))); f.final(tot, `Estaba: ${d.noms[d.gana].toLowerCase()}`); return f;
-};
 const canta = (caja, d) => {
   const z = semilla(d.sem), otras = Object.keys(DIBUJO).filter((k) => !d.pe.includes(k)).map((k) => [z(), k]).sort((a, b) => a[0] - b[0]).map((x) => x[1]).slice(0, 2 + Math.floor(z() * 3)), l = [...otras, d.pe[d.gana]], PASO = Math.min(1500, (d.ms - 2300) / l.length), nm = (k) => d.todas.find((x) => x[0] === k)[1];
   const f = funcion(caja, d, 'Se cantan las cartas', svg('0 0 340 230', cielo(['#0f7a55', '#0a4f3a']) + papel(0) + `<g transform="translate(52 62) scale(1.150)">${reverso()}</g><g transform="translate(49 59) scale(1.150)">${reverso()}</g>` + l.map((k, i) => `<g transform="translate(212 114)"><g class="fe-k${i}"><g transform="scale(1.500) translate(-30 -45)">${carta(k, nm(k))}</g></g></g>`).join('')));
@@ -146,7 +133,7 @@ const alaire = (caja, d) => {
   } else { if (!d.quieto) lanza(f.e, d.par, Math.max(0, d.ya || 0), 1); f.luego(80, () => d.suena('dados')); }
   f.final(LISTO, M ? (d.gana ? '¡Sol!' : '¡Águila!') : `${d.par[0] + d.par[1]}: ${d.gana ? '¡non!' : '¡par!'}`, 'turno'); return f;
 };
-export const feria = (caja, d) => ({ caballos: carrera, ajolotes: carrera, bolita: bola, corre: canta, pinata: rompe, toro: monta, volado: alaire, pares: alaire })[d.k](caja, d);
+export const feria = (caja, d) => ({ caballos: carrera, ajolotes: carrera, corre: canta, pinata: rompe, toro: monta, volado: alaire, pares: alaire })[d.k](caja, d);
 
 // --- Palo encebado: se maneja igual que el cohete. x.pon({ fase, m, meta, fichas })
 function trepa() { return `<g>${li('M-3 8-12 16-4 24M3 8 12 17 5 25', '#234a9c', 6.500)}${li('M-6 25H0M2 26H9', '#5b2c12', 5)}${p('M-9 10C-11-4-6-10 0-10S11-4 9 10z', '#12924f')}${li('M-7-5-11-18-3-24M7-5 11-16 3-22', '#e8b088', 5)}${c(0, -16, 7.500, '#e8b088')}${el(0, -21, 14, 3.400, '#f0c65a')}${p('M-7-22C-6-32 6-32 7-22z', '#f0c65a')}${li('M-7-22.500H7', '#c0202a', 2)}</g>`; }
@@ -164,4 +151,4 @@ export const palo = (caja, { quieto } = {}) => {
   }, quita() { if (e.parentNode === caja) e.remove(); } };
 };
 
-export { PI, r1, semilla, p, c, el, li, svg, deg, funcion, papel, cielo, marca, moneda };
+export { vaso, PI, r1, semilla, p, c, el, li, svg, deg, funcion, papel, cielo, marca, moneda };

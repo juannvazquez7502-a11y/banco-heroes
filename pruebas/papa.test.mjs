@@ -8,7 +8,7 @@ const suelta = (M) => { for (let i = 0; i < 9000; i++) { M.sub = null; M.hasta =
 let k = 0; const op = (M, t, o) => operar(M, t, o, 'k' + k++);
 
 test('Sale por el reloj, empieza con alguien de la mesa y nadie sabe cuándo explota', () => {
-  const { M, tk, id } = mesa(), quien = new Set(), dura = []; for (let i = 0; i < 40; i++) { const r = suelta(M); quien.add(r.pa); dura.push(r.fin - M.hasta); assert.ok(id.includes(r.pa)); assert.equal(M.ev.lin[0].e.fase, 'reto'); }
+  const { M, tk, id } = mesa(), quien = new Set(), dura = []; for (let i = 0; i < 40; i++) { const r = suelta(M); quien.add(r.pa); dura.push(r.fin - M.hasta); assert.ok(id.includes(r.pa)); assert.deepEqual(M.ev.lin.map((l) => l.e.fase), ['sortea', 'reto']); assert.deepEqual(M.ev.lin[0].e.ids, [r.pa], 'la ruleta cae en quien la trae'); }
   assert.equal(quien.size, 4); assert.ok(Math.min(...dura) > 14000 && Math.max(...dura) < 36500, `${Math.min(...dura)} a ${Math.max(...dura)}`); assert.ok(new Set(dura.map((d) => Math.round(d / 1000))).size > 6, 'cada vez dura distinto');
   const fin = String(M.sorp.r.fin); for (const t of tk) { const v = ver(M, t); assert.equal(v.sorp.resta, 0); assert.equal(v.sorp.r.fin, 0); assert.equal(v.sorp.r.du, 0); assert.ok(!JSON.stringify(v).includes(fin), 'la hora no baja al celular'); assert.equal(v.sorp.r.pa, M.sorp.r.pa); }
 });

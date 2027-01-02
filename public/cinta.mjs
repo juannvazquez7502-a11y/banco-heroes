@@ -19,7 +19,7 @@ const trae = (n) => { if (!pedazos.has(n)) { const p = fetch(new URL(`ic/mov-${n
 const puede = typeof createImageBitmap === 'function' && typeof document !== 'undefined', quieto = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 export const sirve = () => puede && !quieto() && !globalThis.navigator?.connection?.saveData;
 // Lo que sale a cada rato se queda en memoria. De los eventos, solo el que va.
-const FIJOS = ['magia-bueno', 'magia-malo', 'magia-reto', 'portal-cir', 'portal-pta'];
+const FIJOS = ['magia-bueno',  'portal-cir', 'portal-pta'];
 export const alista = async () => { if (!sirve()) return; for (const n of FIJOS) await trae(n).catch(() => {}); };
 let turno = 0;
 export const prepara = (k, ms = 0) => { const uno = GRABADAS.includes(k), v = ++turno, l = uno ? [`${k}-${'abc'[Math.floor(Math.min(TOTAL - 1, Math.max(0, (ms * FPS) / 1000)) / N)]}`, k + '-pum'] : FERIAS.includes(k) ? SONIDOS[k].map((_, i) => `fe-${k}-${'abcdef'[i]}`) : []; for (const n of pedazos.keys()) if (!FIJOS.includes(n) && !n.startsWith(k + '-') && !n.startsWith(`fe-${k}-`)) { pedazos.delete(n); hechos.delete(n); } if (sirve()) (async () => { for (const n of l) { if (v !== turno) return; const p = trae(n).catch(() => {}); if (uno) await p; } })(); };
@@ -61,7 +61,7 @@ export const cinta = (caja, k, dice, dibujo) => {
 };
 
 // --- Juegos de la feria: hay una grabación por cada final posible. Da null si no está lista.
-const DICE = { bolita: 'Tres vasos y una bolita', pinata: 'Una piñata', toro: 'Un jinete sobre un toro', volado: 'Una moneda en el aire', rana: 'Una rana de metal', cucaracha: 'Una cucaracha corriendo', rehilete: 'Un rehilete girando', globos: 'Unos globos' };
+const DICE = { pinata: 'Una piñata', toro: 'Un jinete sobre un toro', volado: 'Una moneda en el aire', rana: 'Una rana de metal', cucaracha: 'Una cucaracha corriendo', rehilete: 'Un rehilete girando', globos: 'Unos globos' };
 export const funcion = (caja, d, i) => {
   const n = `fe-${d.k}-${'abcdef'[i]}`, z = sirve() && SONIDOS[d.k]?.[i] && hechos.get(n); if (!z) return null;
   const e = foro(caja, DICE[d.k] || 'El juego', d.k === 'volado' ? ' alto' : '', ''), T0 = performance.now() - d.ya, T = SONIDOS[d.k][i].filter(([t]) => t >= d.ya).map(([t, s, x]) => setTimeout(() => d.suena(s, x), Math.max(0, t - d.ya))); let id = 0, vivo = null;

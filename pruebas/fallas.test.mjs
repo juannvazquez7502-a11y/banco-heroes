@@ -62,7 +62,7 @@ test('Escudo: la parte de vaquita que te regalan no cambia la renta que estás p
 });
 
 test('de la cárcel nadie sale gratis nada más por tocar un botón, y Pasaporte sí', () => {
-  let S = con(['iron', 'pasaporte']); for (const i of [0, 1]) { S.p(i).jail = 1; S.no(i, { t: 'carcel' }, /usa las opciones/i); } S.op(1, { t: 'poder' }); assert.equal(S.p(1).jail, 0);
+  let S = con(['iron', 'pasaporte'], [sin('t-marvel')]); for (const i of [0, 1]) { S.p(i).jail = 1; S.no(i, { t: 'carcel' }, /No puedes salir así/i); } S.op(1, { t: 'poder' }); assert.equal(S.p(1).jail, 0);
   S = con(['iron', 'pasaporte'], [C], { carcel: 1 }); S.p(1).jail = 1; S.op(1, { t: 'poder' }); assert.equal(S.p(1).jail, 0);
   S = con(['iron', 'pasaporte'], [sin('m-tramposos')]); S.p(0).jail = 1; S.op(0, { t: 'carcel' }); assert.equal(S.p(0).jail, 0, 'con los dados en la mesa la app no ve los dobles');
   // Al tercer turno sin dobles se cobra sola la fianza y sale, tenga o no con qué: nadie se queda atorado.

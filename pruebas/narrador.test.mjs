@@ -11,7 +11,7 @@ test('cuenta la jugada con nombre y casilla, y no confunde a Juan con Juan Carlo
   assert.equal(di(['turno', 'Juan avanza 5'], ['turno', 'Juan cayó en Avenida Oriental y puede comprarla por {$}']), 'Juan sacó cinco y avanza a la casilla de Avenida Oriental. ¡Está libre y puede comprarla!');
   assert.equal(di(['turno', 'Juan Carlos avanza 4'], ['cobro', 'Juan Carlos le va a pagar {$} a José: renta de Sonora']), 'Juan Carlos sacó cuatro y avanza a la casilla de Sonora. ¡Le toca pagarle renta a José!');
   assert.match(di(['compra', '¡Vaquita! Marisol puso 20 % de Plaza Park. Queda 80 % para el más rápido']), /vaquita! Marisol .*Plaza Park\. ¡Todavía falta el ochenta por ciento! ¡Preparen su dinero!/);
-  assert.equal(di(['compra', 'José puso un hotel en Jalisco']), '¡José puso un hotel en Jalisco! ¡Ahora la renta cuesta más!'); assert.equal(di(['compra', 'José puso una casa en Jalisco']), '¡José puso casa en Jalisco! ¡Ahora la renta cuesta más!');
+  assert.equal(di(['compra', 'José puso un hotel en Jalisco']), '¡José puso un hotel en Jalisco! ¡Pon la pieza en el tablero! ¡Ahora la renta cuesta más!'); assert.equal(di(['compra', 'José puso una casa en Jalisco']), '¡José puso casa en Jalisco! ¡Pon la pieza en el tablero! ¡Ahora la renta cuesta más!');
   assert.equal(di(['turno', 'José avanza 1']), 'José avanza una casilla.'); assert.equal(di(['turno', 'José avanza 7']), 'José avanza siete casillas.');
   assert.equal(di(['evento', 'Quién es', 1]), '¡Atención todos! ¡Viene un evento!'); assert.equal(di(['evento', 'Juan recibe {$}']), '');
   assert.match(texto(turno(1, 0), pl), /Marisol!$/);
@@ -33,7 +33,7 @@ test('dice precios, dados, tableros y eventos', () => {
   assert.equal(d2([{ k: 'turno', m: 'Juan retrocede 3' }, { k: 'turno', m: 'Juan cayó en Sonora y puede comprarla por {$}', c: 9 }]), 'Juan camina para atrás tres casillas. y cae en Sonora. ¡Está disponible! La puede comprar por doscientos pesos.'.replace('casillas. y', 'casillas y'));
   assert.equal(d2([{ k: 'pago', m: 'Juan le pagó {$} a José: Renta', c: 9 }]), 'Juan le pagó doscientos pesos a José.');
   assert.equal(d2([{ k: 'pago', m: 'Juan cobró {$} en Salida y se fue a Mexicano', c: 9 }]), '¡Juan ya cobró su Salida! ¡Son doscientos pesos! ¡Y se cambia de tablero! ¡Se abre el portal entre los mundos! ¡Próximo destino! ¡México! ¡Tierra de fiesta y sabor!');
-  assert.equal(d2([{ k: 'evento', m: 'x', c: 9, ini: true, e: { k: 'papa', fase: 'reto', ids: ['p0'] }, pa: 'p1' }]), '¡Atención todos! ¡Viene un evento! ¡Papa caliente! ¡La bomba la tiene Marisol! ¡Pásala rápido!');
+  assert.equal(d2([{ k: 'evento', m: 'x', c: 9, ini: true, e: { k: 'papa', fase: 'reto', ids: ['p0'] }, pa: 'p1' }]), '¡Juegos del patio! ¡Papa caliente! ¡La bomba la tiene Marisol! ¡Pásala rápido!');
   assert.equal(d2([{ k: 'evento', m: 'x', c: 9, e: { k: 'mayor', fase: 'gana', ids: ['p0', 'p3'] } }, { k: 'evento', m: 'y', c: 9, e: { k: 'mayor', fase: 'pierde', modo: 'lana', ids: ['p1'] } }]), '¡Juan y José ganan y se llevan doscientos pesos! Marisol pierde y paga doscientos pesos.');
   assert.equal(texto(anuncio('puja', 1, 1, '$300'), pl), 'Marisol ofrece trescientos pesos.'); assert.match(texto(anuncio('espera', 0), pl), /Juan.*esperando! ¡Tira los dados!/); assert.match(texto(anuncio('diez', -1), pl), /Prepárense/);
 });

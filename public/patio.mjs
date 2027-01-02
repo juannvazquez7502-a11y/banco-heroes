@@ -1,5 +1,5 @@
 // Juegos del patio: nadie apuesta y quien pierde paga, como en la papa caliente. Aquí van las reglas; los dibujos están en recreo y patiob.
-export const PATIO = ['calabaza', 'chancla', 'simon', 'semaforo', 'cronos', 'brinca', 'jarrito', 'cocodrilo', 'dulces', 'embiste', 'quien', 'trivia', 'catafixia'], SABER = ['quien', 'trivia'], TURNOS = ['jarrito', 'cocodrilo'], CUENTAN = ['calabaza', 'chancla', 'brinca'];
+export const PATIO = ['calabaza', 'chancla', 'simon', 'semaforo', 'cronos', 'brinca', 'jarrito', 'cocodrilo', 'dulces', 'embiste', 'vasos', 'quien', 'trivia', 'catafixia'], SABER = ['quien', 'trivia'], COBRAN = [...SABER, 'vasos'], TURNOS = ['jarrito', 'cocodrilo'], CUENTAN = ['calabaza', 'chancla', 'brinca'];
 export const PASOS = 45, CORREN = 18000, CAZAN = 12000, COLORES = 4, MUESTRA = 650, CONTESTA = 11000, TURNO = 7000, MIRAN = 4000, DICEN = 13000, RESPUESTA = 5500; // lo que se ve la respuesta
 // La Catafixia: cuánto dura contestar, ver la respuesta, escoger y abrir. PREMIO es el porcentaje del dinero inicial: grande, mediano y de broma.
 export const CATA = { hola: 7700, pre: 17000, ver: 4500, pausa: 2600, elige: 15000, abre: 11900, peso: 2100, nadie: 4500, pasan: 2 }, PREMIO = [12, 6, 2];
@@ -15,12 +15,21 @@ export const bichos = (sem) => { const z = semilla(sem), l = []; for (let t = 30
 export const vueltas = (sem) => { const z = semilla(sem), l = []; let t = 1500, d = 1250; for (let i = 0; i < 26; i++) { l.push(Math.round(t)); d = Math.max(470, d * 0.955); t += d * (0.94 + z() * 0.12); } return l; };
 export const brincan = (sem) => vueltas(sem).at(-1) + 600;
 
-const TITULO = { calabaza: 'Un, dos, tres, calabaza: avanza cuando no te vea', chancla: 'La chancla: aplasta más cucarachas que los demás', simon: 'Simón dice: repite los colores en orden', semaforo: 'El semáforo: toca en cuanto se ponga verde', brinca: 'Brinca la cuerda: que no te pegue', jarrito: 'El jarrito: que no se derrame en tu turno', cocodrilo: 'El cocodrilo: que no te muerda', dulces: '¿Cuántos dulces hay? Quien quede más lejos paga', embiste: 'Ahí viene el toro: aguanta, pero que no te alcance', quien: '¿Quién es el personaje? Mira bien y escoge', trivia: '¿Qué sabes de México? Escoge la respuesta correcta', catafixia: '¡La Catafixia! Contesta bien dos de tres y escoge una cortina' };
+// Los vasos: cinco lugares y dos canicas. Se ven, se tapan y se cambian de lugar cada vez más rápido. en: dónde empiezan. cam: los cambios. ya: cuándo se puede escoger. fin: dónde quedan.
+export const MIRAV = 2800, ESCOGEV = 13000;
+export const vasosDe = (sem) => {
+  const z = semilla(sem), sobres = z() < 0.45, a0 = Math.floor(z() * 5), en = [a0, (a0 + 1 + Math.floor(z() * 4)) % 5], cam = [], lug = [0, 1, 2, 3, 4]; let t = MIRAV + 650, ant = '';
+  while (cam.length < 9) { const a = Math.floor(z() * 5), b = (a + 1 + Math.floor(z() * 4)) % 5, k = [a, b].sort().join(''); if (k === ant || (cam.length % 3 === 0 && !en.some((e) => [lug[a], lug[b]].includes(e)))) continue; ant = k; const d = Math.round(700 - cam.length * 40); cam.push({ t: Math.round(t), d, a, b }); [lug[a], lug[b]] = [lug[b], lug[a]]; t += d + 70; }
+  return { sobres, en, cam, ya: Math.round(t) + 150, fin: en.map((e) => lug.indexOf(e)).sort() };
+};
+
+const TITULO = { vasos: '¿Dónde quedaron las canicas? Primero mira y luego escoge las dos', calabaza: 'Un, dos, tres, calabaza: avanza cuando no te vea', chancla: 'La chancla: aplasta más cucarachas que los demás', simon: 'Simón dice: repite los colores en orden', semaforo: 'El semáforo: toca en cuanto se ponga verde', brinca: 'Brinca la cuerda: que no te pegue', jarrito: 'El jarrito: que no se derrame en tu turno', cocodrilo: 'El cocodrilo: que no te muerda', dulces: '¿Cuántos dulces hay? Quien quede más lejos paga', embiste: 'Ahí viene el toro: aguanta, pero que no te alcance', quien: '¿Quién es el personaje? Mira bien y escoge', trivia: '¿Qué sabes de México? Escoge la respuesta correcta', catafixia: '¡La Catafixia! Contesta bien dos de tres y escoge una cortina' };
 const otraQ = (r, ids, ini, pau) => { const { bien, dato, pre, ops, voz, tema } = r.qs[r.nq]; Object.assign(r, { et: 'p', ini, pau, dur: CATA.pre, bien, dato, pre, ops, voz, tema, sv: '', re: {}, faltan: ids, ver: 0, fin: ini + CATA.pre + GRACIA }); };
 export const armaP = (M, x, k, v, t) => {
   const ini = t + ANTES, sem = x.azar(1e9), n = v.length, b = { j: 1, fase: 2, ini, sem, re: {} }, hasta = (ms, d, res = 'Quien pierda paga', m = TITULO[k]) => [(ANTES + ms) / 1000, { ...b, ...d }, m, res];
   if (k === 'calabaza') return hasta(CORREN + GRACIA, { ja: {} }); if (k === 'chancla') return hasta(CAZAN + GRACIA, { ja: {} }); if (k === 'brinca') return hasta(brincan(sem) + GRACIA, { ja: {} });
   if (k === 'simon') { const co = Array.from({ length: 6 }, () => x.azar(COLORES)); return hasta(co.length * MUESTRA + CONTESTA + GRACIA, { co }); }
+  if (k === 'vasos') return hasta(vasosDe(sem).ya + ESCOGEV + GRACIA, {}, 'Primero mira y luego escoge');
   if (SABER.includes(k)) { const q = x.pregunta(k); return hasta(q.dur + GRACIA, q, 'Quien le atine cobra'); }
   if (k === 'catafixia') { const q = { ...b, ini: ini + CATA.hola, ...x.pregunta(k), nq: 0, pun: {}, sal: {}, esc: {}, cl: [] }; otraQ(q, v.map((p) => p.id), q.ini, -CATA.hola); const { fin, faltan, ...z } = q; return [(fin - t) / 1000, z, TITULO[k], 'Dos buenas y escoges']; }
   if (k === 'semaforo') { const ve = 2200 + x.azar(5300); return hasta(ve + 2500 + GRACIA, { ve }); }
@@ -45,7 +54,7 @@ const tope = (r, va) => (r.k === 'calabaza' ? Math.min(PASOS, Math.ceil((libre(r
 
 // Lo que hace cada persona. Devuelve el motivo si no se puede.
 export const juegaP = (M, x, p, o, t) => {
-  const r = M.sorp.r, k = r.k, va = t - r.ini, q = { simon: 'simon', semaforo: 'toca', cronos: 'para', dulces: 'dice', embiste: 'corre', brinca: 'cae', jarrito: 'echa', cocodrilo: 'diente', quien: 'sabe', trivia: 'sabe', catafixia: r.et === 'e' ? 'cata' : 'sabe' }[k];
+  const r = M.sorp.r, k = r.k, va = t - r.ini, q = { simon: 'simon', semaforo: 'toca', cronos: 'para', dulces: 'dice', vasos: 'vasos', embiste: 'corre', brinca: 'cae', jarrito: 'echa', cocodrilo: 'diente', quien: 'sabe', trivia: 'sabe', catafixia: r.et === 'e' ? 'cata' : 'sabe' }[k];
   if (o.q !== q) return 'Acción desconocida'; if (va < 0) return 'Todavía no empieza'; if (t >= r.fin || r.ver) return 'Se acabó el tiempo';
   if (TURNOS.includes(k)) {
     if (r.pi) return 'Ya se acabó'; if (r.tu !== p.id) return 'Espera tu turno'; if (o.nt !== undefined && o.nt !== r.nt) return 'Ese turno ya pasó'; const v = o.v; if (!Number.isInteger(v) || (k === 'jarrito' ? v < 1 || v > 3 : v < 0 || v >= r.nd)) return k === 'jarrito' ? 'Escoge cuánta agua echas' : 'Escoge un diente'; if (k === 'cocodrilo' && r.di.includes(v)) return 'Ese diente ya lo tocaron'; return void jugada(r, v, x, t);
@@ -56,6 +65,7 @@ export const juegaP = (M, x, p, o, t) => {
   if (SABER.includes(k) || k === 'catafixia') { if (!Number.isInteger(o.v) || !r.ops[o.v]) return 'Escoge una respuesta'; return void listo(r, p.id, { v: o.v }, t, 700); }
   if (k === 'brinca') { const h = tope(r, va); if (Number.isInteger(o.n) && o.n > (r.ja[p.id] || 0) && o.n <= h + ABSURDO) r.ja[p.id] = Math.min(o.n, h); return void listo(r, p.id, { ya: 1 }, t, 1300); }
   if (k === 'simon') { if (va < r.co.length * MUESTRA) return 'Primero mira los colores'; if (!Array.isArray(o.l) || o.l.length > r.co.length || !o.l.every(Number.isInteger)) return 'Toca los colores'; return void listo(r, p.id, { ok: r.co.every((c, i) => c === o.l[i]) ? 1 : 0, ms: Math.max(ms, r.co.length * MUESTRA) }, t); }
+  if (k === 'vasos') { if (va < vasosDe(r.sem).ya) return 'Primero mira dónde quedan'; if (!Array.isArray(o.l) || o.l.length !== 2 || o.l[0] === o.l[1] || !o.l.every((i) => Number.isInteger(i) && i >= 0 && i < 5)) return 'Escoge dos'; return void listo(r, p.id, { l: [...o.l] }, t, 700); }
   if (k === 'dulces') { if (va < MIRAN) return 'Primero mira el frasco'; if (!Number.isInteger(o.v) || o.v < 1 || o.v > 99) return 'Escoge un número'; return void listo(r, p.id, { v: o.v }, t); }
   // Si ya lo había alcanzado, no se le avisa todavía: solo queda anotado.
   if (k === 'embiste') { if (r.tar?.includes(p.id)) return 'Ya jugaste'; if (ms >= r.bum) { if (va >= r.bum + TARDE) return 'Ya te había alcanzado'; (r.tar ??= []).push(p.id); return; } return void listo(r, p.id, { ms }, t, 700); }
@@ -81,7 +91,7 @@ const sigueC = (M, x, t, h, v) => {
 };
 export const sigueP = (M, x, t, h) => {
   const r = M.sorp.r, k = r.k, v = x.vivos.filter((p) => r.va.includes(p.id)), { nom, s2 } = h; if (v.length < 2) { h.sigue(); return 0; }
-  if (SABER.includes(k) && !r.corte && !r.ver) { r.ver = 1; r.faltan = []; r.fin = t + RESPUESTA; return 1; } // primero se ve la respuesta; luego se paga
+  if (COBRAN.includes(k) && !r.corte && !r.ver) { r.ver = 1; r.faltan = []; r.fin = t + (k === 'vasos' ? 4000 : RESPUESTA); return 1; } // primero se ve la respuesta; luego se paga
   if (k === 'catafixia') { // si se cortó la conexión, la pregunta empieza otra vez y nadie pierde su premio
     if (r.corte) { delete r.corte; if (r.et === 'p' && !r.ver) { const z = r.nq ? CATA.pausa : CATA.hola; r.ini = t + z; r.pau = -z; r.fin = r.ini + r.dur + GRACIA; return 1; } }
     return sigueC(M, x, t, h, v);
@@ -92,6 +102,10 @@ export const sigueP = (M, x, t, h) => {
   if (SABER.includes(k)) {
     const g = v.filter((p) => re(p)?.v === r.bien), b = v.filter((p) => !g.includes(p)), res = `Era ${r.ops[r.bien]}`, pt = /[!?.…]$/.test(res) ? '' : '.'; h.sigue();
     if (g.length) h.di('gana', `${res}${pt} ${nom(g)} ${s2(g, 'le atinó y cobra', 'le atinaron y cobran')} {$}`, h.paga(g), g, { res }); if (b.length) h.pierden(b, `${res}${pt} ${nom(b)} no ${s2(b, 'le atinó y paga', 'le atinaron y pagan')} {$}`, { res }); return 1;
+  }
+  if (k === 'vasos') {
+    const { fin } = vasosDe(r.sem), g = si.filter((p) => fin.every((i) => re(p).l.includes(i))), b = v.filter((p) => !g.includes(p)), res = `Estaban en el ${fin[0] + 1} y el ${fin[1] + 1}`; h.sigue();
+    if (g.length) h.di('gana', `${res}. ${nom(g)} ${s2(g, 'le atinó a las dos y cobra', 'le atinaron a las dos y cobran')} {$}`, h.paga(g), g, { res }); if (b.length) h.pierden(b, `${res}. ${nom(b)} no ${s2(b, 'le atinó y paga', 'le atinaron y pagan')} {$}`, { res }); return 1;
   }
   let b = [], res = '', m = '', nada = '¡Todos se salvaron! Nadie paga'; const seg = (ms) => (ms / 1000).toFixed(2);
   if (TURNOS.includes(k)) { b = v.filter((p) => p.id === r.pi); res = k === 'jarrito' ? '¡Se derramó!' : '¡Lo mordió!'; m = k === 'jarrito' ? `A ${nom(b)} se le derramó el jarrito y paga {$}` : `El cocodrilo mordió a ${nom(b)}, que paga {$}`; }
@@ -122,10 +136,11 @@ export const COMOP = [
   ['Brinca la cuerda', ['Tocas para brincar justo antes de que la cuerda pase por tus pies. Va cada vez más rápido.', 'Si te pega, sales. Quien brinque menos veces paga.']],
   ['El jarrito', ['Por turnos, cada quien le echa agua a un jarrito: poquita, regular o mucha. Nadie sabe cuánta le cabe.', 'Si echas mucha y no se derrama, descansas tu siguiente turno.', 'Si se derrama en tu turno, pagas.']],
   ['El cocodrilo', ['Por turnos, cada quien toca un diente. Uno hace que muerda y nadie sabe cuál es.', 'Si te muerde, pagas.']],
+  ['¿Dónde quedaron las canicas?', ['Hay cinco vasos. A veces son cinco sobres. Dos tienen una canica.', 'Primero ves dónde están las dos. Luego se tapan y se cambian de lugar, cada vez más rápido.', 'Cuando se quedan quietos, tocas los dos que crees que las tienen. No se puede escoger antes.', 'Si le atinas a las dos, cobras. Si fallas o no escoges, pagas.']],
   ['¿Cuántos dulces hay?', ['Ves un frasco con dulces por unos segundos. Luego se tapa y dices cuántos había.', 'Quien quede más lejos paga.']],
   ['Ahí viene el toro', ['Viene un toro por todos. Toca ¡Corro! cuando quieras correr.', 'Si el toro te alcanza, pagas. Si todos corren a tiempo, paga quien corrió primero.']],
   ['¿Quién es el personaje?', ['Es alguien muy famoso. A veces sale su silueta negra, y con los más difíciles sale una pista que también se oye. A veces salen tres emojis, uno por uno, y al final una pista que también se oye. Si es cantante, suena un ritmo como el de su música. Escoges quién es entre tres nombres.', 'Quien le atina cobra. Quien falla o no contesta paga.']],
   ['¿Qué sabes de México?', ['Sale una pregunta de comida, fiestas, lugares, animales o historia de México. A veces viene con emojis o con tres pistas. Escoges una de tres respuestas.', 'Quien le atina cobra. Quien falla o no contesta paga.']],
   ['La Catafixia', ['El presentador hace tres preguntas: de matemáticas, de cultura general o acertijos. Cada quien contesta en su celular.', 'Quien conteste bien dos o más escoge una de tres cortinas. Detrás hay un premio grande, uno mediano y uno de broma. El premio se paga en dinero.', 'Quien no pase recibe un peso. Aquí nadie paga.', 'Si pasas y no escoges, la app escoge por ti al azar.']],
-  ['Si no juegas', ['En estos juegos nadie apuesta. Quien pierde paga y los demás no cobran. Solo en las preguntas y en La Catafixia se cobra.', 'Todos juegan. Si no tocas nada, cuenta como que perdiste. En los juegos por turnos, la app juega por ti al azar.']],
+  ['Si no juegas', ['En estos juegos nadie apuesta. Quien pierde paga y los demás no cobran. Solo en las canicas, en las preguntas y en La Catafixia se cobra.', 'Todos juegan. Si no tocas nada, cuenta como que perdiste. En los juegos por turnos, la app juega por ti al azar.']],
 ];

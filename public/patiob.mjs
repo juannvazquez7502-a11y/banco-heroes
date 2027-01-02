@@ -1,7 +1,7 @@
 // Cinco juegos del patio: la cuerda, el jarrito, el cocodrilo, los dulces y el toro. Clases con prefijo "pb-".
 import { turno } from './brisa.mjs';
-import { PI, r1, semilla, p, c, el, li, svg, deg, papel } from './feria.mjs';
-import { vueltas, TURNO, MIRAN, DICEN } from './patio.mjs';
+import { PI, r1, semilla, p, c, el, li, svg, deg, papel, vaso } from './feria.mjs';
+import { vueltas, TURNO, MIRAN, DICEN, vasosDe, MIRAV, ESCOGEV } from './patio.mjs';
 let n = 0;
 const uid = () => 'pbg' + n++, tope = (v, a, b) => Math.max(a, Math.min(b, v)), mez = (a, b, t) => a + (b - a) * t, suave = (t) => t * t * (3 - 2 * t);
 const tonto = (e) => (e ? navigator.vibrate?.(e) : 0), pon1 = (x, y, h, k = 1, g = 0) => `<g transform="translate(${r1(x)} ${r1(y)})${g ? ` rotate(${r1(g)})` : ''}${k !== 1 ? ` scale(${k})` : ''}">${h}</g>`;
@@ -153,6 +153,35 @@ const dulces = (caja, x) => {
   return { pon: pinta, paso() { const ms = x.ms(); f.cuenta(ms); pinta(); }, quita() { z.removeEventListener('input', oyeme); f.quita(); } };
 };
 
+// --- Cinco vasos o cinco sobres y dos canicas: primero se ve dónde están y luego se escogen
+const canica = (k, m) => { const [g, u] = deg(['#fff', k, m], 1, 1); return `<g>${g}${c(0, 0, 11.500, u, 'stroke="#0005"')}${p('M-8-3Q-1-10 6-5 1 1-3 7-9 4-8-3z', '#fff', 'opacity=".55"')}${c(-3.500, -5, 2.600, '#fff')}</g>`; };
+const sobre = (k) => `<g>${p('M-27-38H27Q30-38 30-35V-1Q30 2 27 2H-27Q-30 2-30-1V-35Q-30-38-27-38z', '#fff3d6', 'stroke="#a8702a" stroke-width="1.600"')}${p('M-29-37 0-13 29-37', '#ffe3a8', 'stroke="#a8702a" stroke-width="1.600" stroke-linejoin="round"')}${li('M-29 1-9-19M29 1 9-19', '#d9a860', 1.400)}${c(0, -15, 5.500, k)}</g>`;
+const vasos = (caja, x) => {
+  const r0 = x.r(), V = vasosDe(r0.sem), S = V.sobres, X = (i) => 40 + 65 * i, Y = 176, ALTO = S ? 46 : 60, todos = [0, 1, 2, 3, 4];
+  const f = marco(caja, x, { k: 'vasos', dice: `Cinco ${S ? 'sobres' : 'vasos'} y dos canicas`, inst: 'Fíjate dónde están las 2 canicas', H: 224, fila: 1, html: svg('0 0 340 224', cielo(224, ['#1b2f8f', '#7a35c4', '#ff8a5c']) + Array.from({ length: 9 }, (_, i) => p(`M${i * 38} 0h38v18q-19 18-38 0z`, i % 2 ? '#fff' : '#ffb01f', 'stroke="#0002"')).join('') + MESA(140, 224) + todos.map((i) => el(X(i), Y + 5, 31, 7, '#2a0d00', 'opacity=".3"')).join('') + todos.map((i) => `<g class="pb-ca9" data-m="${i}">${V.en.includes(i) ? canica(...(V.en[0] === i ? ['#38b6ff', '#0b4fae'] : ['#ff5d8f', '#a30d3c'])) : ''}</g><g class="pb-va9" data-i="${i}">${S ? sobre('#e0232e') : `<g transform="scale(1.060)">${vaso()}</g>`}</g>`).join('')) + `<div class="pb-vs" hidden>${todos.map((i) => `<button data-p="${i}" style="left:${r1((X(i) / 340) * 100)}%" aria-label="Lugar ${i + 1}" aria-pressed="false"><b>${i + 1}</b></button>`).join('')}</div><div class="pb-re"><i></i></div>` });
+  const it = todos.map((i) => f.q(`[data-i="${i}"]`)), ma = todos.map((i) => f.q(`[data-m="${i}"]`)), ba = f.q('.pb-re i'), vs = f.q('.pb-vs'), bs = [...vs.children]; let sel = [], mio = 0, fase = '', abre = 0, nc = -1;
+  const z = x.dado(), marca = () => bs.forEach((b, i) => { const s = sel.includes(i); b.classList.toggle('si', s); b.setAttribute('aria-pressed', s); b.disabled = mio; });
+  f.oye(vs, '[data-p]', (b) => { if (mio || fase !== 'escoge') return; const i = Number(b.dataset.p); sel = sel.includes(i) ? sel.filter((q) => q !== i) : [...sel, i].slice(-2); tonto(12); x.suena('tic', sel.length / 2); marca(); pinta(); });
+  f.oye(z, '[data-j]', () => { if (mio || fase !== 'escoge' || sel.length < 2) return; mio = 1; tonto(20); x.suena('bueno'); x.op({ q: 'vasos', l: [...sel] }); marca(); pinta(); });
+  const mueve = (ms) => {
+    const r = x.r(), lug = [...todos], alt = [0, 0, 0, 0, 0]; let medio = null; // lug[lugar] = cuál vaso está ahí
+    for (const [i, q] of V.cam.entries()) { if (ms < q.t) break; const k = (ms - q.t) / q.d; if (i > nc) { if (k < 1) x.suena('pasa'); nc = i; } if (k < 1) { medio = [q, suave(k)]; break; } [lug[q.a], lug[q.b]] = [lug[q.b], lug[q.a]]; }
+    const sube = r.ver ? (abre ||= performance.now(), Math.min(1, (performance.now() - abre) / 380)) : ms < 0 ? 0 : ms < 380 ? ms / 380 : ms < MIRAV ? 1 : Math.max(0, 1 - (ms - MIRAV) / 380), h = suave(Math.max(0, Math.min(1, sube)));
+    lug.forEach((i, l) => { let a = X(l), y = 0; if (medio) { const [q, k] = medio, va = l === q.a ? q.b : l === q.b ? q.a : l; if (va !== l) { a = mez(X(l), X(va), k); y = Math.sin(k * PI) * (l === q.a ? 17 : -17); } } alt[i] = a; it[i].style.transform = `translate(${r1(a)}px,${r1(Y + y - (S ? 0 : h * ALTO))}px)`; ma[i].style.transform = `translate(${r1(a)}px,${r1(Y + y - (S ? 14 + h * ALTO * 0.8 : 9))}px)`; ma[i].style.opacity = h > 0.02 ? 1 : 0; });
+  };
+  const pinta = () => {
+    const r = x.r(), ms = x.ms(), d = r.re[x.yo], s = r.ver ? 'ver' : ms < 0 ? 'antes' : ms < MIRAV ? 'mira' : ms < V.ya ? 'mueve' : ms < V.ya + ESCOGEV ? 'escoge' : 'fin';
+    if (Array.isArray(d?.l) && (!mio || sel.join() !== d.l.join())) { sel = [...d.l]; mio = 1; marca(); }
+    if (s !== fase) { const a = fase; fase = s; vs.hidden = !['escoge', 'ver', 'fin'].includes(s); if (s === 'escoge' && a) x.suena('campana'); if (s === 'ver') { marca(); bs.forEach((b, i) => { b.disabled = true; b.classList.toggle('bien', V.fin.includes(i)); }); const ok = d && V.fin.every((q) => d.l?.includes(q)); f.luego(420, () => { x.suena(ok ? 'aplauso' : 'uy'); f.letrero(ok ? '¡Las dos! ¡Qué buen ojo!' : `Estaban en el ${V.fin.map((q) => q + 1).join(' y el ')}`, !ok); }); } }
+    f.fila(x.vivos().map((id) => ({ id, k: r.re[id] ? 'ok' : '', t: id === x.yo ? 'Tú' : '' })));
+    ba.style.width = `${r1(100 * (s === 'escoge' ? tope(1 - (ms - V.ya) / ESCOGEV, 0, 1) : s === 'fin' || s === 'ver' ? 0 : 1))}%`; ba.parentNode.classList.toggle('poco', s === 'escoge' && ms > V.ya + ESCOGEV - 4000);
+    x.meta({ antes: 'Abre bien los ojos', mira: '¡Mira dónde están las 2!', mueve: 'No las pierdas de vista', escoge: mio ? 'Ya escogiste' : 'Toca los 2 que las tienen', ver: 'Aquí estaban', fin: 'Se acabó el tiempo' }[s]);
+    x.abajo(s === 'ver' ? '<div class="pb-hue"></div>' : mio ? YA() : s === 'escoge' ? `<button class="go5" data-j="1"${sel.length < 2 ? ' disabled' : ''}>${sel.length < 2 ? `Te ${sel.length ? 'falta 1' : 'faltan 2'}` : '¡Son estos dos!'}</button>` : `<div class="pb-hue">${s === 'fin' ? '<strong class="res4">No escogiste</strong>' : '<strong class="res4">Primero mira</strong><small class="esp4">Luego escoges</small>'}</div>`);
+  };
+  f.bucle((ms) => mueve(ms)); mueve(x.ms());
+  return { pon: pinta, paso() { f.cuenta(x.ms()); pinta(); }, quita: f.quita };
+};
+
 // --- Ahí viene el toro
 const toroF = () => { const [g, u] = deg(['#8a5236', '#5a3222', '#35190f']), [g2, u2] = deg(['#fffaf0', '#e8d3a4', '#6b5138'], 0, 1), cuerno = `${p('M-15-86C-38-82-54-92-52-116-44-104-32-102-10-101z', u2, 'stroke="#3a2010" stroke-width="2" stroke-linejoin="round"')}`; return `<defs>${g}${g2}</defs><g class="pb-pt b">${li('M-24-30V-8', '#35190f', 13)}${p('M-32-8H-16L-15 0H-33z', '#120805')}</g><g class="pb-pt a">${li('M24-30V-8', '#35190f', 13)}${p('M16-8H32L33 0H15z', '#120805')}</g>${el(0, -58, 43, 40, u)}${el(0, -88, 30, 20, '#6b3d29')}<g class="pb-pt a">${li('M-15-34V-6', '#5a3222', 14)}${p('M-24-7H-7L-5 2H-26z', '#120805')}</g><g class="pb-pt b">${li('M15-34V-6', '#5a3222', 14)}${p('M7-7H24L26 2H5z', '#120805')}</g>${cuerno}<g transform="scale(-1 1)">${cuerno}</g>${p('M-24-84C-42-86-46-76-40-72-32-70-26-76-24-84zM24-84C42-86 46-76 40-72 32-70 26-76 24-84z', '#5a3222', 'stroke="#2a120a" stroke-width="1.500"')}${p('M-27-84C-28-104 28-104 27-84 28-62 20-46 17-36H-17C-20-46-28-62-27-84z', '#7a4630', 'stroke="#2a120a" stroke-width="2"')}${p('M-14-98C-10-88-6-84-2-78 0-86 4-84 6-80 10-88 14-92 14-98 6-104-8-104-14-98z', '#2a120a')}${el(-11, -70, 7.500, 8, '#fff')}${el(11, -70, 7.500, 8, '#fff')}${c(-8.500, -68, 3.700, '#15080a')}${c(8.500, -68, 3.700, '#15080a')}${c(-7.500, -69.500, 1.200, '#fff')}${c(9.500, -69.500, 1.200, '#fff')}${li('M-21-81-5-74M21-81 5-74', '#2a120a', 5)}${el(0, -40, 22, 14, '#eab59c', 'stroke="#2a120a" stroke-width="1.800"')}${el(-8, -42, 3.700, 4.600, '#5a2418')}${el(8, -42, 3.700, 4.600, '#5a2418')}${li('M-9-32Q0-27 9-32', '#5a2418', 2.400)}${li('M-6-36A7 7 0 1 0 6-36', '#ffcf33', 3.200)}<g class="pb-va">${[[-26, -38], [-34, -33], [26, -38], [34, -33]].map(([a, b], i) => c(a, b, i % 2 ? 6 : 5, '#fff', 'opacity=".75"')).join('')}</g>`; };
 const plaza = () => { const [g, u] = deg(['#ffdf9c', '#f0b45f', '#d98d3c']); let s = cielo(256, ['#2fa8f0', '#a9e6ff', '#fff1c9']) + `<defs>${g}</defs>` + p('M-10 34Q170 6 350 34V112H-10z', '#d9764a') + p('M-10 28Q170 0 350 28V40Q170 12-10 40z', '#fff0d0'); for (let i = 0; i < 13; i++) { const a = 8 + i * 27, y = 40 - 20 * Math.sin((PI * a) / 340); s += p(`M${a - 8} ${r1(y + 22)}v-10q8-10 16 0v10z`, '#8a3518'); }
@@ -181,7 +210,7 @@ const embiste = (caja, x) => {
   let pis = 0; return { pon: pinta, paso() { const ms = x.ms(); f.cuenta(ms); if (va && !pum && ms > 0 && ms - pis > 300) { pis = ms; x.suena('jalon'); } pinta(); }, quita: f.quita };
 };
 
-export const JUEGO = { brinca, jarrito, cocodrilo, dulces, embiste };
+export const JUEGO = { brinca, jarrito, cocodrilo, vasos, dulces, embiste };
 export const ICONO = {
   brinca: () => svg('0 0 120 120', `${el(60, 107, 40, 6, '#0a4a7a', 'opacity=".3"')}${li('M20 62C4-6 116-6 100 62', '#7a1240', 8)}${li('M20 62C4-6 116-6 100 62', '#ffe14a', 5)}${pon1(60, 97, li('M-11-55Q-28-46-39-36M11-55Q28-46 39-36', '#d99566', 7.500) + nina(), 0.92)}${li('M22 58 25 70M98 58 95 70', '#ff3f6e', 8)}`),
   jarrito: () => { const J = jarro(uid()); return svg('0 0 120 120', `${el(60, 109, 46, 6, '#04234a', 'opacity=".45"')}${pon1(60, 42, J.atras + J.agua('') + li('M46 12C58 26 74 46 76 74V112', '#1887d6', 17) + li('M46 12C58 26 74 46 76 74V112', '#7fdcff', 8), 0.5)}${pon1(60, 24, gotita(), 1.500)}${pon1(34, 28, gotita(), 0.9, -24)}${pon1(87, 27, gotita(), 0.95, 24)}`); },

@@ -57,7 +57,7 @@ test('dobles: no sacan de Groenlandia ni de Detenido; Novelty paga y Turista Mar
 });
 
 test('no se sale gratis de la cárcel, salvo con la carta de tu caja', () => {
-  for (const id of ['m-super', 't-marvel', 't-fm150']) { const S = M1(id); S.p(0).jail = 1; S.no(0, { t: 'carcel' }, /No puedes salir así/); } const S = M1('t-fm'); S.p(0).jail = 1; S.op(0, { t: 'carcel' }); assert.equal(S.p(0).jail, 0);
+  for (const id of ['t-marvel', 't-marvel3']) { const S = M1(id); S.p(0).jail = 1; S.no(0, { t: 'carcel' }, /No puedes salir así/); } for (const id of ['t-fm', 'm-super', 't-fm150', 'm-clasico']) { const S = M1(id); S.p(0).jail = 1; S.op(0, { t: 'carcel' }); assert.equal(S.p(0).jail, 0, id); }
   const V = M1('t-marvel'); V.p(0).jail = 1; V.no(0, { t: 'celda', q: 'pagar' }, /no se sale pagando/);
 });
 

@@ -14,8 +14,8 @@ const t = (ed) => [{ ed, n: ed, sim: '$', ini: 1500, sal: 200 }];
 const celda = (h, exp, cel, ed = 'm-clasico') => { const S = mesa(2, exp, t(ed)); S.p(0).h = h; S.p(1).h = 'cap'; S.p(0).jail = 1; S.p(0).cel = cel ? S.p(1).id : ''; PR.pon(S.ver(0)); N['#dlg'].innerHTML = ''; PR.A.carcel(); return N['#dlg'].innerHTML; };
 
 test('cárcel: Pasaporte siempre ve su botón, menos en la Súper Cárcel, y nadie más sale gratis', () => {
-  for (const exp of [{}, { carcel: 1 }]) { assert.match(celda('pasaporte', exp), /data-a="poder">Pase diplomático/); assert.doesNotMatch(celda('pasaporte', exp, 1), /data-a="poder"/); const h = celda('iron', exp); assert.doesNotMatch(h, /data-a="(poder|libre)"/); assert.match(h, /data-v="pagar"/); }
-  assert.match(celda('iron', {}, 0, 'm-tramposos'), /data-a="libre"/);
+  for (const exp of [{}, { carcel: 1 }]) { assert.match(celda('pasaporte', exp), /data-a="poder">Pase diplomático/); assert.doesNotMatch(celda('pasaporte', exp, 1), /data-a="poder"/); const h = celda('iron', exp, 0, 't-marvel3'); assert.doesNotMatch(h, /data-a="(poder|libre)"/); assert.match(celda('iron', exp), /data-v="pagar"/); }
+  assert.match(celda('iron', {}, 0, 'm-tramposos'), /data-a="libre"/); assert.match(celda('iron', {}), /Usé una carta de mi caja/);
 });
 
 test('la pestaña Mesa se dibuja en una mesa vieja sin el dato de la caja', () => {

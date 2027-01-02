@@ -1,4 +1,4 @@
-// Las apuestas mexicanas: caballos, ajolotes, bolita, cartas, piñata, jaripeo, moneda, dados y palo encebado.
+// Las apuestas mexicanas: caballos, ajolotes, cartas, piñata, jaripeo, moneda, dados y palo encebado.
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { crear, unir, operar, ver, reloj } from '../src/juego.mjs'; import { EDICIONES } from '../public/catalogo.mjs';
 import { momios, nLados, nomLado, FERIA, VUELA, CONAPUESTA, tarda, sube, LUNA } from '../public/juegos.mjs'; import { evento } from '../public/eventos.mjs';
@@ -19,7 +19,7 @@ test('apuestas: todos los lados salen igual de seguido', () => {
   const { M } = mesa(2); for (const k of FERIA) { const r0 = suelta(M, k), N = nLados(r0), van = Array(N).fill(0), V = 2400; for (let i = 0; i < V; i++) { M.hasta = 0; M.sub = null; M.pl.forEach((p) => { p.bal = 2e6; }); M.sorp = { t: 9e15, k, r: { ...structuredClone(r0), ap: {}, fase: 1, fin: T, faltan: [] } }; reloj(M, T); van[M.sorp.r.gan]++; } for (const x of van) assert.ok(Math.abs(x - V / N) < 5 * Math.sqrt(V / N), k + ' ' + van); }
 });
 test('apuestas: en promedio no regalan ni quitan, y entre menos le apuestan a un lado más paga', () => {
-  const { M } = mesa(), c = M.inicio / 100, S = { 2: 'volado', 3: 'bolita', 4: 'corre' }; for (const N of [2, 3, 4]) for (let z = 0; z < 400; z++) {
+  const { M } = mesa(), c = M.inicio / 100, S = { 2: 'volado', 3: 'cucaracha', 4: 'corre' }; for (const N of [2, 3, 4]) for (let z = 0; z < 400; z++) {
     const ap = {}; for (let i = 0; i < 2 + (z % 7); i++) ap[i] = { v: Math.floor(Math.random() * N), c: c * [1, 3, 5, 10, 20][Math.floor(Math.random() * 5)] }; const r = { k: S[N], ...(N === 4 ? { pe: ['sol', 'luna', 'nopal', 'rosa'] } : {}), ap }, mo = momios(M, r), l = Object.values(ap), B = l.reduce((a, x) => a + x.c, 0), da = l.reduce((a, x) => a + x.c * mo[x.v], 0) / N; assert.ok(da <= B * 1.0001, `regala ${da / B}`); assert.ok(da > B * 0.8, `quita ${N} ${da / B}`);
     const en = Array.from({ length: N }, (_, v) => l.reduce((a, x) => a + (x.v === v ? x.c : 0), 0)); for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (en[i] < en[j]) assert.ok(mo[i] >= mo[j]); assert.ok(mo.every((x) => x >= 1.1 && x <= { 2: 6, 3: 8, 4: 10 }[N]));
   }
